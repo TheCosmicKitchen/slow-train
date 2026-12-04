@@ -82,9 +82,12 @@ export function createWorld(root, hooks = NO_HOOKS) {
     const SHORE = 50;
     const groundZ0 = -260, groundZ1 = biome === 'sea' ? SHORE + 2 : 260;
     if (!gap) {
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(CH + 0.05, groundZ1 - groundZ0), groundMats[biome]);
-    ground.rotation.x = -Math.PI / 2; ground.position.set(x0 + CH / 2, 0, (groundZ0 + groundZ1) / 2); ground.receiveShadow = true;
-    g.add(ground);
+    // the ground, with holes cut where a building goes below it (the museum's archive at Cactus Bay)
+    for (const [ax0, ax1, az0, az1] of groundPieces(x0, x0 + CH + 0.05, groundZ0, groundZ1)) {
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(ax1 - ax0, az1 - az0), groundMats[biome]);
+      ground.rotation.x = -Math.PI / 2; ground.position.set((ax0 + ax1) / 2, 0, (az0 + az1) / 2); ground.receiveShadow = true;
+      g.add(ground);
+    }
     if (biome === 'sea') {
       const water = new THREE.Mesh(new THREE.PlaneGeometry(CH + 0.05, 300), waterMat);
       water.rotation.x = -Math.PI / 2; water.position.set(x0 + CH / 2, 0.35, SHORE + 150); water.receiveShadow = true; g.add(water);
@@ -103,7 +106,7 @@ export function createWorld(root, hooks = NO_HOOKS) {
     }
 
     // props
-    const nearStation = Math.abs(x0 + CH / 2 - STATION_X) < 60;
+    const nearStation = Math.abs(x0 + CH / 2 - STATION_X) < 110;
     const n = gap ? 0 : biome === 'desert' ? 14 : 22;
     for (let p = 0; p < n; p++) {
       const [key, h] = pick(r, PROPS[biome]);
@@ -162,4 +165,24 @@ export function createWorld(root, hooks = NO_HOOKS) {
     for (const [i, g] of chunks) if (!want.has(i)) { root.remove(g); chunks.delete(i); }
   }
   return { update };
+}
+
+// Holes in the ground plane, in track space. Keep in step with MUSEUM in museum.js (station-local x + STATION_X).
+const GROUND_HOLES = [{ x0: 40, x1: 64, z0: 12, z1: 40 }];
+function groundPieces(x0, x1, z0, z1) {
+  let pieces = [[x0, x1, z0, z1]];
+  for (const h0 of GROUND_HOLES) {
+    const h = { x0: h0.x0 + STATION_X, x1: h0.x1 + STATION_X, z0: h0.z0, z1: h0.z1 };
+    const next = [];
+    for (const [a0, a1, b0, b1] of pieces) {
+      if (h.x1 <= a0 || h.x0 >= a1 || h.z1 <= b0 || h.z0 >= b1) { next.push([a0, a1, b0, b1]); continue; }
+      if (h.z0 > b0) next.push([a0, a1, b0, h.z0]);
+      if (h.z1 < b1) next.push([a0, a1, h.z1, b1]);
+      const m0 = Math.max(b0, h.z0), m1 = Math.min(b1, h.z1);
+      if (h.x0 > a0) next.push([a0, h.x0, m0, m1]);
+      if (h.x1 < a1) next.push([h.x1, a1, m0, m1]);
+    }
+    pieces = next;
+  }
+  return pieces;
 }

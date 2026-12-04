@@ -6,7 +6,8 @@ import { spawn } from './assets.js';
 import { textSprite, STATION_X } from './world.js';
 import { CAR } from './train.js';
 import { LIFE_KEYS, makeShop, lineUp, rng, box, mat, beachBall, bucket, flamingo, kite, topiaryDuck, hammock, bunting, smoke,
-  crab, lizard, gull, tortoise, cat, parrot, critterTick, makeCrowd } from './life.js';
+  crab, lizard, gull, tortoise, cat, parrot, critterTick, makeCrowd, turnTo } from './life.js';
+import { buildMuseum } from './museum.js';
 
 export const STATION_KEYS = [...LIFE_KEYS,
   'commercial/building-f', 'suburban/building-type-c', 'suburban/building-type-k',
@@ -30,6 +31,7 @@ export function buildStation(root, api) {
   const interact = [];
   const npcs = [];
   const solids = [];
+  const floors = []; // extra walkable floors with heights (rooftops, the museum's storeys, stairs): station-local
   const spinners = []; // things that animate every frame
   const add = (o, x, y, z, ry = 0, solid = false) => { o.position.set(x, y, z); o.rotation.y = ry; g.add(o); if (solid) solids.push(o); return o; };
 
@@ -177,7 +179,7 @@ export function buildStation(root, api) {
 
   // ---------- Open-air museum (right) ----------
   for (const x of [12.8, 21.2]) add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 4.5, 0.5), red), x, Y + 2.25, 17, 0, true);
-  add(textSprite('MUSEUM OF\nPROBABLY REAL THINGS', { size: 1.1 }), 17, Y + 4.3, 16.8, Math.PI);
+  add(textSprite('MUSEUM GARDEN\n(the museum is that way →)', { size: 1.0 }), 17, Y + 4.3, 16.8, Math.PI);
   const exhibit = (obj, x, z, plaque, label) => {
     add(new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.8, 1.6), cream), x, Y + 0.4, z, 0, true);
     add(obj, x, Y + 0.8, z);
@@ -238,7 +240,7 @@ export function buildStation(root, api) {
     npcs.push(n);
     let i = 0;
     interact.push({ obj: c, label: `Talk to ${extra.name}`, range: 2.8, height: 1.4, photo: extra.name, visible: extra.visible,
-      act: () => { const l = lines[i++ % lines.length]; api.say(extra.name, l[0], l[1]); n.nod = 1.2; extra.onTalk?.(); } });
+      act: () => { const LL = typeof lines === 'function' ? lines() : lines; const l = LL[i++ % LL.length]; api.say(extra.name, l[0], l[1]); n.nod = 1.2; extra.onTalk?.(); } });
     return n;
   };
   local('chars/character-male-e', 10.6, 4.8, -Math.PI / 2, [
@@ -350,17 +352,17 @@ export function buildStation(root, api) {
   interact.push({ obj: post.group.children[post.group.children.length - 1], label: 'Post a card home', range: 3, height: 1.2, photo: 'the Slow Post',
     act: () => api.fun('Posted a card with Gerald', 'The Slow Post. Gerald the tortoise has it now. It will arrive on the last night, apparently.') });
 
-  shopAt(6.5, { name: 'MUSEUM OF\nPROBABLY REAL THINGS', wall: 0xe2b97f, trim: 0x6b3f7b }, s => {
+  shopAt(6.5, { name: 'MUSEUM GIFT SHOP', wall: 0xe2b97f, trim: 0x6b3f7b }, s => {
     at(s, spawn('holiday/rocks-small', { width: 0.5 }), -1.3, s.counterY, s.counterZ);
     at(s, textSprite('ROCK', { size: 0.25 }), -1.3, s.counterY + 0.45, s.counterZ - 0.3, Math.PI);
     at(s, spawn('food/mussel-open', { width: 0.3 }), 1.2, s.counterY, s.counterZ);
     at(s, textSprite("THE SEA'S\nFIRST SHELL", { size: 0.22 }), 1.2, s.counterY + 0.4, s.counterZ - 0.3, Math.PI);
     lineUp(s, [['pirate/bottle', 0.45], ['nature/statue_head', 0.45], ['nature/cactus_short', 0.5], ['pirate/bottle', 0.45]], s.shelfY[0], s.shelfZ);
     at(s, textSprite('?', { size: 0.5 }), 0, 2.5, s.shelfZ + 0.2, Math.PI);
-  }, { key: 'chars/character-female-f', name: 'Delphine', dx: 0.1, lines: [
-    ['Kesto? Primo concha del mare. Sì. Certo.', "This? The sea's first shell. Yes. Definitely."],
-    ['Kesto kakto era uomo. Uomo triste.', 'That cactus was once a man. A sad man. He is happier now.'],
-    ['Rocco. Kesto è… rocco.', 'That is a rock. It says so on the label. I wrote the label.'],
+  }, { key: 'chars/character-male-g', name: 'Hugo (gift shop)', dx: 0.1, lines: [
+    ['Kesto? Primo concha del mare. Sì. Certo.', "This? The sea's first shell. Replica. The real one is in the museum, at the end of the street."],
+    ['Kesto kakto era uomo. Uomo importante.', 'That cactus was once a man. An important man. Ask upstairs at the museum. Actually, do not.'],
+    ['Il museo? Più grande dentro. E più profondo.', 'The museum? Bigger inside. And deeper. Delphine says there is no downstairs. There is a downstairs.'],
   ] });
 
   const ice = shopAt(12, { name: 'SOL & SPOON ICE CREAM', wall: 0xf4a6b7, trim: 0xc25b6e }, s => {
@@ -444,7 +446,7 @@ export function buildStation(root, api) {
   for (let i = 0; i < 5; i++) { const c = critter(crab(), 'crab-wait', -23 - 1.8 + i * 0.55, Y, 8.85, -Math.PI / 2); c.scale.setScalar(0.9 + rnd() * 0.3); }
   for (const x of [-28, -10, 8, 27]) critter(crab(), 'crab', x, Y, 51.2, 0);
   // lizards sunning on roofs and walls
-  for (const [x, y, z, r] of [[-11, Y + 3.66, 10.4, 1], [-22, Y + 3.66, 11.5, -0.5], [16.6, Y + 3.66, 11, 2], [29.5, Y + 3.66, 12, 0.4], [11, Y + 0.8, 33.3, 0.2], [-18, Y, 47, 1.4]])
+  for (const [x, y, z, r] of [[-11, Y + 3.66, 10.4, 1], [-22, Y + 3.66, 11.5, -0.5], [14.2, Y + 3.66, 12.9, 2], [29.5, Y + 3.66, 12, 0.4], [11, Y + 0.8, 33.3, 0.2], [-18, Y, 47, 1.4]])
     critter(lizard(rnd() < 0.5 ? 0x9bbf4a : 0xd9a441), 'lizard', x, y, z, r);
   // gulls: circling the Gull Watch, sitting on the sea wall
   for (let i = 0; i < 4; i++) { const gl = critter(gull(), 'gull-fly', 18, Y + 7 + i * 0.8, 52, 0, { r: 4 + i * 1.6, speed: 0.3 + i * 0.07 }); gl.scale.setScalar(1.2); }
@@ -643,9 +645,81 @@ export function buildStation(root, api) {
       const want = tourPause > 0 ? m.idle : m.walk; if (m.cur !== want) { want.reset().fadeIn(0.25).play(); m.cur?.fadeOut(0.25); m.cur = want; }
       const [x, z, ry] = posAt(tourS - (i === 0 ? 0 : 1.2 + i * 0.9));
       m.o.position.set(x, Y, z);
-      m.o.rotation.y = i === 0 && tourPause > 0 ? ry + Math.PI : ry;
+      turnTo(m.o, i === 0 && tourPause > 0 ? ry + Math.PI : ry, dt, 2.2);
     });
   });
+
+  // =====================================================================================
+  // Out: the town slab carries on east past Station Street to the museum.
+  // =====================================================================================
+  for (const [x0, x1, z0, z1] of [[35, 67, 1.75, 12], [35, 40, 12, SLAB_Z1], [64, 67, 12, SLAB_Z1], [40, 64, 40, SLAB_Z1]]) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, Y, z1 - z0), flat(0xe9cf96)); m.position.set((x0 + x1) / 2, Y / 2, (z0 + z1) / 2); m.receiveShadow = true; g.add(m);
+  }
+  { const p2 = new THREE.Mesh(new THREE.BoxGeometry(32, 0.02, 6), flat(0xc9b28a)); p2.receiveShadow = true; add(p2, 51, Y + 0.013, SLAB_Z1 - 3); }
+  for (let x = 36; x <= 66; x += 2) add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1, 5), flat(0xf6efe1)), x, Y + 0.5, SLAB_Z1 - 0.2);
+  add(new THREE.Mesh(new THREE.BoxGeometry(32, 0.08, 0.08), flat(0xf6efe1)), 51, Y + 1.0, SLAB_Z1 - 0.2);
+  solids.push({ box: { x0: 35, x1: 67, z0: SLAB_Z1 - 0.4, z1: SLAB_Z1 + 1 } });
+  for (const [k, x, z] of [['nature/tree_palmDetailedTall', 37.2, 43.5], ['nature/tree_palmShort', 65.4, 10], ['nature/cactus_tall', 65.4, 31], ['nature/tree_palmDetailedTall', 65.2, 45]]) add(spawn(k, { height: k.includes('palm') ? 7 : 3 }), x, Y, z, x, true);
+  for (const x of [44, 58]) add(spawn('holiday/bench', { width: 1.8 }), x, Y, 50.5, Math.PI, true);
+  local('chars/character-female-b', 58, 50.5, Math.PI, [['Il mare canta, di notte.', 'At night the sea hums. Under the museum, Delphine says it is the pipes. It is not the pipes.']], 'sit', { name: 'Night Swimmer' });
+
+  // =====================================================================================
+  // Up: an outside stair behind Siesta Hammocks, and a walk along the right-hand rooftops
+  // (the sun-bread trays on Pan del Sol, washing over Fruta Fresca, a giant cone over Sol & Spoon).
+  // =====================================================================================
+  const RY = Y + 3.645;
+  floors.push({ x0: 3.9, x1: 31.1, z0: 9.5, z1: 13.55, y: RY }, { x0: 24.4, x1: 26.0, z0: 13.4, z1: 15.35, y: RY }, { x0: 26.0, x1: 32.6, z0: 13.75, z1: 15.35, y0: RY, y1: Y, axis: 'x' });
+  solids.push({ box: { x0: 24.4, x1: 30.4, z0: 13.6, z1: 15.4, lo: Y - 0.5, hi: Y + 0.6 } });
+  { const n = 19, dx = (32.6 - 26) / n; for (let i = 0; i < n; i++) { const top = RY - (RY - Y) * (i + 0.5) / n; const st = box(dx, top - Y, 1.6, 0xd9b98a); st.position.set(26 + (i + 0.5) * dx, (top + Y) / 2, 14.55); g.add(st); }
+    const land = box(1.6, RY - Y, 1.95, 0xd9b98a); land.position.set(25.2, (RY + Y) / 2, 14.375); g.add(land);
+    for (let i = 0; i <= 6; i++) { const x = 25 + i * 1.25, top = x < 26 ? RY : RY - (RY - Y) * (x - 26) / 6.6; add(box(0.05, 1.0, 0.05, 0x8a6b4e), x, top + 0.5, 15.3); }
+    const hr = box(Math.hypot(6.6, RY - Y), 0.06, 0.06, 0x8a6b4e); hr.position.set(29.3, (RY + Y) / 2 + 1.0, 15.3); hr.rotation.z = -Math.atan2(RY - Y, 6.6); g.add(hr);
+    add(textSprite('ROOFS ↑\n(mind the bread)', { size: 0.32 }), 33.2, Y + 1.5, 14.6, -Math.PI / 2); }
+  for (const x of [9.25, 14.75, 20.25, 25.75]) add(box(0.36, 0.06, 4.1, 0x9a6b44), x, RY - 0.03, 11.55);
+  // Pan del Sol's roof: the sun oven
+  const trays = [];
+  for (let i = 0; i < 6; i++) { const tx = 15.9 + (i % 3) * 1.05, tz = 10.9 + Math.floor(i / 3) * 0.95; const tr = new THREE.Group();
+    const leg = box(0.06, 0.55, 0.06, 0x8a6b4e); leg.position.y = 0.27; tr.add(leg); const top = box(0.9, 0.04, 0.6, 0x6b4a33); top.position.y = 0.58; top.rotation.x = -0.35; tr.add(top);
+    for (let k = 0; k < 3; k++) { const lf = spawn('food/loaf', { height: 0.13 }); lf.position.set(-0.28 + k * 0.28, 0.6 + 0.02, 0); lf.rotation.x = -0.35; tr.add(lf); }
+    add(tr, tx, RY, tz); trays.push(tr); }
+  solids.push({ box: { x0: 15.3, x1: 18.6, z0: 10.5, z1: 12.25, lo: RY - 0.5, hi: RY + 1.5 } }, { box: { x0: 18.65, x1: 19.35, z0: 11.75, z1: 12.45, lo: RY - 0.5, hi: RY + 1.5 } });
+  const mirrorMat = new THREE.MeshBasicMaterial({ color: 0xeaf6ff });
+  for (let i = 0; i < 3; i++) { const mr = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.3, 0.04), mirrorMat); mr.position.set(15.9 + i * 1.05, RY + 0.85, 13.15); mr.rotation.x = 0.35; g.add(mr); add(box(0.05, 0.6, 0.05, 0x8a6b4e), 15.9 + i * 1.05, RY + 0.3, 13.25); }
+  solids.push({ box: { x0: 15.3, x1: 18.5, z0: 12.95, z1: 13.4, lo: RY - 0.5, hi: RY + 1.5 } });
+  life_roof: {
+    const sunny = local('chars/character-female-a', 15.0, 12.6, Math.PI / 2, [
+      ['Un\'ora di sole per lato!', 'One hour of sun on each side. And one cloud, for flavour.'],
+      ['Mamma dice: mai girare il pane quando guarda il gabbiano.', 'Mum says never turn the bread while the gull is watching.'],
+    ], 'interact-right', { name: 'Sunny (apprentice)', y: RY, height: 1.15 });
+    sunny.face = false;
+    interact.push({ obj: trays[1], label: 'Turn a loaf', range: 2.4, height: 0.6, photo: 'the sun oven on the bakery roof', act: () => { trays[1].children.slice(2).forEach(l => l.rotation.y += Math.PI); api.fun('Turned the sun bread', 'On the roof of Pan del Sol, Cactus Bay. One hour of sun on each side. We did one side.'); } });
+  }
+  // washing over Fruta Fresca
+  for (const x of [20.9, 25.1]) { add(box(0.07, 2.1, 0.07, 0x8a6b4e), x, RY + 1.05, 13.25); solids.push({ box: { x0: x - 0.1, x1: x + 0.1, z0: 13.15, z1: 13.35, lo: RY - 0.5, hi: RY + 1.5 } }); }
+  add(box(4.2, 0.02, 0.02, 0xfbf8f1), 23, RY + 2.0, 13.25);
+  const washing = [];
+  [0xe0503f, 0xf2c94c, 0x3d9ea8, 0xfbf8f1, 0xf4a6b7, 0x7fa36b].forEach((c, i) => { const cl = box(0.45, 0.6 + (i % 2) * 0.2, 0.02, c); const hold = new THREE.Group(); cl.position.y = -0.35 - (i % 2) * 0.1; hold.add(cl); add(hold, 21.4 + i * 0.66, RY + 2.0, 13.25); washing.push([hold, i]); });
+  life.push(t => washing.forEach(([h, i]) => { h.rotation.x = Math.sin(t * 1.6 + i) * 0.25 + 0.15; }));
+  { const rack = box(2.6, 0.05, 0.9, 0x8a6b4e); add(rack, 23, RY + 0.55, 11.6); for (const [x, z] of [[-1.2, -0.4], [1.2, -0.4], [-1.2, 0.4], [1.2, 0.4]]) add(box(0.05, 0.55, 0.05, 0x8a6b4e), 23 + x, RY + 0.27, 11.6 + z);
+    for (let k = 0; k < 14; k++) { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.02, 10), mat(k % 3 ? 0xf28c38 : 0xf2d33a)); add(d, 21.9 + (k % 7) * 0.36, RY + 0.59, 11.35 + Math.floor(k / 7) * 0.45); }
+    solids.push({ box: { x0: 21.6, x1: 24.4, z0: 11.1, z1: 12.1, lo: RY - 0.5, hi: RY + 1.5 } }); }
+  // a giant cone over Sol & Spoon (you can see it from the train)
+  { const cone = new THREE.Mesh(new THREE.ConeGeometry(0.75, 2.0, 12), mat(0xd9a45b)); cone.rotation.x = Math.PI; add(cone, 12, RY + 2.2, 12.9);
+    const s1 = new THREE.Mesh(new THREE.SphereGeometry(0.8, 14, 10), mat(0xf4a6b7)); add(s1, 12, RY + 3.4, 12.9);
+    const s2 = new THREE.Mesh(new THREE.SphereGeometry(0.62, 14, 10), mat(0x9fd8c8)); add(s2, 12, RY + 4.25, 12.9);
+    const ch = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), mat(0xc8553d)); add(ch, 12, RY + 4.92, 12.9);
+    add(box(0.12, 1.2, 0.12, 0x8a6b4e), 12, RY + 0.6, 12.9); solids.push({ box: { x0: 11.7, x1: 12.3, z0: 12.6, z1: 13.2, lo: RY - 0.5, hi: RY + 1.5 } }); }
+  // the gift shop roof: a water tank, and a man who feeds the gulls
+  { const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 1.3, 12), mat(0x7a7f86)); add(tank, 5.2, RY + 1.4, 12.6);
+    for (const [x, z] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) add(box(0.07, 0.75, 0.07, 0x5a5f66), 5.2 + x, RY + 0.37, 12.6 + z);
+    solids.push({ box: { x0: 4.4, x1: 6.0, z0: 11.8, z1: 13.4, lo: RY - 0.5, hi: RY + 1.5 } }); }
+  local('chars/character-male-c', 7.6, 11.0, -Math.PI / 2, [['Pane per i gabbiani. Non per Benny.', 'Bread for the gulls. Not for Benny. Benny has had enough.'], ['Da qui vedo il treno arrivare.', 'From up here I see the train come in. Every day. I wave. Nobody waves back. You can wave back.']], 'interact-right', { name: 'The Gull Feeder', y: RY });
+  for (const [x, z, r] of [[6.4, 10.3, 0.5], [6.6, 11.8, 2.2], [8.6, 12.4, 3.6]]) critter(gull(), 'gull-sit', x, RY, z, r);
+  // Siesta Hammocks' roof: a parasol and a deckchair
+  add(spawn('commercial/detail-parasol-a', { height: 2.4 }), 28.0, RY, 12.6); solids.push({ box: { x0: 27.8, x1: 28.2, z0: 12.4, z1: 12.8, lo: RY - 0.5, hi: RY + 1.5 } });
+  add(spawn('furniture/chairRounded', { height: 0.9 }), 29.2, RY, 12.6, Math.PI);
+
+  const museum = buildMuseum({ g, Y, solids, interact, local, life, api, floors, critter, rnd });
 
   // ---------- Townsfolk walking about ----------
   const N = {
@@ -656,6 +730,7 @@ export function buildStation(root, api) {
     b1: [0, 14], b2: [0, 20], b3: [0, 26], b4: [0, 32], b5: [0, 38], b6: [0, 46, 0], q0: [0, 52], q1: [0, 63, 0],
     c1: [-20, 25, Math.atan2(8, -6)], c2: [-6, 30], c4: [-28, 30], c5: [-24, 38, Math.atan2(3, -6)], c6: [-14, 40, Math.PI],
     m1: [17, 20], m2: [17, 29, Math.atan2(-6, -5)], m3: [17, 38, 0],
+    s14: [38, 7.6], s15: [52, 8.4, 0], s16: [61, 7.6, 0], wg: [37.4, 25.5, Math.PI / 2], r8: [40, 46, 0], r9: [52, 46, 0], r10: [62, 46, 0],
     r0: [-33, 46, 0], r1: [-24, 46, 0], r2: [-14, 46, 0], r3: [-4, 46, 0], r4: [4, 46, 0], r5: [14, 46, 0], r6: [22, 46, 0], r7: [30, 46, 0],
   };
   const E = ['p0-p1', 'p1-p2', 'p2-p3', 'p1-s4b', 'p2-s7',
@@ -664,7 +739,7 @@ export function buildStation(root, api) {
     's6-b1', 'b1-b2', 'b2-b3', 'b3-b4', 'b4-b5', 'b5-b6', 'b6-q0', 'q0-q1',
     'b3-c1', 'c1-c4', 'c1-c2', 'c2-b4', 'c2-c6', 'c4-c5', 'c5-c6', 'c5-r1', 'c6-r2',
     'b2-m1', 'm1-m2', 'm2-m3', 'm3-r6',
-    'r0-r1', 'r1-r2', 'r2-r3', 'r3-b6', 'b6-r4', 'r4-r5', 'r5-r6', 'r6-r7'];
+    'r0-r1', 'r1-r2', 'r2-r3', 'r3-b6', 'b6-r4', 'r4-r5', 'r5-r6', 'r6-r7', 's13-s14', 's14-s15', 's15-s16', 'e1-wg', 'wg-r8', 'r7-r8', 'r8-r9', 'r9-r10'];
   const CHAT = [
     ['Bweh, calda!', 'Hot today. It is always hot today.'],
     ['Gerardo ha mia lettera.', 'Gerald has my letter. It will arrive tomorrow. Or in spring.'],
@@ -688,7 +763,7 @@ export function buildStation(root, api) {
   for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; ring['k' + i] = [-12 + Math.cos(a) * 5.1, 19 + Math.sin(a) * 5.1]; ringE.push(`k${i}-k${(i + 1) % 10}`); }
   const kids = makeCrowd(g, { y: Y, nodes: ring, edges: ringE, rand: rnd,
     people: [{ key: 'chars/character-female-a', height: 1.1, run: true, at: 'k0', name: 'kid' }, { key: 'chars/character-male-f', height: 1.05, run: true, at: 'k5', name: 'kid' }] });
-  kids.walkers.forEach(w => { w.pause = 0; w.speed = 2.6; });
+  kids.walkers.forEach(w => { w.pause = 0; w.speed = 2.0; });
   const camLocal = new THREE.Vector3();
 
   root.add(g);
@@ -696,7 +771,7 @@ export function buildStation(root, api) {
 
   // Blocking boxes in track space (root is at x=0 while building)
   const blocks = solids.map(o => {
-    if (o.box) return { x0: o.box.x0 + STATION_X, x1: o.box.x1 + STATION_X, z0: o.box.z0, z1: o.box.z1 };
+    if (o.box) return { x0: o.box.x0 + STATION_X, x1: o.box.x1 + STATION_X, z0: o.box.z0, z1: o.box.z1, lo: o.box.lo, hi: o.box.hi };
     const b = new THREE.Box3().setFromObject(o);
     return { x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z };
   });
@@ -706,6 +781,9 @@ export function buildStation(root, api) {
     { x0: S - 34.5, x1: S + 34.5, z0: 1.9, z1: SLAB_Z1 },
     { x0: S + PIER.x0 + 0.3, x1: S + PIER.x1 - 0.3, z0: SLAB_Z1 - 1, z1: PIER.z1 + 0.5 },
     { x0: S + DECK.x0 + 0.3, x1: S + DECK.x1 - 0.3, z0: DECK.z0, z1: DECK.z1 - 0.3 },
+    // the east wing (round the museum)
+    { x0: S + 34.5, x1: S + 66.5, z0: 1.9, z1: 12 }, { x0: S + 34.5, x1: S + 40, z0: 12, z1: SLAB_Z1 }, { x0: S + 64, x1: S + 66.5, z0: 12, z1: SLAB_Z1 }, { x0: S + 40, x1: S + 64, z0: 40, z1: SLAB_Z1 },
+    ...floors.map(f => ({ ...f, x0: f.x0 + S, x1: f.x1 + S })),
   ];
 
   return {
@@ -718,6 +796,7 @@ export function buildStation(root, api) {
       if (cam) { camLocal.copy(cam); g.worldToLocal(camLocal); }
       crowd.update(dt, cam ? camLocal : null);
       kids.update(dt, null);
+      museum.update(dt, cam ? camLocal : null);
     },
   };
 }

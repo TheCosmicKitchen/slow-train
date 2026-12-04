@@ -134,11 +134,12 @@ for (const n of npcs) {
 // ---------------------------------------------------------------- train simulation
 const CRUISE = 24, BRAKE = 2.2, ACCEL = 1.6, STOP_TIME = 120;
 let dist = 0, speed = CRUISE, phase = 'cruise', stopTimer = 0, doors = 0, departedStation = false, missed = false, missedShown = false;
-const player = { onTrain: true, pos: new THREE.Vector3(-1.2, 0, 0.2), yaw: -Math.PI / 2 - 0.5, pitch: -0.05 };
+const player = { onTrain: true, pos: new THREE.Vector3(-1.2, 0, 0.2), yaw: -Math.PI / 2 - 0.5, pitch: -0.05, fy: CAR.floor }; // fy = height of the floor under your feet
 const EYE = 1.55;
 const QS = new URLSearchParams(location.search);
 if (QS.has('at')) dist = +QS.get('at');   // debug: start at a distance along the line, e.g. ?at=1900
-if (QS.has('station')) { dist = STATION_X; speed = 0; phase = 'stopped'; stopTimer = STOP_TIME; doors = 1; }
+// ?station parks at Cactus Bay for a long stop (15 min) so there's time to explore. T still skips.
+if (QS.has('station')) { dist = STATION_X; speed = 0; phase = 'stopped'; stopTimer = 900; doors = 1; }
 
 function stepTrain(dt) {
   if (phase === 'cruise') {
@@ -194,8 +195,20 @@ function skipAhead() {
 // ---------------------------------------------------------------- movement & collision
 const PR = 0.28; // player radius
 function inRect(x, z, r, pad = 0) { return x >= r.x0 - pad && x <= r.x1 + pad && z >= r.z0 - pad && z <= r.z1 + pad; }
-function pushOut(p, boxes) {
+// floors: rects with a height (y), or ramps (y0 at the low x/z edge → y1 at the high edge, along axis)
+const floorY = (r, x, z) => r.axis ? r.y0 + (r.y1 - r.y0) * THREE.MathUtils.clamp(r.axis === 'x' ? (x - r.x0) / (r.x1 - r.x0) : (z - r.z0) / (r.z1 - r.z0), 0, 1) : (r.y ?? CAR.floor);
+const STEP = 0.55;
+function floorAt(walk, x, z, cy) {
+  // of the floors within a step of your feet, stand on the highest (so you step up onto the foot of a stair)
+  let best = null;
+  for (const r of walk) { if (!inRect(x, z, r)) continue; const y = floorY(r, x, z); if (Math.abs(y - cy) <= STEP && (best == null || y > best)) best = y; }
+  return best;
+}
+// a block only stops you when your feet are within its storey (lo ≤ fy < hi); default: the town level
+const onLevel = (b, fy) => fy >= (b.lo ?? CAR.floor - 0.5) && fy < (b.hi ?? CAR.floor + 1.5);
+function pushOut(p, boxes, fy = CAR.floor) {
   for (const b of boxes) {
+    if (!onLevel(b, fy)) continue;
     if (p.x > b.x0 - PR && p.x < b.x1 + PR && p.z > b.z0 - PR && p.z < b.z1 + PR) {
       const dx0 = p.x - (b.x0 - PR), dx1 = (b.x1 + PR) - p.x, dz0 = p.z - (b.z0 - PR), dz1 = (b.z1 + PR) - p.z;
       const m = Math.min(dx0, dx1, dz0, dz1);
@@ -232,20 +245,20 @@ function movePlayer(dt) {
   } else {
     const walk = [...station.walk];
     if (doors > 0.85 && atStation) walk.push(doorCorridor());
-    const ok = (x, z) => walk.some(r => inRect(x, z, r));
-    if (ok(p.x + dx, p.z)) p.x += dx;
-    if (ok(p.x, p.z + dz)) p.z += dz;
-    pushOut(p, station.blocks);
-    if (doors > 0.85 && atStation && inRect(p.x, p.z, doorCorridor()) && p.z < CAR.W / 2) { player.onTrain = true; p.x -= dist; }
+    let y;
+    if ((y = floorAt(walk, p.x + dx, p.z, player.fy)) != null) { p.x += dx; player.fy = y; }
+    if ((y = floorAt(walk, p.x, p.z + dz, player.fy)) != null) { p.z += dz; player.fy = y; }
+    pushOut(p, station.blocks, player.fy);
+    if (doors > 0.85 && atStation && inRect(p.x, p.z, doorCorridor()) && p.z < CAR.W / 2) { player.onTrain = true; p.x -= dist; player.fy = CAR.floor; }
     // doors closing on you: you get pushed onto the platform
-    if (doors <= 0.85 && p.z < 2.2) p.z = 2.2;
+    if (doors <= 0.85 && p.z < 2.2 && Math.abs(player.fy - CAR.floor) < 0.3) p.z = 2.2;
   }
 }
 
 function cameraTrackX() { return player.onTrain ? dist + player.pos.x : player.pos.x; }
 function placeCamera() {
   const p = player.pos;
-  camera.position.set(player.onTrain ? p.x : p.x - dist, CAR.floor + EYE + (moving ? Math.sin(bob) * 0.03 : 0), p.z);
+  camera.position.set(player.onTrain ? p.x : p.x - dist, (player.onTrain ? CAR.floor : player.fy) + EYE + (moving ? Math.sin(bob) * 0.03 : 0), p.z);
   camera.rotation.set(0, 0, 0, 'YXZ');
   camera.rotation.order = 'YXZ';
   camera.rotation.y = player.yaw; camera.rotation.x = player.pitch;
@@ -359,7 +372,7 @@ function rescue() {
   fade.textContent = 'The reindeer runs. Through the desert, through the snow, through a field that might be a lake. Somehow you catch the train.';
   fade.classList.add('on');
   setTimeout(() => {
-    player.onTrain = true; player.pos.set(-0.5, 0, 0.2); player.yaw = Math.PI / 2;
+    player.onTrain = true; player.pos.set(-0.5, 0, 0.2); player.yaw = Math.PI / 2; player.fy = CAR.floor;
     missed = false; station.npcs.forEach(n => { if (n.hiddenUntilRescue) n.obj.visible = false; });
     book.push({ kind: 'missed', tag: 'Missed the train', text: '<b>Cactus Bay.</b> The train left without us. A man with a reindeer said "hop". We hopped.' });
     toast('Back on the train! Scrapbook: <b>Missed the train</b>');
@@ -380,7 +393,7 @@ const snow = new THREE.Points(snowGeo, snowMat); snow.frustumCulled = false; sce
 const timer = new THREE.Clock();
 let clockT = 0, bob = 0, moving = false, lastClockDraw = -1;
 const skyCol = new THREE.Color(BIOMES.forest.sky), want = new THREE.Color(), tunnelCol = new THREE.Color(0x14110f);
-let fogFar = 300;
+let fogFar = 300, underT = 0;
 
 function frame() {
   const dt = Math.min(timer.getDelta(), 0.05);
@@ -413,7 +426,9 @@ function frame() {
   const isSnow = biomeAt(tx) === 'snow';
   fogFar = THREE.MathUtils.lerp(fogFar, isSnow ? 170 : 300, dt);
   scene.fog.far = THREE.MathUtils.lerp(fogFar, 70, dark);
-  hemi.intensity = 1.6 * (1 - 0.82 * dark); sun.intensity = 2.2 * (1 - 0.97 * dark); carLamp.intensity = 9 * dark;
+  // underground (the museum archive, the grotto): the daylight fades as you go down
+  underT += ((!player.onTrain && player.fy < CAR.floor - 1.5 ? 1 : 0) - underT) * Math.min(1, dt * 1.5);
+  hemi.intensity = 1.6 * (1 - 0.82 * dark) * (1 - 0.72 * underT); sun.intensity = 2.2 * (1 - 0.97 * dark) * (1 - 0.9 * underT); carLamp.intensity = 9 * dark;
   updateBeats();
   snowMat.opacity = THREE.MathUtils.lerp(snowMat.opacity, isSnow && dark < 0.5 ? 0.95 : 0, dt * 1.5);
 
@@ -438,10 +453,11 @@ function frame() {
     if (n.nod > 0 && n.emote) { n.emote.reset().fadeIn(0.15).play(); setTimeout(() => n.emote.fadeOut(0.4), 900); n.nod = 0; }
     if (n.face) {
       n.obj.getWorldPosition(tmp);
-      const d = Math.hypot(camW.x - tmp.x, camW.z - tmp.z);
-      const targetRy = d < 5 ? Math.atan2(camW.x - tmp.x, camW.z - tmp.z) : n.baseRy;
+      const d = Math.hypot(camW.x - tmp.x, camW.z - tmp.z), near = Math.abs(camW.y - tmp.y - 1.5) < 1.6;
+      n.watching = near && d < (n.watching ? 4.2 : 3.0); // hysteresis: no flicking back and forth at the edge
+      const targetRy = n.watching ? Math.atan2(camW.x - tmp.x, camW.z - tmp.z) : n.baseRy;
       let diff = targetRy - n.obj.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-      n.obj.rotation.y += diff * Math.min(1, dt * 4);
+      n.obj.rotation.y += Math.sign(diff) * Math.min(Math.abs(diff) * Math.min(1, dt * 3), dt * 1.8);
     }
   }
 
@@ -462,7 +478,7 @@ $('start').addEventListener('click', () => {
   renderer.domElement.requestPointerLock();
   say(PORTER, null, '🔔 Welcome aboard the Slow Train! Sights on this stretch: ' + SIGHTS.map(b => b.sight).join(', ') + '. I will tell you which side. Next stop: Cactus Bay.');
 });
-window.__trip = { renderer, get dist() { return dist; }, set dist(v) { dist = v; }, player, get phase() { return phase; }, set stopTimer(v) { stopTimer = v; }, camera, scene, STATION_X };
+window.__trip = { station, renderer, get dist() { return dist; }, set dist(v) { dist = v; }, player, get phase() { return phase; }, set stopTimer(v) { stopTimer = v; }, camera, scene, STATION_X };
 requestAnimationFrame(frame);
 
 // Hero-shot helper (needs `node serve.mjs`): __shoot('name', dist, [x,y,z], [x,y,z]) with camera and target in TRACK space.

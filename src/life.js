@@ -179,40 +179,50 @@ export function parrot() {
 }
 
 // animate a critter in place: kind 'crab' | 'lizard' | 'gull-fly' | 'gull-sit' | 'cat' | 'parrot' | 'tortoise'
+// Everything turns smoothly (no snapping): critters pick a new heading and ease into it.
 export function critterTick(o, kind, ph = 0) {
   const base = o.position.clone(), ry0 = o.rotation.y;
-  let s = ph * 7, x = 0, dir = 1, dart = 0;
+  let s = ph * 7 % 4, x = 0, dir = 1, dart = 0, want = ry0, rest = 0;
   return (t, dt) => {
     const k = t + ph;
-    if (kind === 'crab') {
-      x += dt * 0.35 * dir; if (Math.abs(x) > 1.2) dir *= -1;
+    if (kind === 'crab') { // scuttle sideways, stop now and then
+      if (rest > 0) rest -= dt; else { x += dt * 0.3 * dir; if (Math.abs(x) > 1.2) { dir *= -1; rest = 1.5 + (ph * 3 % 2); } }
       o.position.x = base.x + Math.cos(ry0) * x; o.position.z = base.z - Math.sin(ry0) * x;
-      o.children.forEach(c => { if (c.userData.leg !== undefined) c.rotation.y = Math.sin(k * 14 + c.userData.leg) * 0.35; if (c.userData.claw) c.position.y = 0.12 + Math.max(0, Math.sin(k * 2 + c.userData.claw)) * 0.05; });
+      const walking = rest <= 0;
+      o.children.forEach(c => { if (c.userData.leg !== undefined) c.rotation.y = walking ? Math.sin(k * 11 + c.userData.leg) * 0.3 : 0; if (c.userData.claw) c.position.y = 0.12 + Math.max(0, Math.sin(k * 1.4 + c.userData.claw)) * 0.05; });
     } else if (kind === 'crab-wait') {
-      o.children.forEach(c => { if (c.userData.claw) c.position.y = 0.12 + Math.max(0, Math.sin(k * 1.5 + c.userData.claw)) * 0.05; });
-    } else if (kind === 'lizard') {
-      o.position.y = base.y + Math.max(0, Math.sin(k * 1.3)) ** 8 * 0.05; // push-ups
-      if ((s -= dt) < 0) { s = 3 + (ph * 13 % 4); dart = 0.25; o.rotation.y = ry0 + Math.sin(k) * 1.2; }
-      if (dart > 0) { dart -= dt; o.translateZ(-dt * 1.2); }
-      o.children.forEach(c => { if (c.userData.tail) c.rotation.y = Math.sin(k * 3) * 0.3; });
+      o.children.forEach(c => { if (c.userData.claw) c.position.y = 0.12 + Math.max(0, Math.sin(k * 1.2 + c.userData.claw)) * 0.05; });
+    } else if (kind === 'lizard') { // bask, do push-ups, then turn and scoot a little
+      o.position.y = base.y + Math.max(0, Math.sin(k * 0.9)) ** 8 * 0.05;
+      if ((s -= dt) < 0) { s = 4 + (ph * 13 % 5); want = ry0 + Math.sin(k) * 1.2; dart = 0.6; }
+      const diff = Math.atan2(Math.sin(want - o.rotation.y), Math.cos(want - o.rotation.y));
+      o.rotation.y += Math.sign(diff) * Math.min(Math.abs(diff), dt * 3);
+      if (dart > 0 && Math.abs(diff) < 0.2) { dart -= dt; o.translateZ(-dt * 0.5); }
+      // stay near home
+      if (o.position.distanceTo(base) > 0.8) o.position.lerp(base, dt);
+      o.children.forEach(c => { if (c.userData.tail) c.rotation.y = Math.sin(k * 1.6) * 0.25; });
     } else if (kind === 'gull-fly') {
       const r = o.userData.r ?? 8, a = k * (o.userData.speed ?? 0.35);
-      o.position.set(base.x + Math.cos(a) * r, base.y + Math.sin(k * 0.7) * 1.2, base.z + Math.sin(a) * r);
-      o.rotation.y = -a; o.rotation.z = 0.3;
-      o.children.forEach(c => { if (c.userData.wing) c.rotation.z = Math.sin(k * 9) * 0.5 * c.userData.wing; });
+      o.position.set(base.x + Math.cos(a) * r, base.y + Math.sin(k * 0.4) * 0.8, base.z + Math.sin(a) * r);
+      o.rotation.y = -a; o.rotation.z = 0.25;
+      const flap = Math.sin(k * 0.5) > 0.2; // flap, then glide
+      o.children.forEach(c => { if (c.userData.wing) c.rotation.z = (flap ? Math.sin(k * 7) * 0.45 : 0.1) * c.userData.wing; });
     } else if (kind === 'gull-sit') {
-      o.children[1].position.x = Math.sin(k * 0.8) > 0.6 ? 0.05 : 0;
-      o.rotation.y = ry0 + (Math.sin(k * 0.4) > 0.7 ? 0.8 : 0);
+      o.children[1].position.x = Math.sin(k * 0.5) > 0.7 ? 0.05 : 0;
+      const w = ry0 + (Math.sin(k * 0.25) > 0.6 ? 0.8 : 0);
+      o.rotation.y += (w - o.rotation.y) * Math.min(1, dt * 2);
     } else if (kind === 'cat') {
-      o.children.forEach(c => { if (c.userData.tail) c.rotation.y = Math.sin(k * 1.8) * 0.6; });
+      o.children.forEach(c => { if (c.userData.tail) c.rotation.y = Math.sin(k * 1.1) * 0.5; });
     } else if (kind === 'parrot') {
-      o.position.y = base.y + Math.abs(Math.sin(k * 3)) * 0.04; o.rotation.y = ry0 + Math.sin(k * 0.9) * 0.6;
+      o.position.y = base.y + Math.max(0, Math.sin(k * 1.2)) ** 4 * 0.05; o.rotation.y = ry0 + Math.sin(k * 0.35) * 0.5;
     }
   };
 }
 
 // ------------------------------------------------------------------ townsfolk on a path graph
 // nodes: { id: [x, z, look?] } (look = angle to face when pausing). edges: ['a-b', ...]
+// Walkers steer: they turn at a limited rate, ease round corners, slow down to turn,
+// give way to each other, and linger when they stop.
 export function makeCrowd(parent, { y, nodes, edges, people, rand, talk }) {
   const adj = {}; for (const e of edges) { const [a, b] = e.split('-'); (adj[a] ??= []).push(b); (adj[b] ??= []).push(a); }
   const ids = Object.keys(adj);
@@ -224,13 +234,14 @@ export function makeCrowd(parent, { y, nodes, edges, people, rand, talk }) {
     const anims = c.userData.animations || [];
     const mixer = new THREE.AnimationMixer(c.children[0]);
     const act = n => mixer.clipAction(THREE.AnimationClip.findByName(anims, n) || anims[0]);
-    const w = { obj: c, mixer, walk: act(p.run ? 'sprint' : 'walk'), idle: act('idle'), from: start, to: start, pause: rand() * 3, speed: p.run ? 3 : 1.0 + rand() * 0.5, cur: null, name: p.name, look: null };
-    w.walk.timeScale = w.speed / 1.3;
+    const w = { obj: c, mixer, walk: act(p.run ? 'sprint' : 'walk'), idle: act('idle'), from: start, to: start, pause: rand() * 4, speed: p.run ? 2.2 : 0.85 + rand() * 0.3, v: 0, cur: null, name: p.name, look: null };
+    w.walk.timeScale = w.speed / 1.25;
     mixer.update(rand() * 2);
     walkers.push(w);
     if (talk) talk(w, p);
   }
-  const fade = (w, a) => { if (w.cur === a) return; a.reset().fadeIn(0.25).play(); w.cur?.fadeOut(0.25); w.cur = a; };
+  const fade = (w, a) => { if (w.cur === a) return; a.reset().fadeIn(0.45).play(); w.cur?.fadeOut(0.45); w.cur = a; };
+  const pick = w => { const opts = adj[w.to].filter(n => n !== w.from); const list = opts.length ? opts : adj[w.to]; w.from = w.to; w.to = list[Math.floor(rand() * list.length)]; };
   return {
     walkers,
     update(dt, camLocal) {
@@ -238,23 +249,35 @@ export function makeCrowd(parent, { y, nodes, edges, people, rand, talk }) {
         w.mixer.update(dt);
         const o = w.obj;
         if (w.hold > 0) { // someone is talking to them: stop and face the camera
-          w.hold -= dt; fade(w, w.idle);
-          if (camLocal) turnTo(o, Math.atan2(camLocal.x - o.position.x, camLocal.z - o.position.z), dt);
+          w.hold -= dt; w.v = 0; fade(w, w.idle);
+          if (camLocal) turnTo(o, Math.atan2(camLocal.x - o.position.x, camLocal.z - o.position.z), dt, 2.5);
           continue;
         }
-        if (w.pause > 0) { w.pause -= dt; fade(w, w.idle); if (w.look != null) turnTo(o, w.look, dt); continue; }
+        if (w.pause > 0) { w.pause -= dt; w.v = 0; fade(w, w.idle); if (w.look != null) turnTo(o, w.look, dt, 1.4); continue; }
         const [tx, tz] = nodes[w.to]; const dx = tx - o.position.x, dz = tz - o.position.z, d = Math.hypot(dx, dz);
-        if (d < 0.1) {
+        if (d < 0.6) {
           const here = nodes[w.to];
-          if (here[2] != null && rand() < 0.45) { w.pause = 2 + rand() * 5; w.look = here[2]; } else w.look = null;
-          const opts = adj[w.to].filter(n => n !== w.from); const next = (opts.length ? opts : adj[w.to])[Math.floor(rand() * (opts.length || adj[w.to].length))];
-          w.from = w.to; w.to = next; continue;
+          if (here[2] != null && rand() < 0.35) { w.pause = 4 + rand() * 6; w.look = here[2]; } else w.look = null;
+          pick(w); continue;
         }
-        fade(w, w.walk);
-        const step = Math.min(d, w.speed * dt); o.position.x += dx / d * step; o.position.z += dz / d * step;
-        turnTo(o, Math.atan2(dx, dz), dt);
+        // give way: someone close in front → slow down and drift right
+        let block = 0;
+        const fx = Math.sin(o.rotation.y), fz = Math.cos(o.rotation.y);
+        for (const u of walkers) { if (u === w) continue; const ux = u.obj.position.x - o.position.x, uz = u.obj.position.z - o.position.z, ud = Math.hypot(ux, uz); if (ud < 1.3 && (ux * fx + uz * fz) / (ud || 1) > 0.5) block = Math.max(block, 1 - ud / 1.3); }
+        const want = Math.atan2(dx, dz) + block * 0.7;
+        const diff = turnTo(o, want, dt, 2.0);
+        const target = w.speed * Math.max(0.15, Math.cos(Math.min(Math.abs(diff), Math.PI / 2))) * (1 - block * 0.8);
+        w.v += (target - w.v) * Math.min(1, dt * 2.5); // ease in and out of walking
+        fade(w, w.v > 0.25 ? w.walk : w.idle);
+        w.walk.timeScale = Math.max(0.4, w.v / 1.25);
+        o.position.x += Math.sin(o.rotation.y) * w.v * dt; o.position.z += Math.cos(o.rotation.y) * w.v * dt;
       }
     },
   };
 }
-function turnTo(o, ry, dt) { let diff = ry - o.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); o.rotation.y += diff * Math.min(1, dt * 6); }
+// turn toward ry at most "rate" rad/s, easing in the last bit. Returns the remaining difference.
+export function turnTo(o, ry, dt, rate = 2) {
+  let diff = ry - o.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+  const step = Math.sign(diff) * Math.min(Math.abs(diff) * Math.min(1, dt * 4), rate * dt);
+  o.rotation.y += step; return diff;
+}
