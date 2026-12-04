@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slow Train — mockup</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root { --ink:#2b2420; --paper:#f6efe1; --accent:#c8553d; --muted:#8a7d6b; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#000; font-family: "Trebuchet MS", system-ui, sans-serif; color: var(--ink); }
+  canvas { display:block; }
+  .hud { position:fixed; pointer-events:none; }
+
+  #route { top:14px; left:50%; transform:translateX(-50%); background:rgba(246,239,225,.92); border-radius:999px; padding:8px 18px; display:flex; gap:10px; align-items:center; font-size:13px; box-shadow:0 2px 0 rgba(0,0,0,.15); white-space:nowrap; }
+  #route .stop { color:var(--muted); }
+  #route .stop.here { color:var(--ink); font-weight:bold; }
+  #route .stop.station::before { content:"◉ "; color:var(--accent); }
+  #route .sep { color:#c9bda8; }
+  #status { top:54px; left:50%; transform:translateX(-50%); font-size:14px; background:rgba(43,36,32,.75); color:#fff; padding:5px 14px; border-radius:8px; }
+  #status.urgent { background:var(--accent); font-weight:bold; }
+
+  #crosshair { top:50%; left:50%; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; background:rgba(255,255,255,.85); box-shadow:0 0 0 1px rgba(0,0,0,.4); }
+  #prompt { top:calc(50% + 22px); left:50%; transform:translateX(-50%); color:#fff; font-size:15px; text-shadow:0 1px 3px #000; }
+  #prompt kbd, .help kbd { background:var(--paper); color:var(--ink); border-radius:4px; padding:0 6px; font-family:inherit; font-weight:bold; box-shadow:0 2px 0 #b9ad98; }
+
+  #subtitle { bottom:70px; left:50%; transform:translateX(-50%); max-width:640px; text-align:center; background:rgba(20,16,14,.78); color:#fff; padding:10px 18px; border-radius:10px; font-size:16px; line-height:1.4; opacity:0; transition:opacity .25s; }
+  #subtitle.show { opacity:1; }
+  #subtitle .who { color:#ffd38a; font-weight:bold; }
+  #subtitle .gib { font-style:italic; }
+  #subtitle .tr { display:block; color:#cfc6b8; font-size:14px; margin-top:4px; }
+
+  #toasts { top:90px; right:16px; display:flex; flex-direction:column; gap:8px; align-items:flex-end; }
+  .toast { background:var(--paper); padding:8px 14px; border-radius:8px; font-size:14px; box-shadow:0 3px 0 rgba(0,0,0,.2); animation: tin .3s ease-out; }
+  .toast b { color:var(--accent); }
+  @keyframes tin { from { transform:translateX(30px); opacity:0; } }
+
+  #flash { inset:0; background:#fff; opacity:0; transition:opacity .35s; }
+  #fade { inset:0; background:#111; opacity:0; transition:opacity .8s; display:flex; align-items:center; justify-content:center; color:#f6efe1; font-size:22px; text-align:center; padding:40px; }
+  #fade.on { opacity:1; }
+
+  .help { bottom:14px; left:14px; color:#fff; font-size:12px; text-shadow:0 1px 2px #000; line-height:1.9; }
+  #photocount { bottom:14px; right:16px; color:#fff; font-size:13px; text-shadow:0 1px 2px #000; }
+  #look { top:50%; padding:10px 18px; border-radius:999px; background:rgba(246,239,225,.94); font:bold 16px "Trebuchet MS"; letter-spacing:2px; color:var(--accent); opacity:0; transition:opacity .4s; box-shadow:0 3px 0 rgba(0,0,0,.2); }
+  #look.show { opacity:1; animation: lookpulse 1s ease-in-out infinite alternate; }
+  #look.L { left:24px; } #look.R { right:24px; } #look.C { left:50%; top:110px; transform:translateX(-50%); }
+  @keyframes lookpulse { to { box-shadow:0 3px 0 rgba(0,0,0,.2), 0 0 0 8px rgba(200,85,61,.25); } }
+  #sights { top:90px; left:16px; background:rgba(246,239,225,.9); border-radius:12px; padding:10px 14px; font-size:13px; display:flex; flex-direction:column; gap:4px; min-width:180px; box-shadow:0 2px 0 rgba(0,0,0,.15); }
+  #sights b { font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin-bottom:2px; }
+  #sights span { display:flex; justify-content:space-between; gap:14px; }
+  #sights span small { color:var(--muted); }
+  #sights span.seen { text-decoration:line-through; color:var(--muted); }
+  #sights span.seen::after { content:"✓"; color:var(--accent); margin-left:6px; }
+  #beats { bottom:16px; left:16px; width:min(640px, 55vw); }
+  #beats.off { display:none; }
+  #beats .bar { position:relative; height:16px; border-radius:4px; overflow:visible; background:#0003; margin-top:22px; }
+  #beats .seg { position:absolute; top:0; bottom:0; opacity:.85; }
+  #beats .seg.forest { background:#86b25c; } #beats .seg.desert { background:#e3b778; } #beats .seg.snow { background:#eef3f8; } #beats .seg.sea { background:#8fd0ee; }
+  #beats b { position:absolute; display:block; }
+  #beats b.small, #beats b.medium { width:6px; height:6px; border-radius:50%; margin-left:-3px; background:#2b2420; }
+  #beats b.medium { width:9px; height:9px; margin-left:-4.5px; background:#c8553d; }
+  #beats b.L { top:-9px; } #beats b.R { bottom:-9px; }
+  #beats b.medium.L { top:-11px; } #beats b.medium.R { bottom:-11px; }
+  #beats b.big { top:-2px; bottom:-2px; min-width:4px; background:rgba(200,85,61,.55); border:1px solid #c8553d; border-radius:3px; }
+  #beats b.big span { position:absolute; bottom:22px; left:0; white-space:nowrap; font:bold 11px "Trebuchet MS"; color:#fff; text-shadow:0 1px 2px #000; }
+  #beats em { position:absolute; top:-6px; bottom:-6px; width:2px; background:#fff; box-shadow:0 0 4px #000; }
+  #beats .key { margin-top:12px; font-size:11px; color:#fff; text-shadow:0 1px 2px #000; }
+  #beats .key .m { color:#c8553d; } #beats .key .s { color:#2b2420; }
+
+  /* Start screen */
+  #start { position:fixed; inset:0; background:radial-gradient(circle at 50% 40%, #f6efe1, #d9c9ab); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; cursor:pointer; z-index:5; }
+  #start h1 { font-size:56px; margin:0; letter-spacing:1px; }
+  #start .ticket { background:#fff8ea; border:2px dashed #b9a582; padding:16px 26px; border-radius:6px; transform:rotate(-1.5deg); text-align:center; font-size:15px; line-height:1.6; }
+  #start .ticket b { color:var(--accent); }
+  #start .go { font-size:18px; background:var(--ink); color:var(--paper); padding:10px 24px; border-radius:999px; }
+  #start .loading { color:var(--muted); font-size:14px; }
+
+  /* Scrapbook */
+  #book { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(20,16,14,.6); z-index:4; }
+  #book.open { display:flex; }
+  #book .pages { width:min(1100px,94vw); height:min(680px,88vh); background:linear-gradient(90deg,#efe3c8 0,#f8f0de 49.6%,#d8caa9 50%,#f8f0de 50.4%,#efe3c8 100%); border-radius:10px; box-shadow:0 20px 60px rgba(0,0,0,.5); padding:28px 34px; overflow:auto; position:relative; }
+  #book h2 { margin:0 0 4px; font-size:26px; }
+  #book .sub { color:var(--muted); font-size:13px; margin-bottom:18px; }
+  #book .grid { display:flex; flex-wrap:wrap; gap:22px 26px; }
+  .polaroid { background:#fff; padding:8px 8px 10px; width:220px; box-shadow:0 4px 10px rgba(0,0,0,.25); position:relative; }
+  .polaroid img { width:100%; display:block; background:#ddd; }
+  .polaroid .cap { font-family:"Segoe Print","Comic Sans MS",cursive; font-size:13px; margin-top:6px; line-height:1.3; }
+  .polaroid::before { content:""; position:absolute; top:-9px; left:50%; width:70px; height:20px; margin-left:-35px; background:rgba(236,220,170,.8); transform:rotate(-3deg); }
+  .sticker { width:220px; padding:14px; font-size:14px; line-height:1.4; position:relative; box-shadow:0 3px 8px rgba(0,0,0,.2); }
+  .sticker.ticket { background:#fff8ea; border:2px dashed #b9a582; }
+  .sticker.food { background:#ffe3d3; border-radius:18px; }
+  .sticker.mystery { background:#e3ecff; border-radius:4px; border-left:6px solid #5b7bd5; }
+  .sticker.missed { background:#f3e6ff; border-radius:4px; border-left:6px solid #9a62d1; }
+  .sticker .tag { font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); display:block; margin-bottom:4px; }
+  #book .close { position:absolute; top:16px; right:22px; font-size:13px; color:var(--muted); }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="start">
+  <h1>Slow Train</h1>
+  <div class="ticket">
+    <b>ADMIT ONE</b> · Lounge Car · Seat 14B<br>
+    Pinewhistle Woods → Dustwater Flats → Frostmouth → <b>Cactus Bay</b><br>
+    <small>Geography not guaranteed.</small>
+  </div>
+  <div class="loading" id="loading">Loading luggage…</div>
+  <div class="go" id="go" style="display:none">Click to board</div>
+</div>
+
+<div class="hud" id="route"></div>
+<div class="hud" id="status"></div>
+<div class="hud" id="crosshair"></div>
+<div class="hud" id="prompt"></div>
+<div class="hud" id="subtitle"></div>
+<div class="hud" id="toasts"></div>
+<div class="hud" id="flash"></div>
+<div class="hud" id="fade"></div>
+<div class="hud help">
+  <kbd>WASD</kbd> walk · <kbd>Shift</kbd> hurry · <kbd>E</kbd> talk / use · <kbd>F</kbd> photo · <kbd>Tab</kbd> scrapbook<br>
+  <kbd>T</kbd> skip ahead (mockup)
+</div>
+<div class="hud" id="photocount"></div>
+<div class="hud" id="beats"></div>
+<div class="hud" id="look"></div>
+<div class="hud" id="sights"></div>
+
+<div id="book"><div class="pages">
+  <div class="close">Tab to close</div>
+  <h2>Our Trip</h2>
+  <div class="sub">Day 1 · the Slow Train, Lounge Car</div>
+  <div class="grid" id="bookgrid"></div>
+</div></div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

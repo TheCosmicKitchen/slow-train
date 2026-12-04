@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slow Train — stamp book mockup</title>
+<style>
+  :root { --paper:#f7efdc; --paper2:#efe3c6; --ink:#2b2420; --muted:#8a7d6b; --accent:#c8553d; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         background: radial-gradient(circle at 50% 30%, #5b4a3a, #2a211b); font-family:"Trebuchet MS", system-ui, sans-serif; color:var(--ink); }
+  .book { position:relative; width:1500px; height:940px; display:flex; filter: drop-shadow(0 30px 50px rgba(0,0,0,.55)); }
+  .cover { position:absolute; inset:-18px -22px; background:#2f6b5a; border-radius:18px; box-shadow: inset 0 0 0 3px #26584a, inset 0 0 40px rgba(0,0,0,.35); }
+  .cover::after { content:"SLOW TRAIN · STAMP BOOK"; position:absolute; bottom:-2px; left:50%; transform:translateX(-50%); font-size:12px; letter-spacing:4px; color:#d9b45a; opacity:.0; }
+  .page { position:relative; flex:1; padding:44px 54px; background:var(--paper); overflow:hidden; }
+  .page.left { border-radius:8px 0 0 8px; background: linear-gradient(90deg, var(--paper) 0, var(--paper) 88%, #e2d4b3 100%); }
+  .page.right { border-radius:0 8px 8px 0; background: linear-gradient(90deg, #ddcfac 0, var(--paper) 10%, var(--paper) 100%); }
+  .page::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.35;
+    background-image: radial-gradient(rgba(120,90,50,.18) 1px, transparent 1.2px); background-size: 7px 7px; }
+  .ribbon { position:absolute; top:-18px; left:calc(50% + 40px); width:26px; height:980px; background:linear-gradient(90deg,#9e3b2c,#c8553d,#9e3b2c); z-index:3; clip-path: polygon(0 0,100% 0,100% 100%,50% 97%,0 100%); box-shadow: 2px 0 4px rgba(0,0,0,.25); }
+
+  h1 { margin:0; font-size:30px; letter-spacing:.5px; }
+  .sub { color:var(--muted); font-size:15px; margin:4px 0 22px; }
+  .hand { font-family:"Segoe Print","Comic Sans MS",cursive; }
+  .pageno { position:absolute; bottom:18px; font-size:13px; color:var(--muted); }
+  .left .pageno { left:54px; } .right .pageno { right:54px; }
+
+  .grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:26px 30px; }
+  .slot { position:relative; height:300px; }
+  .frame { position:absolute; inset:0 0 54px 0; border:2px dashed #cdbb97; border-radius:14px; }
+  .frame .num { position:absolute; top:8px; left:12px; font-size:12px; color:#b9a582; letter-spacing:1px; }
+  .label { position:absolute; left:0; right:0; bottom:0; height:50px; text-align:center; font-size:15px; line-height:1.25; }
+  .label small { display:block; color:var(--muted); font-size:12px; }
+  .stamp { position:absolute; left:50%; top:50%; width:210px; height:210px; margin:-132px 0 0 -105px; mix-blend-mode:multiply; }
+  .empty .q { position:absolute; inset:0 0 54px 0; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#b9a582; font-size:64px; }
+  .empty .q span { font-size:13px; color:var(--muted); max-width:180px; text-align:center; margin-top:6px; }
+  .hidden-tag { position:absolute; top:-10px; right:6px; background:#2f8f8a; color:#fff; font-size:11px; letter-spacing:1px; padding:3px 8px; border-radius:999px; transform:rotate(4deg); z-index:2; }
+
+  /* right page */
+  .progress { display:flex; align-items:center; gap:22px; background:#fff8ea; border:2px solid #e3d3ad; border-radius:16px; padding:18px 22px; margin-bottom:26px; }
+  .pin { width:96px; height:96px; border-radius:50%; flex:none; position:relative;
+         background: radial-gradient(circle at 35% 30%, #f9e7b5, #d9b45a 60%, #9c7a2a); box-shadow: 0 4px 0 #7d6020, inset 0 0 0 5px #b8933c; filter: grayscale(1) opacity(.45); }
+  .pin::after { content:""; position:absolute; inset:18px; border-radius:50%; background: radial-gradient(circle at 50% 70%, #3aa5d0 0 38%, transparent 39%), radial-gradient(circle at 50% 35%, #f6efe1 0 22%, transparent 23%), #8fd0ee; }
+  .bar { height:14px; background:#eadcbc; border-radius:999px; overflow:hidden; margin:8px 0 6px; }
+  .bar i { display:block; height:100%; width:66%; background:linear-gradient(90deg,#c8553d,#e0864f); border-radius:999px; }
+  .progress b { font-size:18px; }
+  .progress small { color:var(--muted); }
+
+  .note { position:relative; background:#fffdf6; padding:26px 30px 22px; transform:rotate(-1.6deg); box-shadow:0 6px 14px rgba(0,0,0,.18);
+          background-image: repeating-linear-gradient(transparent 0 33px, #cfe0ef 33px 34px); background-position: 0 58px; }
+  .note::before { content:""; position:absolute; top:-14px; left:46%; width:110px; height:30px; background:rgba(236,220,170,.85); transform:rotate(3deg); }
+  .note h2 { margin:0 0 10px; font-size:24px; }
+  .note ul { list-style:none; margin:0; padding:0; }
+  .note li { font-size:17px; line-height:34px; display:flex; gap:10px; }
+  .note li .box { width:20px; height:20px; border:2px solid var(--ink); border-radius:4px; margin-top:7px; flex:none; position:relative; }
+  .note li.done .box::after { content:"✓"; position:absolute; top:-12px; left:2px; font-size:24px; color:var(--accent); }
+  .note li.done .what { text-decoration: line-through; text-decoration-color: rgba(200,85,61,.7); }
+  .note li small { color:var(--muted); font-size:13px; }
+  .from { margin-top:12px; text-align:right; font-size:14px; color:var(--muted); }
+
+  .ticket { position:absolute; right:60px; bottom:70px; width:340px; transform:rotate(5deg); background:#fff8ea; border:2px dashed #b9a582; border-radius:6px; padding:12px 48px 12px 16px; font-size:14px; line-height:1.5; box-shadow:0 4px 10px rgba(0,0,0,.15); }
+  .ticket b { color:var(--accent); }
+  .ticket .punch { position:absolute; right:16px; top:14px; width:18px; height:18px; border-radius:50%; background:#2a211b; box-shadow: 0 26px 0 #2a211b; }
+  .conductor { margin:40px 0 0 24px; width:440px; font-size:16px; color:var(--muted); line-height:1.5; transform:rotate(-1deg); border-left:3px solid #d9c9a8; padding-left:14px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs id="defs"></defs>
+</svg>
+
+<div class="book">
+  <div class="cover"></div>
+  <div class="ribbon"></div>
+
+  <div class="page left">
+    <h1>Night 2 · Stamp Rally</h1>
+    <div class="sub">Frostmouth → Cactus Bay → Lighthouse Island</div>
+    <div class="grid" id="grid"></div>
+    <div class="pageno">12</div>
+  </div>
+
+  <div class="page right">
+    <div class="progress">
+      <div class="pin"></div>
+      <div style="flex:1">
+        <b>4 of 6 stamps</b>
+        <div class="bar"><i></i></div>
+        <small>Fill the page to earn the <b style="font-size:14px;color:var(--ink)">Seaside pin</b> from the conductor.</small>
+      </div>
+    </div>
+
+    <div class="note hand">
+      <h2>Back home wants…</h2>
+      <ul>
+        <li class="done"><span class="box"></span><span><span class="what">Gran: snow that doesn't melt</span> <small>(Frostmouth night market!)</small></span></li>
+        <li><span class="box"></span><span>Theo: a real pirate's spoon <small>ask the waiter at the Salty Spoon?</small></span></li>
+        <li><span class="box"></span><span>Mira: the town's second-best postcard</span></li>
+        <li><span class="box"></span><span>Dad: anything with a cactus on it <small>(not a real cactus. please.)</small></span></li>
+      </ul>
+      <div class="from">— pinned to the fridge, 1 Dec</div>
+    </div>
+
+    <div class="conductor hand">Conductor's note: "The Lighthouse Island stamp is at the kiosk this week. The kiosk is on a boat."</div>
+
+    <div class="ticket">
+      <div class="punch"></div>
+      <b>ADMIT ONE</b> · Lounge Car · Seat 14B<br>
+      Pinewhistle Woods → the end of the line<br>
+      <small>Geography not guaranteed.</small>
+    </div>
+    <div class="pageno">13</div>
+  </div>
+</div>
+
+<script>
+// ---- ink filters: speckled, slightly wobbly rubber-stamp ink. One per stamp so each looks different.
+const defs = document.getElementById('defs');
+function inkFilter(id, seed, { smudge = 0, faded = 0 } = {}) {
+  defs.insertAdjacentHTML('beforeend', `
+  <filter id="${id}" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="${seed}" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 ${1.75 - faded}" result="speck"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="1" seed="${seed + 9}" result="big"/>
+    <feColorMatrix in="big" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3 ${2.6 - faded * 2}" result="patch"/>
+    <feComposite in="speck" in2="patch" operator="in" result="mask"/>
+    <feComposite in="SourceGraphic" in2="mask" operator="in" result="inked"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="${seed + 3}" result="w"/>
+    <feDisplacementMap in="inked" in2="w" scale="3.5" result="wob"/>
+    <feGaussianBlur in="wob" stdDeviation="${0.35 + smudge}"/>
+  </filter>`);
+}
+
+// ---- stamp artwork (single ink colour, P = paper colour for cut-outs)
+const P = '#f7efdc';
+const art = {
+  cactusBay: c => `
+    <path d="M30 150 q15 -10 30 0 t30 0 t30 0 t30 0" fill="none" stroke="${c}" stroke-width="5"/>
+    <path d="M30 165 q15 -10 30 0 t30 0 t30 0 t30 0" fill="none" stroke="${c}" stroke-width="5"/>
+    <rect x="88" y="78" width="24" height="70" rx="12" fill="${c}"/>
+    <path d="M88 112 h-14 a8 8 0 0 1 -8 -8 v-18 a7 7 0 0 1 14 0 v12 h8" fill="${c}"/>
+    <path d="M112 104 h14 a8 8 0 0 0 8 -8 v-14 a7 7 0 0 0 -14 0 v8 h-8" fill="${c}"/>
+    <path d="M70 76 q30 -26 60 0 q-8 6 -30 6 q-22 0 -30 -6z" fill="${c}"/>
+    <circle cx="100" cy="66" r="5" fill="${P}"/><path d="M96 71 l8 0" stroke="${P}" stroke-width="2"/>`,
+  frostmouth: c => `
+    <circle cx="100" cy="128" r="30" fill="${c}"/><circle cx="100" cy="82" r="20" fill="${c}"/>
+    <rect x="86" y="50" width="28" height="12" fill="${c}"/><rect x="80" y="60" width="40" height="5" fill="${c}"/>
+    <circle cx="94" cy="80" r="2.6" fill="${P}"/><circle cx="106" cy="80" r="2.6" fill="${P}"/>
+    <path d="M100 86 l12 3 l-12 2z" fill="${P}"/>
+    <rect x="124" y="104" width="34" height="20" rx="2" fill="${P}" stroke="${c}" stroke-width="3" transform="rotate(-12 141 114)"/>
+    <text x="141" y="118" font-size="9" font-weight="bold" text-anchor="middle" fill="${c}" transform="rotate(-12 141 114)">TICKET</text>
+    <path d="M128 112 l-10 6" stroke="${c}" stroke-width="5" stroke-linecap="round"/>
+    ${[[44,70],[156,64],[52,124],[150,150]].map(([x,y]) => `<g stroke="${c}" stroke-width="2.5"><path d="M${x-7} ${y} h14 M${x} ${y-7} v14 M${x-5} ${y-5} l10 10 M${x+5} ${y-5} l-10 10"/></g>`).join('')}`,
+  saltySpoon: c => `
+    <path d="M100 40 v80" stroke="${c}" stroke-width="5"/><path d="M60 78 q40 -40 80 0" fill="none" stroke="${c}" stroke-width="4"/>
+    <path d="M100 46 q-34 18 -36 56 h36z" fill="${c}"/><path d="M104 54 q26 16 26 48 h-26z" fill="${c}"/>
+    <path d="M58 122 h84 l-12 22 h-60z" fill="${c}"/>
+    <g transform="rotate(-35 100 150)"><ellipse cx="100" cy="132" rx="9" ry="13" fill="${P}" stroke="${c}" stroke-width="3"/><rect x="98" y="144" width="4" height="26" fill="${c}"/></g>
+    <path d="M40 160 q15 -8 30 0 t30 0 t30 0 t30 0" fill="none" stroke="${c}" stroke-width="4"/>`,
+  bigWheel: c => `
+    <circle cx="100" cy="92" r="52" fill="none" stroke="${c}" stroke-width="5"/>
+    <circle cx="100" cy="92" r="28" fill="none" stroke="${c}" stroke-width="3"/>
+    ${Array.from({length:8}, (_, i) => { const a = i / 8 * Math.PI * 2, x = 100 + Math.cos(a) * 52, y = 92 + Math.sin(a) * 52;
+      return `<line x1="100" y1="92" x2="${x}" y2="${y}" stroke="${c}" stroke-width="2.5"/><rect x="${x-8}" y="${y+2}" width="16" height="13" rx="2" fill="${c}"/>`; }).join('')}
+    <path d="M100 92 l-34 76 M100 92 l34 76" stroke="${c}" stroke-width="6"/>
+    <path d="M58 168 h84" stroke="${c}" stroke-width="5"/>
+    <path d="M150 34 l4 10 l11 1 l-8 7 l3 11 l-10 -6 l-10 6 l3 -11 l-8 -7 l11 -1z" fill="${c}"/>`,
+};
+
+function stamp({ title, sub, date, color, artKey, shape = 'circle', seed = 1, rot = 0, dx = 0, dy = 0, smudge = 0, faded = 0, ghost = false }) {
+  const id = 'ink' + seed;
+  inkFilter(id, seed, { smudge, faded });
+  const border = shape === 'circle'
+    ? `<circle cx="100" cy="100" r="94" fill="none" stroke="${color}" stroke-width="6"/><circle cx="100" cy="100" r="84" fill="none" stroke="${color}" stroke-width="2"/>`
+    : shape === 'rect'
+    ? `<rect x="8" y="8" width="184" height="184" rx="16" fill="none" stroke="${color}" stroke-width="6"/><rect x="17" y="17" width="166" height="166" rx="10" fill="none" stroke="${color}" stroke-width="2"/>`
+    : `<path d="M100 6 L190 56 L190 144 L100 194 L10 144 L10 56Z" fill="none" stroke="${color}" stroke-width="6"/>`;
+  const arcText = shape === 'circle'
+    ? `<path id="arc${seed}" d="M30 100 a70 70 0 0 1 140 0" fill="none"/><text font-size="17" font-weight="bold" letter-spacing="2" fill="${color}"><textPath href="#arc${seed}" startOffset="50%" text-anchor="middle">${title}</textPath></text>
+       <text x="100" y="186" font-size="12" text-anchor="middle" font-weight="bold" fill="${color}" letter-spacing="1">${date}</text>`
+    : `<text x="100" y="40" font-size="17" font-weight="bold" letter-spacing="1.5" text-anchor="middle" fill="${color}">${title}</text>
+       <text x="100" y="182" font-size="12" text-anchor="middle" font-weight="bold" fill="${color}" letter-spacing="1">${date}</text>`;
+  const body = `<g filter="url(#${id})">${border}${arcText}<g transform="translate(0 ${shape === 'circle' ? 14 : 8}) scale(1)">${art[artKey](color)}</g>
+    <text x="100" y="${shape === 'circle' ? 168 : 166}" font-size="11" text-anchor="middle" fill="${color}" letter-spacing="1">${sub}</text></g>`;
+  const ghostLayer = ghost ? `<g opacity=".28" transform="translate(9 -6) rotate(3 100 100)">${body.replace(`url(#${id})`, `url(#${id})`)}</g>` : '';
+  return `<svg class="stamp" viewBox="0 0 200 200" style="transform: translate(${dx}px, ${dy}px) rotate(${rot}deg)">${ghostLayer}${body}</svg>`;
+}
+
+const slots = [
+  { label: 'Frostmouth', small: 'platform 1, under the icicles', s: { title: 'FROSTMOUTH', sub: 'ELEV. VERY COLD', date: '· NIGHT 2 ·', color: '#5d4a9e', artKey: 'frostmouth', seed: 3, rot: -7, dx: -6, dy: 4 } },
+  { label: 'Cactus Bay', small: 'by the station clock', s: { title: 'CACTUS BAY', sub: 'SEA · SAND · SNOW (SMALL)', date: '· NIGHT 2 ·', color: '#2a6fa8', artKey: 'cactusBay', seed: 11, rot: 9, dx: 8, dy: -2, ghost: true } },
+  { label: 'The Salty Spoon', small: 'behind the bar, ask nicely', s: { title: 'SALTY SPOON', sub: 'FISH · FISH · OR FISH', date: 'EST. LAST TUESDAY', color: '#9e3b2c', artKey: 'saltySpoon', shape: 'rect', seed: 21, rot: -4, dx: 2, dy: 6, faded: .1 } },
+  { label: 'Top of the Big Wheel', small: 'gondola 7 only', hidden: true, s: { title: 'THE BIG WHEEL', sub: 'YOU WERE UP HERE', date: '· (MEDIUM) ·', color: '#2f8f8a', artKey: 'bigWheel', seed: 33, rot: 14, dx: -10, dy: 0, smudge: .5 } },
+  { label: 'Cactus Bay Museum', small: 'gift shop counter', empty: 'Hint: the guard has it in his pocket' },
+  { label: 'Lighthouse Island', small: 'the kiosk (on a boat)', empty: 'Tonight\'s night stop' },
+];
+document.getElementById('grid').innerHTML = slots.map((sl, i) => `
+  <div class="slot ${sl.empty ? 'empty' : ''}">
+    ${sl.hidden ? '<div class="hidden-tag">HIDDEN STAMP</div>' : ''}
+    <div class="frame"><span class="num">${String(i + 1).padStart(2, '0')}</span></div>
+    ${sl.empty ? `<div class="q">?<span class="hand">${sl.empty}</span></div>` : stamp(sl.s)}
+    <div class="label hand">${sl.label}<small>${sl.small}</small></div>
+  </div>`).join('');
+</script>
+</body>
+</html>

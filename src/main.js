@@ -1,0 +1,483 @@
+import * as THREE from 'three';
+import { loadAll, spawn } from './assets.js';
+import { buildTrain, CAR, DOOR } from './train.js';
+import { createWorld, PROP_KEYS, BIOMES, ROUTE, STATION_X, segmentAt, biomeAt } from './world.js';
+import { buildStation, STATION_KEYS } from './station.js';
+import { createWindow, worldHooks, WINDOW_KEYS, LEG, SIGHTS, PORTER } from './window.js';
+
+// ---------------------------------------------------------------- setup
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(BIOMES.forest.sky);
+scene.fog = new THREE.Fog(BIOMES.forest.sky, 60, 300);
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 1800);
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+const hemi = new THREE.HemisphereLight(0xfff4e0, 0x8a7a60, 1.6); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffefd2, 2.2);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 160 });
+sun.shadow.bias = -0.0005;
+scene.add(sun, sun.target);
+
+const $ = id => document.getElementById(id);
+
+// ---------------------------------------------------------------- assets
+const TRAIN_KEYS = [
+  'train/train-locomotive-passenger-a', 'train/train-electric-city-b', 'train/train-electric-city-c', 'train/railroad-straight',
+  'furniture/benchCushion', 'furniture/kitchenBar', 'furniture/kitchenCoffeeMachine', 'furniture/pottedPlant', 'furniture/coatRackStanding',
+  'chars/character-male-c', 'chars/character-robot', 'chars/character-alien', 'chars/character-female-b',
+  'food/croissant', 'food/cup-coffee', 'food/sandwich', 'food/soda-can', 'food/donut-sprinkles', 'food/cup-tea', 'food/muffin', 'food/cookie-chocolate',
+];
+const KEYS = [...new Set([...TRAIN_KEYS, ...PROP_KEYS, ...STATION_KEYS, ...WINDOW_KEYS])];
+await loadAll(KEYS, (d, n) => { $('loading').textContent = `Loading luggage… ${d}/${n}`; });
+
+// ---------------------------------------------------------------- state
+const state = { mystery: 'none', ateShip: false, eaten: new Set() };
+const book = [{ kind: 'ticket', tag: 'Ticket', text: 'ADMIT ONE · Lounge Car · Seat 14B. Pinewhistle Woods → Cactus Bay. Geography not guaranteed.' }];
+let photos = 0;
+
+const train = buildTrain();
+scene.add(train.group);
+const worldRoot = new THREE.Group(); scene.add(worldRoot);
+const world = createWorld(worldRoot, worldHooks);
+
+const api = {
+  state,
+  say, toast,
+  eat(name, where) { if (state.eaten.has(name)) return say('You', null, `Already had the ${name}. Still thinking about it.`); state.eaten.add(name); book.push({ kind: 'food', tag: 'Ate', text: `<b>${name}</b> — ${where}` }); toast(`Scrapbook: ate <b>${name}</b>`); },
+  fun(title, text) { book.push({ kind: 'food', tag: 'Did', text: `<b>${title}</b> — ${text}` }); toast(`Scrapbook: <b>${title}</b>`); },
+  rescue,
+  // the porter points: which window to look out of
+  announce(side) {
+    const el = $('look'); el.className = 'hud show ' + (side < 0 ? 'L' : side > 0 ? 'R' : 'C');
+    el.textContent = side < 0 ? '◀ LEFT WINDOWS' : side > 0 ? 'RIGHT WINDOWS ▶' : '▲ AHEAD';
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 6000);
+  },
+};
+const station = buildStation(worldRoot, api);
+const windowScript = createWindow(worldRoot, api);
+// warm lamps in the carriage, noticeable in the tunnel
+const carLamp = new THREE.PointLight(0xffc27a, 0, 14, 1.5); carLamp.position.set(0, CAR.floor + 2.3, 0); train.car.add(carLamp);
+
+// ---------------------------------------------------------------- passengers on the train
+const interact = [...station.interact.map(i => ({ ...i }))];
+const npcs = [...station.npcs];
+const bay = (x, side) => train.bays.find(b => b.x === x && b.side === side);
+function seat(key, b, dir, name, lines) {
+  const c = spawn(key, { height: 1.55 });
+  c.position.set(b.x + dir * 0.72, CAR.floor + 0.02, b.z - b.side * 0.15);
+  c.rotation.y = dir > 0 ? -Math.PI / 2 : Math.PI / 2;
+  train.car.add(c);
+  const n = { obj: c, anim: 'sit', face: false, name };
+  npcs.push(n);
+  interact.push({ obj: c, label: `Talk to ${name}`, range: 2.4, height: 1.0, photo: name, act: () => { lines(); n.nod = 1; } });
+  return n;
+}
+let robotI = 0, knitI = 0, alienI = 0;
+seat('chars/character-male-c', bay(-4.4, -1), 1, 'Mr. Pemberton', () => {
+  const m = state.mystery;
+  if (m === 'none') { say('Mr. Pemberton', null, 'My suitcase got off at Cactus Bay last Tuesday. Without me. Brown, spoon sticker. If you see it, I would be ever so grateful.'); state.mystery = 'asked'; toast('Mystery: <b>The Case of the Early Suitcase</b>'); }
+  else if (m === 'asked' || m === 'clue') say('Mr. Pemberton', null, segmentAt(dist).station || dist > STATION_X - 50 ? 'Cactus Bay! Someone there must have seen it. Ask a local, and hurry back.' : 'Cactus Bay is the stop after the snow. A brown suitcase. Spoon sticker. You can\'t miss it.');
+  else if (m === 'have') { say('Mr. Pemberton', null, 'My suitcase! In a MUSEUM? Exhibit fourteen?! …I am quite flattered actually. Here, have a spoon.'); state.mystery = 'solved'; book.push({ kind: 'mystery', tag: 'Mystery solved', text: '<b>The Case of the Early Suitcase.</b> It was Exhibit 14 at the Cactus Bay open-air museum. Reward: one (1) spoon.' }); toast('Mystery solved! Scrapbook: <b>a spoon</b>'); }
+  else say('Mr. Pemberton', null, 'Exhibit fourteen. Me! Well, my suitcase. Same thing really.');
+});
+seat('chars/character-robot', bay(4.4, 1), -1, 'Unit 7', () => {
+  const facts = ['FUN FACT: THIS TRAIN IS POWERED BY GOSSIP.', 'FUN FACT: SNOW IS JUST COLD SAND. I HAVE CHECKED.', 'FUN FACT: THE SEA AT CACTUS BAY IS 40% PIRATES.', 'FUN FACT: I AM NOT A ROBOT. I AM A TICKET INSPECTOR ON HOLIDAY.'];
+  say('Unit 7', null, facts[robotI++ % facts.length]);
+});
+seat('chars/character-female-b', bay(-2.1, 1), 1, 'Aunt Hedda', () => {
+  const l = ['We just left the desert and went straight into snow. Nobody finds that odd? No? Just me.', 'I am knitting a scarf for the whole train. It is very long. Do not trip.', 'Get off at Cactus Bay and see the carnival. And mind the clock. The clock is not your friend.'];
+  say('Aunt Hedda', null, l[knitI++ % l.length]);
+});
+{ // alien tourist standing at the window
+  const c = spawn('chars/character-alien', { height: 1.55 });
+  c.position.set(1.4, CAR.floor, -1.0); c.rotation.y = Math.PI; train.car.add(c);
+  const n = { obj: c, anim: 'idle', face: true, baseRy: Math.PI, name: 'Zib' };
+  npcs.push(n);
+  interact.push({ obj: c, label: 'Talk to Zib', range: 2.4, height: 1.2, photo: 'Zib', act: () => {
+    const l = ['Your planet\'s trains are very horizontal. I love it.', 'I have taken 4,000 photos of that cactus. Do you think it likes me?', '(Zib takes a photo of you. You are now in someone else\'s scrapbook.)'];
+    say('Zib', null, l[alienI++ % l.length]); n.nod = 1;
+  } });
+}
+// snacks on the tables
+const SNACKS = { forest: ['Pine Muffin', 'food/muffin'], desert: ['Dust Cake', 'food/cookie-chocolate'], snow: ['Frostmouth Ice Soup (hot)', 'food/cup-tea'], sea: ['Salt Doughnut', 'food/donut-sprinkles'] };
+const tableFood = [['food/croissant', 'food/cup-coffee'], ['food/sandwich', 'food/soda-can'], ['food/donut-sprinkles', 'food/cup-tea'], ['food/muffin', 'food/cup-coffee']];
+train.bays.forEach((b, i) => {
+  const f = tableFood[i % tableFood.length];
+  const a = spawn(f[0], { width: 0.22 }); a.position.set(b.x - 0.2, b.tableTop, b.z); train.car.add(a);
+  const c = spawn(f[1], { height: 0.14 }); c.position.set(b.x + 0.25, b.tableTop, b.z + 0.1); train.car.add(c);
+  interact.push({ obj: a, label: 'Order the local snack', range: 2.2, height: 0, photo: 'lunch', act: () => {
+    const [name] = SNACKS[biomeAt(dist)];
+    api.eat(name, `somewhere over ${BIOMES[biomeAt(dist)].name}, Lounge Car table ${i + 1}.`);
+  } });
+});
+
+// character animations
+for (const n of npcs) {
+  const anims = n.obj.userData.animations || [];
+  if (!anims.length) continue;
+  n.mixer = new THREE.AnimationMixer(n.obj.children[0]);
+  const clip = THREE.AnimationClip.findByName(anims, n.anim) || anims[0];
+  n.mixer.clipAction(clip).play();
+  const yes = THREE.AnimationClip.findByName(anims, 'emote-yes');
+  if (yes && n.anim !== 'sit') { n.emote = n.mixer.clipAction(yes); n.emote.setLoop(THREE.LoopOnce); }
+  n.mixer.update(Math.random() * 2);
+}
+
+// ---------------------------------------------------------------- train simulation
+const CRUISE = 24, BRAKE = 2.2, ACCEL = 1.6, STOP_TIME = 120;
+let dist = 0, speed = CRUISE, phase = 'cruise', stopTimer = 0, doors = 0, departedStation = false, missed = false, missedShown = false;
+const player = { onTrain: true, pos: new THREE.Vector3(-1.2, 0, 0.2), yaw: -Math.PI / 2 - 0.5, pitch: -0.05 };
+const EYE = 1.55;
+const QS = new URLSearchParams(location.search);
+if (QS.has('at')) dist = +QS.get('at');   // debug: start at a distance along the line, e.g. ?at=1900
+if (QS.has('station')) { dist = STATION_X; speed = 0; phase = 'stopped'; stopTimer = STOP_TIME; doors = 1; }
+
+function stepTrain(dt) {
+  if (phase === 'cruise') {
+    speed = Math.min(CRUISE, speed + ACCEL * dt);
+    const remain = STATION_X - dist;
+    if (!departedStation && remain > 0 && remain <= speed * speed / (2 * BRAKE) + 0.5) phase = 'braking';
+  } else if (phase === 'braking') {
+    const remain = STATION_X - dist;
+    speed = Math.sqrt(Math.max(0, 2 * BRAKE * remain));
+    if (remain < 0.02 || speed < 0.05) { dist = STATION_X; speed = 0; phase = 'stopped'; stopTimer = STOP_TIME; toast('Arrived at <b>Cactus Bay</b>. Doors open. Don\'t miss the train!'); }
+  } else if (phase === 'stopped') {
+    stopTimer -= dt;
+    if (stopTimer <= 0) { phase = 'cruise'; departedStation = true; speed = 0; if (!player.onTrain) missed = true; }
+  }
+  dist += speed * dt;
+  const wantOpen = phase === 'stopped' && stopTimer > 2;
+  doors = THREE.MathUtils.clamp(doors + (wantOpen ? 1 : -1) * dt * 1.5, 0, 1);
+  train.setDoors(doors);
+}
+
+// ---------------------------------------------------------------- input
+const keys = new Set();
+let locked = false, bookOpen = false;
+addEventListener('keydown', e => {
+  if (e.code === 'Tab') { e.preventDefault(); toggleBook(); return; }
+  keys.add(e.code);
+  if (bookOpen) return;
+  if (e.code === 'KeyE') doInteract();
+  if (e.code === 'KeyF') photoPending = true;
+  if (e.code === 'KeyT') skipAhead();
+  if (e.code === 'KeyB') $('beats').classList.toggle('off');
+});
+addEventListener('keyup', e => keys.delete(e.code));
+document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === renderer.domElement; });
+renderer.domElement.addEventListener('click', () => { if (!bookOpen && !locked) renderer.domElement.requestPointerLock(); });
+addEventListener('mousemove', e => {
+  // fallback for browsers that refuse pointer lock (like the app's built-in pane): hold the mouse button and drag
+  if (!locked && !(e.buttons & 1)) return;
+  if (bookOpen) return;
+  player.yaw -= e.movementX * 0.0022;
+  player.pitch = THREE.MathUtils.clamp(player.pitch - e.movementY * 0.0022, -1.35, 1.35);
+});
+function toggleBook() {
+  bookOpen = !bookOpen;
+  $('book').classList.toggle('open', bookOpen);
+  if (bookOpen) { renderBook(); document.exitPointerLock(); } else renderer.domElement.requestPointerLock();
+}
+function skipAhead() {
+  if (phase === 'cruise' && !departedStation && STATION_X - dist > 260) { dist = STATION_X - 260; toast('Skipped ahead (mockup)'); }
+  else if (phase === 'stopped' && stopTimer > 15) { stopTimer = 15; toast('Skipped to departure (mockup)'); }
+}
+
+// ---------------------------------------------------------------- movement & collision
+const PR = 0.28; // player radius
+function inRect(x, z, r, pad = 0) { return x >= r.x0 - pad && x <= r.x1 + pad && z >= r.z0 - pad && z <= r.z1 + pad; }
+function pushOut(p, boxes) {
+  for (const b of boxes) {
+    if (p.x > b.x0 - PR && p.x < b.x1 + PR && p.z > b.z0 - PR && p.z < b.z1 + PR) {
+      const dx0 = p.x - (b.x0 - PR), dx1 = (b.x1 + PR) - p.x, dz0 = p.z - (b.z0 - PR), dz1 = (b.z1 + PR) - p.z;
+      const m = Math.min(dx0, dx1, dz0, dz1);
+      if (m === dx0) p.x = b.x0 - PR; else if (m === dx1) p.x = b.x1 + PR; else if (m === dz0) p.z = b.z0 - PR; else p.z = b.z1 + PR;
+    }
+  }
+}
+const doorCorridor = () => ({ x0: dist + DOOR.x0 + 0.25, x1: dist + DOOR.x1 - 0.25, z0: CAR.W / 2 - 0.4, z1: 2.2 });
+
+function movePlayer(dt) {
+  let f = 0, s = 0;
+  if (!bookOpen) {
+    if (keys.has('KeyW') || keys.has('ArrowUp')) f += 1;
+    if (keys.has('KeyS') || keys.has('ArrowDown')) f -= 1;
+    if (keys.has('KeyD') || keys.has('ArrowRight')) s += 1;
+    if (keys.has('KeyA') || keys.has('ArrowLeft')) s -= 1;
+  }
+  const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight')) ? 6.5 : 3.2;
+  const len = Math.hypot(f, s) || 1;
+  const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+  const dx = (fx * f + Math.cos(player.yaw) * s) / len * sp * dt;
+  const dz = (fz * f - Math.sin(player.yaw) * s) / len * sp * dt;
+  const p = player.pos;
+  const atStation = phase === 'stopped' && Math.abs(dist - STATION_X) < 0.1;
+
+  if (player.onTrain) {
+    const nx = p.x + dx, nz = p.z + dz;
+    const inDoor = doors > 0.85 && nx > DOOR.x0 + 0.25 && nx < DOOR.x1 - 0.25;
+    p.x = THREE.MathUtils.clamp(nx, -CAR.L / 2 + 0.3, CAR.L / 2 - 0.3);
+    p.z = THREE.MathUtils.clamp(nz, -CAR.W / 2 + 0.3, inDoor ? CAR.W / 2 + 0.6 : CAR.W / 2 - 0.3);
+    pushOut(p, train.obstacles);
+    if (p.z > CAR.W / 2 + 0.05 && atStation) { player.onTrain = false; p.x += dist; }
+    if (doors < 0.85 && p.z > CAR.W / 2 - 0.3) p.z = CAR.W / 2 - 0.3;
+  } else {
+    const walk = [...station.walk];
+    if (doors > 0.85 && atStation) walk.push(doorCorridor());
+    const ok = (x, z) => walk.some(r => inRect(x, z, r));
+    if (ok(p.x + dx, p.z)) p.x += dx;
+    if (ok(p.x, p.z + dz)) p.z += dz;
+    pushOut(p, station.blocks);
+    if (doors > 0.85 && atStation && inRect(p.x, p.z, doorCorridor()) && p.z < CAR.W / 2) { player.onTrain = true; p.x -= dist; }
+    // doors closing on you: you get pushed onto the platform
+    if (doors <= 0.85 && p.z < 2.2) p.z = 2.2;
+  }
+}
+
+function cameraTrackX() { return player.onTrain ? dist + player.pos.x : player.pos.x; }
+function placeCamera() {
+  const p = player.pos;
+  camera.position.set(player.onTrain ? p.x : p.x - dist, CAR.floor + EYE + (moving ? Math.sin(bob) * 0.03 : 0), p.z);
+  camera.rotation.set(0, 0, 0, 'YXZ');
+  camera.rotation.order = 'YXZ';
+  camera.rotation.y = player.yaw; camera.rotation.x = player.pitch;
+  if (player.onTrain && speed > 1) camera.position.y += Math.sin(clockT * 17) * 0.006 * speed / CRUISE; // rails
+}
+
+// ---------------------------------------------------------------- interaction
+let target = null;
+const tmp = new THREE.Vector3(), fwd = new THREE.Vector3();
+function scanTargets(maxRange, needAct = true) {
+  camera.getWorldDirection(fwd);
+  let best = null, bestScore = -Infinity;
+  for (const it of interact) {
+    if (it.visible && !it.visible()) continue;
+    if (!it.obj.visible) continue;
+    it.obj.getWorldPosition(tmp); tmp.y += it.height || 0;
+    const d = tmp.distanceTo(camera.position);
+    const range = maxRange ?? it.range;
+    if (d > range) continue;
+    tmp.sub(camera.position).normalize();
+    const dot = tmp.dot(fwd);
+    if (dot < (maxRange ? 0.93 : 0.8) && d > 1.0) continue;
+    const score = dot * 3 - d * (maxRange ? 0.05 : 0.6);
+    if (score > bestScore) { bestScore = score; best = it; }
+  }
+  return best;
+}
+function doInteract() { if (target) target.act(); }
+
+// ---------------------------------------------------------------- UI helpers
+let subTimer = 0;
+function say(who, gib, tr) {
+  const el = $('subtitle');
+  el.innerHTML = `<span class="who">${who}:</span> ` + (gib ? `<span class="gib">“${gib}”</span><span class="tr">(you think that means: ${tr})</span>` : tr);
+  el.classList.add('show'); subTimer = 6;
+}
+function toast(html) {
+  const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = html;
+  $('toasts').appendChild(t); setTimeout(() => t.remove(), 4500);
+}
+function gameTime() { const m = 10 * 60 + 40 + Math.floor(clockT / 6); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; }
+function placeName() { const tx = cameraTrackX(); return Math.abs(tx - STATION_X) < 120 && (!player.onTrain || speed < 5) ? 'Cactus Bay' : BIOMES[biomeAt(tx)].name; }
+
+let photoPending = false;
+const shot = document.createElement('canvas'); shot.width = 360; shot.height = 240;
+function takePhoto() {
+  const c = renderer.domElement, ar = 1.5;
+  let sw = c.width, sh = sw / ar; if (sh > c.height) { sh = c.height; sw = sh * ar; }
+  const g = shot.getContext('2d');
+  g.drawImage(c, (c.width - sw) / 2, (c.height - sh) / 2, sw, sh, 0, 0, shot.width, shot.height);
+  const subj = scanTargets(25);
+  const where = placeName();
+  const onTrainNote = player.onTrain && speed > 1 ? ', from the train' : '';
+  const cap = subj?.photo && subj.photo !== 'lunch' ? `${subj.photo} · ${where}` : `${where}${onTrainNote}`;
+  book.push({ kind: 'photo', src: shot.toDataURL('image/jpeg', 0.85), cap: `${cap} · ${gameTime()}` });
+  photos++;
+  $('photocount').textContent = `${photos} photo${photos > 1 ? 's' : ''} · Tab for scrapbook`;
+  const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = 0.85; requestAnimationFrame(() => { fl.style.transition = 'opacity .35s'; fl.style.opacity = 0; });
+}
+function renderBook() {
+  $('bookgrid').innerHTML = book.map((e, i) => {
+    const rot = ((i * 37) % 9 - 4) * 0.8;
+    if (e.kind === 'photo') return `<div class="polaroid" style="transform:rotate(${rot}deg)"><img src="${e.src}"><div class="cap">${e.cap}</div></div>`;
+    return `<div class="sticker ${e.kind}" style="transform:rotate(${rot}deg)"><span class="tag">${e.tag}</span>${e.text}</div>`;
+  }).join('');
+}
+
+// Route HUD
+const routeStops = ROUTE.slice(0, 5);
+function updateHUD() {
+  const seg = segmentAt(cameraTrackX());
+  let acc = 0;
+  $('route').innerHTML = routeStops.map((s, i) => {
+    const here = (dist >= acc && dist < acc + s.len); acc += s.len;
+    return `<span class="stop ${here ? 'here' : ''} ${s.station ? 'station' : ''}">${s.station || BIOMES[s.biome].name}</span>`;
+  }).join('<span class="sep">—</span>');
+  const st = $('status'); st.classList.remove('urgent');
+  const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  if (missed && player.onTrain === false) { st.textContent = missedShown ? 'You missed the train! Ask around the platform for a ride.' : 'The train is leaving without you…'; st.classList.add('urgent'); }
+  else if (phase === 'stopped') {
+    if (stopTimer < 25) { st.textContent = `ALL ABOARD! Departs in ${mmss(stopTimer)}`; st.classList.add('urgent'); }
+    else st.textContent = `Cactus Bay · doors open · departs in ${mmss(stopTimer)}`;
+  } else if (phase === 'braking') st.textContent = 'Now arriving: Cactus Bay';
+  else if (!departedStation) st.textContent = `${gameTime()} · ${BIOMES[seg.biome].name} · next stop Cactus Bay in about ${mmss((STATION_X - dist) / CRUISE + 6)}`;
+  else st.textContent = `${gameTime()} · ${BIOMES[seg.biome].name} · next stop: not built yet (mockup)`;
+  $('prompt').innerHTML = target && !bookOpen ? `<kbd>E</kbd> ${target.label}` : '';
+}
+
+// ---------------------------------------------------------------- beat track (debug view of the window script, B to toggle)
+const BEAT_END = STATION_X;
+const pct = x => (x / BEAT_END * 100).toFixed(2) + '%';
+{
+  let acc = 0, segs = '';
+  for (const s of ROUTE) { if (acc >= BEAT_END) break; const w = Math.min(s.len, BEAT_END - acc); segs += `<i class="seg ${s.biome}" style="left:${pct(acc)};width:${pct(w)}"></i>`; acc += s.len; }
+  let bi = 0;
+  const marks = LEG.map(b => b.tier === 'big'
+    ? `<b class="big" style="left:${pct(b.x)}${b.x1 ? ';width:' + pct(b.x1 - b.x) : ''}"><span style="bottom:${bi++ % 2 ? 34 : 20}px">${b.label}</span></b>`
+    : `<b class="${b.tier} ${b.side < 0 ? 'L' : 'R'}" style="left:${pct(b.x)}" title="${b.id}"></b>`).join('');
+  $('beats').innerHTML = `<div class="bar">${segs}${marks}<em id="beatNow"></em></div><div class="key">big moment · <span class="m">●</span> medium · <span class="s">●</span> small (above = left window, below = right) · B hides</div>`;
+}
+let lastBeatNote = null;
+function updateBeats() {
+  $('beatNow').style.left = pct(Math.min(dist, BEAT_END));
+  SIGHTS.forEach((b, i) => { const li = $('sights').children[i + 1]; if (li) li.classList.toggle('seen', dist > (b.x1 ?? b.x)); });
+}
+$('sights').innerHTML = '<b>Sights on the line</b>' + SIGHTS.map(b => `<span>${b.sight}<small>${b.side < 0 ? 'left' : b.side > 0 ? 'right' : 'ahead'}</small></span>`).join('');
+
+// ---------------------------------------------------------------- missed train → reindeer
+function rescue() {
+  const fade = $('fade');
+  fade.textContent = 'The reindeer runs. Through the desert, through the snow, through a field that might be a lake. Somehow you catch the train.';
+  fade.classList.add('on');
+  setTimeout(() => {
+    player.onTrain = true; player.pos.set(-0.5, 0, 0.2); player.yaw = Math.PI / 2;
+    missed = false; station.npcs.forEach(n => { if (n.hiddenUntilRescue) n.obj.visible = false; });
+    book.push({ kind: 'missed', tag: 'Missed the train', text: '<b>Cactus Bay.</b> The train left without us. A man with a reindeer said "hop". We hopped.' });
+    toast('Back on the train! Scrapbook: <b>Missed the train</b>');
+    setTimeout(() => fade.classList.remove('on'), 400);
+  }, 3200);
+}
+
+// ---------------------------------------------------------------- snow
+const SNOW_N = 1600;
+const snowGeo = new THREE.BufferGeometry();
+const snowPos = new Float32Array(SNOW_N * 3);
+for (let i = 0; i < SNOW_N; i++) { snowPos[i * 3] = (Math.random() - 0.5) * 80; snowPos[i * 3 + 1] = Math.random() * 25; snowPos[i * 3 + 2] = (Math.random() - 0.5) * 80; }
+snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+const snowMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.16, transparent: true, opacity: 0, depthWrite: false });
+const snow = new THREE.Points(snowGeo, snowMat); snow.frustumCulled = false; scene.add(snow);
+
+// ---------------------------------------------------------------- loop
+const timer = new THREE.Clock();
+let clockT = 0, bob = 0, moving = false, lastClockDraw = -1;
+const skyCol = new THREE.Color(BIOMES.forest.sky), want = new THREE.Color(), tunnelCol = new THREE.Color(0x14110f);
+let fogFar = 300;
+
+function frame() {
+  const dt = Math.min(timer.getDelta(), 0.05);
+  clockT += dt;
+  stepTrain(dt);
+  movePlayer(dt);
+  moving = keys.has('KeyW') || keys.has('KeyS') || keys.has('KeyA') || keys.has('KeyD');
+  if (moving) bob += dt * 9;
+
+  worldRoot.position.x = -dist;
+  const tx = cameraTrackX();
+  world.update(player.onTrain ? [[dist - 160, dist + 300]] : [[dist - 160, dist + 300], [player.pos.x - 160, player.pos.x + 200]]);
+  windowScript.update(dt, dist, tx, skyCol);
+  const dark = windowScript.darkness(tx);
+  station.tick(clockT, dt, camera.position);
+  placeCamera();
+  // photo mode for screenshots: window.__cam = { p: [x,y,z], t: [x,y,z] } (scene coords, train at origin)
+  if (window.__cam) { camera.position.set(...window.__cam.p); camera.lookAt(...window.__cam.t); }
+
+  // missed train
+  if (missed && !player.onTrain && !missedShown && dist - STATION_X > 90) { missedShown = true; station.showRescue(); toast('You missed the train! Someone by the platform has… a reindeer?'); }
+
+  // station clock
+  if (phase === 'stopped' && Math.ceil(stopTimer) !== lastClockDraw) { lastClockDraw = Math.ceil(stopTimer); station.drawClock(stopTimer, 'DEPARTS'); }
+
+  // sky & fog by biome (the train window shows the biome you're in)
+  const B = BIOMES[biomeAt(tx)];
+  want.set(B.sky); skyCol.lerp(want, Math.min(1, dt * 1.5));
+  scene.background.copy(skyCol).lerp(tunnelCol, dark); scene.fog.color.copy(scene.background);
+  const isSnow = biomeAt(tx) === 'snow';
+  fogFar = THREE.MathUtils.lerp(fogFar, isSnow ? 170 : 300, dt);
+  scene.fog.far = THREE.MathUtils.lerp(fogFar, 70, dark);
+  hemi.intensity = 1.6 * (1 - 0.82 * dark); sun.intensity = 2.2 * (1 - 0.97 * dark); carLamp.intensity = 9 * dark;
+  updateBeats();
+  snowMat.opacity = THREE.MathUtils.lerp(snowMat.opacity, isSnow && dark < 0.5 ? 0.95 : 0, dt * 1.5);
+
+  // snow particles stream past the train
+  const rel = player.onTrain ? speed : 0;
+  for (let i = 0; i < SNOW_N; i++) {
+    let x = snowPos[i * 3] - rel * dt, y = snowPos[i * 3 + 1] - dt * (2 + (i % 5) * 0.3);
+    if (y < 0) y += 25; if (x < -40) x += 80;
+    snowPos[i * 3] = x; snowPos[i * 3 + 1] = y;
+  }
+  snowGeo.attributes.position.needsUpdate = true;
+  snow.position.set(camera.position.x, 0, camera.position.z);
+
+  // sun follows the camera so shadows are always local
+  sun.position.set(camera.position.x + 30, 60, camera.position.z + 20);
+  sun.target.position.set(camera.position.x, 0, camera.position.z);
+
+  // NPCs
+  const camW = camera.position;
+  for (const n of npcs) {
+    n.mixer?.update(dt);
+    if (n.nod > 0 && n.emote) { n.emote.reset().fadeIn(0.15).play(); setTimeout(() => n.emote.fadeOut(0.4), 900); n.nod = 0; }
+    if (n.face) {
+      n.obj.getWorldPosition(tmp);
+      const d = Math.hypot(camW.x - tmp.x, camW.z - tmp.z);
+      const targetRy = d < 5 ? Math.atan2(camW.x - tmp.x, camW.z - tmp.z) : n.baseRy;
+      let diff = targetRy - n.obj.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+      n.obj.rotation.y += diff * Math.min(1, dt * 4);
+    }
+  }
+
+  target = bookOpen ? null : scanTargets();
+  if (subTimer > 0 && (subTimer -= dt) <= 0) $('subtitle').classList.remove('show');
+  updateHUD();
+
+  renderer.render(scene, camera);
+  if (photoPending) { photoPending = false; takePhoto(); }
+  requestAnimationFrame(frame);
+}
+
+// ---------------------------------------------------------------- start
+$('loading').style.display = 'none';
+$('go').style.display = '';
+$('start').addEventListener('click', () => {
+  $('start').style.display = 'none';
+  renderer.domElement.requestPointerLock();
+  say(PORTER, null, '🔔 Welcome aboard the Slow Train! Sights on this stretch: ' + SIGHTS.map(b => b.sight).join(', ') + '. I will tell you which side. Next stop: Cactus Bay.');
+});
+window.__trip = { renderer, get dist() { return dist; }, set dist(v) { dist = v; }, player, get phase() { return phase; }, set stopTimer(v) { stopTimer = v; }, camera, scene, STATION_X };
+requestAnimationFrame(frame);
+
+// Hero-shot helper (needs `node serve.mjs`): __shoot('name', dist, [x,y,z], [x,y,z]) with camera and target in TRACK space.
+// Parks the train at `dist`, waits for the world to load, renders at 1920 wide and saves shots/name.png.
+window.__shoot = async (name, d, p, t, wait = 2000) => {
+  const sl = ms => new Promise(r => setTimeout(r, ms)), raf = () => new Promise(r => requestAnimationFrame(r));
+  $('start').style.display = 'none';
+  dist = d; window.__cam = { p: [p[0] - d, p[1], p[2]], t: [t[0] - d, t[1], t[2]] };
+  await sl(wait); dist = d; await raf(); await raf();
+  const D = dist, old = renderer.getPixelRatio();
+  renderer.setPixelRatio(1920 / innerWidth); renderer.setSize(innerWidth, innerHeight);
+  camera.position.set(p[0] - D, p[1], p[2]); camera.lookAt(t[0] - D, t[1], t[2]);
+  renderer.render(scene, camera);
+  const url = renderer.domElement.toDataURL('image/png');
+  renderer.setPixelRatio(old); renderer.setSize(innerWidth, innerHeight);
+  await fetch('/__shot?name=' + name, { method: 'POST', body: url });
+  return name + ' @' + Math.round(D);
+};

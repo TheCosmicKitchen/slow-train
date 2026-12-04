@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slow Train — polaroid album mockup</title>
+<style>
+  :root { --paper:#2d3a3a; --ink:#2b2420; --cream:#f6efe1; --muted:#8a7d6b; --accent:#c8553d; --gold:#d9b45a; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         background: radial-gradient(circle at 50% 30%, #5b4a3a, #2a211b); font-family:"Trebuchet MS", system-ui, sans-serif; color:var(--cream); }
+  .hand { font-family:"Segoe Print","Comic Sans MS",cursive; }
+  .album { position:relative; width:1500px; height:760px; display:flex; filter: drop-shadow(0 30px 50px rgba(0,0,0,.55)); }
+  .cover { position:absolute; inset:-18px -22px; background:#7b3b33; border-radius:18px; box-shadow: inset 0 0 0 3px #6a3029, inset 0 0 40px rgba(0,0,0,.35); }
+  .page { position:relative; flex:1; padding:40px 48px; overflow:hidden;
+          background: #33403f; background-image: radial-gradient(rgba(255,255,255,.035) 1px, transparent 1.2px); background-size: 6px 6px; }
+  .page.left { border-radius:8px 0 0 8px; box-shadow: inset -30px 0 40px -20px rgba(0,0,0,.45); }
+  .page.right { border-radius:0 8px 8px 0; box-shadow: inset 30px 0 40px -20px rgba(0,0,0,.45); }
+
+  .set-head { display:flex; align-items:baseline; gap:14px; margin-bottom:22px; }
+  .set-head h1 { margin:0; font-size:28px; color:var(--cream); }
+  .set-head .count { font-size:15px; color:#b8c4c0; }
+  .dots { display:flex; gap:6px; margin-left:auto; }
+  .dots i { width:12px; height:12px; border-radius:50%; background:#4c5a58; }
+  .dots i.on { background:var(--gold); }
+
+  .grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:30px 26px; }
+  .pol { position:relative; background:#fbf8f1; padding:10px 10px 0; height:268px; box-shadow: 0 6px 14px rgba(0,0,0,.4); color:var(--ink); }
+  .pol .img { height:178px; background:#cfc8bb; overflow:hidden; position:relative; }
+  .pol .img img { width:100%; height:100%; object-fit:cover; filter: saturate(.85) contrast(.96) sepia(.14) brightness(1.04); }
+  .pol .img::after { content:""; position:absolute; inset:0; box-shadow: inset 0 0 30px rgba(60,40,10,.35); }
+  .pol .cap { font-size:14px; line-height:1.25; padding:8px 4px 0; }
+  .pol .cap small { display:block; color:var(--muted); font-size:11.5px; }
+  .corner { position:absolute; width:26px; height:26px; background:#1f2727; }
+  .corner.tl { top:-6px; left:-6px; clip-path: polygon(0 0,100% 0,0 100%); }
+  .corner.tr { top:-6px; right:-6px; clip-path: polygon(0 0,100% 0,100% 100%); }
+  .corner.bl { bottom:-6px; left:-6px; clip-path: polygon(0 0,0 100%,100% 100%); }
+  .corner.br { bottom:-6px; right:-6px; clip-path: polygon(100% 0,0 100%,100% 100%); }
+
+  .pol.gold { background: linear-gradient(135deg,#fff4cf,#f3d98a 40%,#fff1c2 60%,#e6c46a); }
+  .gold-tag { position:absolute; top:-12px; right:-10px; z-index:2; background:var(--gold); color:#3a2a08; font-size:11px; font-weight:bold; letter-spacing:1px;
+              padding:5px 10px; border-radius:999px; transform:rotate(6deg); box-shadow:0 2px 0 #9c7a2a; }
+
+  .slot { position:relative; height:268px; border:2px dashed #5b6a68; border-radius:6px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:#9fb0ac; }
+  .slot svg { width:110px; height:90px; }
+  .slot .hint { font-size:13.5px; text-align:center; max-width:190px; line-height:1.35; }
+  .slot .name { font-size:15px; color:#c9d3d0; }
+
+  /* right page extras */
+  .tray { display:flex; gap:26px; margin-top:30px; align-items:flex-start; }
+  .developing { width:220px; flex:none; transform:rotate(-4deg); }
+  .developing .img { background: linear-gradient(160deg, #6f6a62, #4a463f 55%, #8a7f6a); }
+  .developing .img img { opacity:.28; filter: blur(1.5px) sepia(.6); }
+  .developing .cap { color:var(--muted); }
+  .card { flex:1; background:var(--cream); color:var(--ink); border-radius:10px; padding:16px 18px; box-shadow:0 6px 14px rgba(0,0,0,.35); font-size:15px; line-height:1.45; }
+  .card + .card { margin-top:16px; }
+  .card h3 { margin:0 0 6px; font-size:13px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); }
+  .card .who { color:var(--accent); font-weight:bold; }
+  .mini { display:inline-block; width:44px; height:34px; background:#fbf8f1; padding:3px 3px 8px; box-shadow:0 2px 4px rgba(0,0,0,.3); vertical-align:middle; margin-right:6px; transform:rotate(-3deg); }
+  .mini span { display:block; width:100%; height:100%; background:#a9a091; }
+  .pageno { position:absolute; bottom:16px; font-size:13px; color:#7d8b88; }
+  .left .pageno { left:48px; } .right .pageno { right:48px; }
+</style>
+</head>
+<body>
+<div class="album">
+  <div class="cover"></div>
+
+  <div class="page left">
+    <div class="set-head">
+      <h1>Cactus Bay</h1><span class="count">3 of 6 · set</span>
+      <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="grid" id="left"></div>
+    <div class="pageno">7</div>
+  </div>
+
+  <div class="page right">
+    <div class="set-head">
+      <h1>Things That Shouldn't Be in the Snow</h1><span class="count">2 of 3</span>
+    </div>
+    <div class="grid" id="right"></div>
+
+    <div class="tray">
+      <div class="pol developing" style="height:268px">
+        <div class="corner tl"></div><div class="corner br"></div>
+        <div class="img"><img src="../shots/06-desert-passing.png"></div>
+        <div class="cap hand">developing…<small>just taken · don't shake it (everyone shakes it)</small></div>
+      </div>
+      <div style="flex:1">
+        <div class="card">
+          <h3>Swap</h3>
+          <span class="who">Sam</span> has 2 you're missing:<br>
+          <span class="mini"><span></span></span> Hot Cold Fish &nbsp; <span class="mini"><span></span></span> Ottla
+        </div>
+        <div class="card hand">
+          <h3 style="font-family:'Trebuchet MS'">Photo request</h3>
+          <span class="who">Aunt Hedda:</span> "A real cactus, for my niece. She thinks they're made up."
+        </div>
+      </div>
+    </div>
+    <div class="pageno">8</div>
+  </div>
+</div>
+
+<script>
+const S = {
+  tajine: '<path d="M15 72 h80 l-6 10 h-68z M22 70 q33 -70 66 0z" fill="currentColor"/><circle cx="55" cy="16" r="6" fill="currentColor"/>',
+  fish: '<path d="M10 45 q35 -34 70 0 q-35 34 -70 0z M78 45 l22 -16 v32z" fill="currentColor"/><circle cx="28" cy="42" r="4" fill="#33403f"/>',
+  person: '<circle cx="55" cy="24" r="16" fill="currentColor"/><path d="M28 88 q0 -40 27 -40 q27 0 27 40z" fill="currentColor"/>',
+  palm: '<path d="M52 88 q6 -36 0 -58 h6 q6 26 -0 58z" fill="currentColor"/><path d="M55 30 q-30 -14 -44 6 q22 -6 44 -2z M55 30 q30 -14 44 6 q-22 -6 -44 -2z M55 30 q-14 -26 -36 -26 q20 10 34 28z M55 30 q14 -26 36 -26 q-20 10 -34 28z" fill="currentColor"/>',
+  reindeer: '<path d="M22 52 h52 q8 0 10 -10 l6 -14 h8 l-4 18 q-2 12 -14 14 v28 h-6 v-22 h-40 v22 h-6 v-26 q-12 -2 -6 -10z" fill="currentColor"/><path d="M88 28 l-6 -14 l-6 6 M94 26 l2 -16 l8 4" stroke="currentColor" stroke-width="3" fill="none"/>',
+  icecream: '<path d="M38 44 l17 46 l17 -46z" fill="currentColor"/><circle cx="55" cy="34" r="18" fill="currentColor"/><circle cx="55" cy="14" r="8" fill="currentColor"/>',
+};
+const sil = k => `<svg viewBox="0 0 110 95">${S[k]}</svg>`;
+const rot = i => ((i * 37) % 7 - 3) * 0.9;
+
+function pol({ src, cap, small, gold }, i) {
+  return `<div class="pol ${gold ? 'gold' : ''}" style="transform:rotate(${rot(i)}deg)">
+    ${gold ? `<div class="gold-tag">★ ${gold}</div>` : ''}
+    <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+    <div class="img"><img src="${src}"></div>
+    <div class="cap hand">${cap}<small>${small}</small></div></div>`;
+}
+function slot({ name, hint, icon }) {
+  return `<div class="slot">${sil(icon)}<div class="name hand">${name}</div><div class="hint hand">${hint}</div></div>`;
+}
+
+document.getElementById('left').innerHTML = [
+  pol({ src: '../shots/02-carnival.png', cap: 'The Big Wheel (medium)', small: 'Night 2 · 11:52 · taken by Sam' }, 0),
+  pol({ src: '../shots/03-salty-spoon.png', cap: 'The Salty Spoon', small: 'Night 2 · 12:10 · the waiter waved!', gold: 'PERFECT SHOT' }, 1),
+  pol({ src: '../shots/01-cactus-bay-aerial.png', cap: 'Cactus Bay from gondola 7', small: 'Night 2 · 12:04 · you' }, 2),
+  slot({ name: 'The Great Tajine', hint: 'Never used. Will never be used.', icon: 'tajine' }),
+  slot({ name: 'Hot Cold Fish', hint: 'Sold on the platform. Eat it confused.', icon: 'fish' }),
+  slot({ name: 'Ottla', hint: 'Knows where everything is. Everything is at the end of the street.', icon: 'person' }),
+].join('');
+
+document.getElementById('right').innerHTML = [
+  pol({ src: '../shots/08-snow.png', cap: 'Our train, in snow, somehow', small: 'Night 2 · 10:58 · from the hill' }, 3),
+  pol({ src: '../shots/09-window-snow.png', cap: 'An alien in Frostmouth', small: 'Zib, posing (badly)' }, 4),
+  slot({ name: 'A palm tree', hint: 'There is one. Look past the snowmen.', icon: 'palm' }),
+].join('');
+</script>
+</body>
+</html>

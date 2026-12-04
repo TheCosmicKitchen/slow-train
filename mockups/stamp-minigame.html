@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slow Train — stamp book (stamp it yourself)</title>
+<style>
+  :root { --paper:#f7efdc; --ink:#2b2420; --muted:#8a7d6b; --accent:#c8553d; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; overflow:hidden; user-select:none; }
+  body { background: radial-gradient(circle at 50% 30%, #5b4a3a, #2a211b); font-family:"Trebuchet MS", system-ui, sans-serif; color:var(--ink); }
+  .hand { font-family:"Segoe Print","Comic Sans MS",cursive; }
+  #stage { position:absolute; left:0; top:0; width:1600px; height:900px; transform-origin:0 0; }
+
+  /* ---- side panel */
+  .side { position:absolute; left:34px; top:50px; width:250px; color:#e9dcc3; }
+  .side h2 { margin:0 0 6px; font-size:20px; color:#f6efe1; }
+  .side .how { font-size:13.5px; line-height:1.55; color:#cbbfa8; margin:0 0 18px; }
+  .stands { display:flex; flex-direction:column; gap:6px; }
+  .stands button { text-align:left; border:0; border-radius:10px; padding:7px 10px; background:rgba(255,255,255,.06); color:#e9dcc3; font:14px "Trebuchet MS"; cursor:pointer; display:flex; align-items:center; gap:10px; }
+  .stands button i { width:14px; height:14px; border-radius:50%; flex:none; }
+  .stands button.on { background:#f6efe1; color:var(--ink); }
+  .pad { position:absolute; left:34px; top:640px; width:250px; height:150px; border-radius:16px; background:#3b3b3e; box-shadow: 0 10px 0 #262628, 0 20px 30px rgba(0,0,0,.4); cursor:pointer; }
+  .pad .felt { position:absolute; inset:16px; border-radius:10px; transition: background .3s; }
+  .pad .label { position:absolute; bottom:-34px; left:0; right:0; text-align:center; color:#cbbfa8; font-size:13px; }
+
+  /* ---- book */
+  .book { position:absolute; left:340px; top:52px; width:1200px; height:780px; perspective: 2600px; }
+  .cover { position:absolute; inset:-16px -20px; background:#2f6b5a; border-radius:18px; box-shadow: inset 0 0 0 3px #26584a, inset 0 0 40px rgba(0,0,0,.35), 0 30px 50px rgba(0,0,0,.5); }
+  .ribbon { position:absolute; top:-16px; left:588px; width:24px; height:800px; background:linear-gradient(90deg,#9e3b2c,#c8553d,#9e3b2c); z-index:6; clip-path: polygon(0 0,100% 0,100% 100%,50% 97%,0 100%); pointer-events:none; }
+  .page, .face { position:absolute; top:0; width:600px; height:780px; background:var(--paper); overflow:hidden; }
+  .page.L { left:0; border-radius:8px 0 0 8px; }
+  .page.R { left:600px; border-radius:0 8px 8px 0; }
+  .pg { position:absolute; inset:0; }
+  .pg.l { background: linear-gradient(90deg, transparent 0 86%, rgba(150,120,70,.22) 100%); }
+  .pg.r { background: linear-gradient(90deg, rgba(150,120,70,.25) 0, transparent 12%); }
+  .pg::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.35; background-image: radial-gradient(rgba(120,90,50,.18) 1px, transparent 1.2px); background-size: 7px 7px; }
+  .leaf { position:absolute; top:0; width:600px; height:780px; transform-style:preserve-3d; z-index:5; transition: transform .75s cubic-bezier(.45,.05,.3,1); }
+  .leaf .face { left:0; backface-visibility:hidden; }
+  .leaf .back { transform: rotateY(180deg); }
+  .leaf .face::after { content:""; position:absolute; inset:0; pointer-events:none; background: linear-gradient(90deg, rgba(0,0,0,.12), transparent 30%); }
+
+  .ph { position:absolute; left:50px; top:40px; right:50px; }
+  .ph h1 { margin:0; font-size:26px; }
+  .ph .sub { color:var(--muted); font-size:14px; margin-top:4px; }
+  .pageno { position:absolute; bottom:18px; font-size:13px; color:var(--muted); }
+  .pg.l .pageno { left:50px; } .pg.r .pageno { right:50px; }
+  .slot { position:absolute; width:230px; height:290px; }
+  .slot .frame { position:absolute; left:0; top:0; width:230px; height:230px; border:2px dashed #cdbb97; border-radius:14px; }
+  .slot .num { position:absolute; top:8px; left:12px; font-size:11px; color:#b9a582; letter-spacing:1px; }
+  .slot .lbl { position:absolute; top:238px; left:-10px; right:-10px; text-align:center; font-size:15px; line-height:1.25; }
+  .slot .lbl small { display:block; color:var(--muted); font-size:11.5px; }
+  .slot .q { position:absolute; left:0; top:0; width:230px; height:230px; display:flex; align-items:center; justify-content:center; color:#d3c3a0; font-size:60px; }
+  .stamps { position:absolute; inset:0; pointer-events:none; }
+  .stamps svg { position:absolute; width:200px; height:200px; mix-blend-mode:multiply; overflow:visible; }
+
+  .corner { position:absolute; bottom:0; width:70px; height:70px; z-index:7; cursor:pointer; }
+  .corner.next { right:0; background: linear-gradient(135deg, transparent 50%, rgba(150,120,70,.25) 50%, #e8dbbd 62%); border-radius:0 0 8px 0; }
+  .corner.prev { left:0; background: linear-gradient(225deg, transparent 50%, rgba(150,120,70,.25) 50%, #e8dbbd 62%); border-radius:0 0 0 8px; }
+  .corner:hover { filter: brightness(.95); }
+  .corner.off { display:none; }
+  .tabs { position:absolute; right:-44px; top:60px; display:flex; flex-direction:column; gap:8px; }
+  .tabs span { width:48px; padding:8px 0 8px 22px; border-radius:0 8px 8px 0; font-size:11px; color:#fff; cursor:pointer; box-shadow:0 2px 4px rgba(0,0,0,.25); }
+  .hint { position:absolute; left:340px; top:852px; width:1200px; text-align:center; color:#a89a83; font-size:13px; }
+
+  /* front matter */
+  .owner { position:absolute; left:60px; top:300px; right:60px; text-align:center; }
+  .owner .t { font-size:34px; letter-spacing:6px; color:#2f6b5a; font-weight:bold; }
+  .owner .line { margin:60px auto 0; width:340px; border-bottom:2px solid #cdbb97; font-size:26px; padding-bottom:4px; }
+  .owner small { display:block; color:var(--muted); margin-top:8px; }
+  .note { position:absolute; left:60px; top:110px; right:60px; background:#fffdf6; padding:26px 30px 22px; transform:rotate(-1.6deg); box-shadow:0 6px 14px rgba(0,0,0,.18);
+          background-image: repeating-linear-gradient(transparent 0 33px, #cfe0ef 33px 34px); background-position: 0 58px; }
+  .note h2 { margin:0 0 10px; font-size:22px; }
+  .note ul { list-style:none; margin:0; padding:0; }
+  .note li { font-size:16px; line-height:34px; }
+  .note li small { color:var(--muted); font-size:12.5px; }
+
+  /* stamp in hand */
+  .handstamp { position:absolute; width:120px; height:136px; pointer-events:none; z-index:20; transform-origin: 50% 100%; }
+  .handstamp .knob { position:absolute; left:40px; top:0; width:40px; height:40px; border-radius:50%; background: radial-gradient(circle at 35% 30%, #d9a46b, #8a5a32); box-shadow: 0 3px 0 #5c3a1f; }
+  .handstamp .neck { position:absolute; left:52px; top:34px; width:16px; height:44px; background: linear-gradient(90deg,#8a5a32,#c48b52,#8a5a32); }
+  .handstamp .block { position:absolute; left:8px; top:74px; width:104px; height:46px; border-radius:8px; background: linear-gradient(#c48b52,#8a5a32); box-shadow: 0 4px 0 #5c3a1f; }
+  .handstamp .rubber { position:absolute; left:14px; top:120px; width:92px; height:10px; border-radius:0 0 6px 6px; background:#3b3b3e; }
+  .handstamp > div { transition: transform .1s; }
+  .handstamp.pressing > div:not(.rubber) { transform: translateY(8px); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs id="defs"></defs></svg>
+<div id="stage">
+  <div class="side">
+    <h2>Stamp stands</h2>
+    <p class="how">Hold on the ink pad.<br>Leaf to a page, aim (the train rocks).<br>Hold to press.</p>
+    <div class="stands" id="stands"></div>
+  </div>
+  <div class="pad" id="pad"><div class="felt" id="felt"></div><div class="label" id="padLbl">ink pad</div></div>
+
+  <div class="book" id="book">
+    <div class="cover"></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="page L" id="pL"></div>
+    <div class="page R" id="pR"></div>
+    <div class="ribbon"></div>
+    <div class="corner prev" id="prev" title="previous page"></div>
+    <div class="corner next" id="next" title="next page"></div>
+  </div>
+  <div class="hint">click a page corner or use ← → to leaf through</div>
+
+  <div class="handstamp" id="hs" style="display:none"><div class="knob"></div><div class="neck"></div><div class="block"></div><div class="rubber" id="rubber"></div></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const P = '#f7efdc';
+
+// ---------- stamp artwork (single ink colour c; P = paper for cut-outs)
+const ART = {
+  pine: c => `<path d="M100 40 l30 44 h-14 l24 34 h-16 l22 30 h-92 l22 -30 h-16 l24 -34 h-14z" fill="${c}"/><rect x="94" y="148" width="12" height="16" fill="${c}"/>
+    <path d="M140 52 q10 -6 14 4 q-8 -2 -10 6" fill="none" stroke="${c}" stroke-width="3"/><circle cx="147" cy="58" r="2" fill="${c}"/>`,
+  dunes: c => `<circle cx="100" cy="82" r="22" fill="${c}"/>${Array.from({length:10},(_,i)=>{const a=i/10*Math.PI*2;return `<line x1="${100+Math.cos(a)*28}" y1="${82+Math.sin(a)*28}" x2="${100+Math.cos(a)*38}" y2="${82+Math.sin(a)*38}" stroke="${c}" stroke-width="4"/>`}).join('')}
+    <path d="M34 146 q34 -30 72 -6 q28 -20 60 6 v8 h-132z" fill="${c}"/><path d="M62 138 q10 -6 22 -2" stroke="${P}" stroke-width="2" fill="none"/>`,
+  cap: c => `<path d="M52 106 q0 -46 48 -46 q48 0 48 46z" fill="${c}"/><path d="M44 106 h112 q0 10 -8 14 h-96 q-8 -4 -8 -14z" fill="${c}"/>
+    <rect x="80" y="76" width="40" height="16" rx="3" fill="${P}"/><text x="100" y="88" font-size="10" font-weight="bold" text-anchor="middle" fill="${c}">S·T</text>
+    <path d="M70 128 h40 a10 10 0 0 1 0 20 h-40z" fill="${c}"/><circle cx="118" cy="138" r="5" fill="${P}"/><path d="M112 128 l20 -10" stroke="${c}" stroke-width="3"/>`,
+  frostmouth: c => `<circle cx="100" cy="128" r="30" fill="${c}"/><circle cx="100" cy="82" r="20" fill="${c}"/>
+    <rect x="86" y="50" width="28" height="12" fill="${c}"/><rect x="80" y="60" width="40" height="5" fill="${c}"/>
+    <circle cx="94" cy="80" r="2.6" fill="${P}"/><circle cx="106" cy="80" r="2.6" fill="${P}"/><path d="M100 86 l12 3 l-12 2z" fill="${P}"/>
+    <rect x="124" y="104" width="34" height="20" rx="2" fill="${P}" stroke="${c}" stroke-width="3" transform="rotate(-12 141 114)"/>
+    <text x="141" y="118" font-size="9" font-weight="bold" text-anchor="middle" fill="${c}" transform="rotate(-12 141 114)">TICKET</text>
+    ${[[44,70],[156,64],[52,124],[150,150]].map(([x,y]) => `<g stroke="${c}" stroke-width="2.5"><path d="M${x-7} ${y} h14 M${x} ${y-7} v14 M${x-5} ${y-5} l10 10 M${x+5} ${y-5} l-10 10"/></g>`).join('')}`,
+  cactusBay: c => `<path d="M30 150 q15 -10 30 0 t30 0 t30 0 t30 0" fill="none" stroke="${c}" stroke-width="5"/>
+    <path d="M30 165 q15 -10 30 0 t30 0 t30 0 t30 0" fill="none" stroke="${c}" stroke-width="5"/>
+    <rect x="88" y="78" width="24" height="70" rx="12" fill="${c}"/>
+    <path d="M88 112 h-14 a8 8 0 0 1 -8 -8 v-18 a7 7 0 0 1 14 0 v12 h8" fill="${c}"/>
+    <path d="M112 104 h14 a8 8 0 0 0 8 -8 v-14 a7 7 0 0 0 -14 0 v8 h-8" fill="${c}"/>
+    <path d="M70 76 q30 -26 60 0 q-8 6 -30 6 q-22 0 -30 -6z" fill="${c}"/>
+    <circle cx="100" cy="66" r="5" fill="${P}"/><path d="M96 71 l8 0" stroke="${P}" stroke-width="2"/>`,
+  saltySpoon: c => `<path d="M100 40 v80" stroke="${c}" stroke-width="5"/><path d="M60 78 q40 -40 80 0" fill="none" stroke="${c}" stroke-width="4"/>
+    <path d="M100 46 q-34 18 -36 56 h36z" fill="${c}"/><path d="M104 54 q26 16 26 48 h-26z" fill="${c}"/><path d="M58 122 h84 l-12 22 h-60z" fill="${c}"/>
+    <g transform="rotate(-35 100 150)"><ellipse cx="100" cy="132" rx="9" ry="13" fill="${P}" stroke="${c}" stroke-width="3"/><rect x="98" y="144" width="4" height="26" fill="${c}"/></g>
+    <path d="M40 160 q15 -8 30 0 t30 0 t30 0 t30 0" fill="none" stroke="${c}" stroke-width="4"/>`,
+  bigWheel: c => `<circle cx="100" cy="92" r="52" fill="none" stroke="${c}" stroke-width="5"/><circle cx="100" cy="92" r="28" fill="none" stroke="${c}" stroke-width="3"/>
+    ${Array.from({length:8}, (_, i) => { const a = i / 8 * Math.PI * 2, x = 100 + Math.cos(a) * 52, y = 92 + Math.sin(a) * 52;
+      return `<line x1="100" y1="92" x2="${x}" y2="${y}" stroke="${c}" stroke-width="2.5"/><rect x="${x-8}" y="${y+2}" width="16" height="13" rx="2" fill="${c}"/>`; }).join('')}
+    <path d="M100 92 l-34 76 M100 92 l34 76" stroke="${c}" stroke-width="6"/><path d="M58 168 h84" stroke="${c}" stroke-width="5"/>
+    <path d="M150 34 l4 10 l11 1 l-8 7 l3 11 l-10 -6 l-10 6 l3 -11 l-8 -7 l11 -1z" fill="${c}"/>`,
+  tajine: c => `<path d="M50 132 h100 l-10 14 h-80z" fill="${c}"/><path d="M60 130 q40 -90 80 0z" fill="${c}"/><circle cx="100" cy="48" r="8" fill="${c}"/>
+    <path d="M82 116 q18 -44 36 0" fill="none" stroke="${P}" stroke-width="3"/>`,
+  lighthouse: c => `<path d="M88 160 l6 -92 h12 l6 92z" fill="${c}"/><rect x="86" y="54" width="28" height="14" fill="${c}"/><path d="M84 54 l16 -14 l16 14z" fill="${c}"/>
+    <rect x="94" y="90" width="12" height="10" fill="${P}"/><rect x="94" y="120" width="12" height="10" fill="${P}"/>
+    <path d="M116 58 l46 -16 v32z M84 58 l-46 -16 v32z" fill="${c}" opacity=".55"/><path d="M40 168 q20 -10 40 0 t40 0 t40 0" fill="none" stroke="${c}" stroke-width="4"/>`,
+};
+
+const STANDS = {
+  pinewhistle: { name:'Pinewhistle Halt', where:'on the bench, under a pine cone', title:'PINEWHISTLE', sub:'MIND THE OWLS', date:'· NIGHT 1 ·', color:'#3f7a3a', art:'pine' },
+  dustwater:   { name:'Dustwater Flats', where:'inside the water tower', title:'DUSTWATER', sub:'POP. 31 · DRY', color:'#c46a28', art:'dunes', shape:'hex' },
+  conductor:   { name:'The Conductor', where:'ask him twice', title:'ALL ABOARD', sub:'PUNCTUAL-ISH', date:'· ON BOARD ·', color:'#9e3b2c', art:'cap', shape:'rect' },
+  frostmouth:  { name:'Frostmouth', where:'platform 1, under the icicles', title:'FROSTMOUTH', sub:'ELEV. VERY COLD', date:'· NIGHT 2 ·', color:'#5d4a9e', art:'frostmouth' },
+  cactusBay:   { name:'Cactus Bay', where:'by the station clock', title:'CACTUS BAY', sub:'SEA · SAND · SNOW (SMALL)', date:'· NIGHT 2 ·', color:'#2a6fa8', art:'cactusBay' },
+  saltySpoon:  { name:'The Salty Spoon', where:'behind the bar, ask nicely', title:'SALTY SPOON', sub:'FISH · FISH · OR FISH', date:'EST. LAST TUESDAY', color:'#9e3b2c', art:'saltySpoon', shape:'rect' },
+  bigWheel:    { name:'Top of the Big Wheel', where:'gondola 7 only', title:'THE BIG WHEEL', sub:'YOU WERE UP HERE', date:'· (MEDIUM) ·', color:'#2f8f8a', art:'bigWheel' },
+  museum:      { name:'Museum gift shop', where:'the guard has it', title:'THE MUSEUM', sub:'TOUCH NOTHING', color:'#7a5a2a', art:'tajine', shape:'hex' },
+  lighthouse:  { name:'Lighthouse Island', where:'the kiosk (on a boat)', title:'LIGHTHOUSE ISLE', sub:'FACES INLAND', date:'· NIGHT 2 ·', color:'#2a6fa8', art:'lighthouse' },
+};
+
+// ---------- ink filter: ink → fewer gaps, pressure → fuller coverage, too much ink → smudge
+const made = new Set();
+function filter(id, seed, ink, pressure) {
+  if (made.has(id)) return; made.add(id);
+  const over = Math.max(0, ink - 0.85);
+  const speckA = 1.15 + Math.min(ink, 1) * 1.3, patchA = 0.9 + Math.min(pressure, 1) * 2.6;
+  $('defs').insertAdjacentHTML('beforeend', `
+  <filter id="${id}" x="-20%" y="-20%" width="140%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="${seed}" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 ${speckA}" result="speck"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.014" numOctaves="1" seed="${seed + 9}" result="big"/>
+    <feColorMatrix in="big" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3 ${patchA}" result="patch"/>
+    <feComposite in="speck" in2="patch" operator="in" result="mask"/>
+    <feComposite in="SourceGraphic" in2="mask" operator="in" result="inked"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="${seed + 3}" result="w"/>
+    <feDisplacementMap in="inked" in2="w" scale="${3 + over * 6}" result="wob"/>
+    <feGaussianBlur in="wob" stdDeviation="${0.3 + over * 1.8}"/>
+  </filter>`);
+}
+function stampSVG(s) {
+  const st = STANDS[s.stand], c = st.color, shape = st.shape || 'circle', id = 'f' + s.seed;
+  filter(id, s.seed, s.ink, s.pressure);
+  const over = Math.max(0, s.ink - 0.85);
+  const border = shape === 'circle'
+    ? `<circle cx="100" cy="100" r="94" fill="none" stroke="${c}" stroke-width="6"/><circle cx="100" cy="100" r="84" fill="none" stroke="${c}" stroke-width="2"/>`
+    : shape === 'rect'
+    ? `<rect x="8" y="8" width="184" height="184" rx="16" fill="none" stroke="${c}" stroke-width="6"/><rect x="17" y="17" width="166" height="166" rx="10" fill="none" stroke="${c}" stroke-width="2"/>`
+    : `<path d="M100 6 L190 56 L190 144 L100 194 L10 144 L10 56Z" fill="none" stroke="${c}" stroke-width="6"/>`;
+  const fs = st.title.length > 13 ? 14 : 17;
+  const top = shape === 'circle'
+    ? `<path id="arc${s.seed}" d="M30 100 a70 70 0 0 1 140 0" fill="none"/><text font-size="${fs}" font-weight="bold" letter-spacing="2" fill="${c}"><textPath href="#arc${s.seed}" startOffset="50%" text-anchor="middle">${st.title}</textPath></text>`
+    : `<text x="100" y="${shape === 'hex' ? 62 : 40}" font-size="${shape === 'hex' ? 13 : 16}" font-weight="bold" letter-spacing="1.5" text-anchor="middle" fill="${c}">${st.title}</text>`;
+  const bottom = shape === 'hex'
+    ? `<text x="100" y="166" font-size="10" text-anchor="middle" font-weight="bold" fill="${c}" letter-spacing="1">${st.sub}</text>`
+    : `<text x="100" y="168" font-size="10.5" text-anchor="middle" fill="${c}" letter-spacing="1">${st.sub}</text>
+       <text x="100" y="184" font-size="11" text-anchor="middle" font-weight="bold" fill="${c}" letter-spacing="1">${st.date}</text>`;
+  const artT = shape === 'circle' ? 'translate(0 14)' : shape === 'hex' ? 'translate(25 30) scale(.75)' : 'translate(0 8)';
+  const blobs = over > 0.05 ? Array.from({ length: Math.round(over * 14) }, (_, i) => {
+    const a = (s.seed * 7 + i * 53) % 360 * Math.PI / 180, r = 70 + (i * 13) % 30;
+    return `<circle cx="${100 + Math.cos(a) * r}" cy="${100 + Math.sin(a) * r}" r="${2 + (i % 4)}" fill="${c}"/>`; }).join('') : '';
+  const body = `<g filter="url(#${id})">${border}${top}<g transform="${artT}">${ART[st.art](c)}</g>${bottom}${blobs}</g>`;
+  const g = s.ghost ? `<g opacity=".3" transform="translate(${s.ghost.x} ${s.ghost.y}) rotate(${s.ghost.r} 100 100)">${body}</g>` : '';
+  return `<svg viewBox="0 0 200 200" style="left:${s.x - 100}px; top:${s.y - 100}px; transform: rotate(${s.rot}deg)">${g}${body}</svg>`;
+}
+
+// ---------- the book: one night per spread
+const S3 = [[55, 130], [315, 130], [185, 430]];            // three slot positions on a page
+const slots = (keys, start) => keys.map((k, i) => ({ stand: k, x: S3[i][0], y: S3[i][1], n: start + i }));
+const PAGES = [
+  { kind: 'owner' },
+  { kind: 'wish' },
+  { title: 'Night 1', sub: 'Pinewhistle Woods → Dustwater Flats', slots: slots(['pinewhistle', 'dustwater', null], 1) },
+  { title: 'Night 1 · on board', sub: 'the lounge car', slots: slots(['conductor', null, null], 4) },
+  { title: 'Night 2', sub: 'Frostmouth → Cactus Bay', slots: slots(['frostmouth', 'cactusBay', 'saltySpoon'], 7) },
+  { title: 'Night 2', sub: 'Cactus Bay → Lighthouse Island', slots: slots(['bigWheel', 'museum', 'lighthouse'], 10) },
+  { title: 'Night 3', sub: '', slots: slots([null, null, null], 13) },
+  { title: 'Night 3', sub: '', slots: slots([null, null, null], 16) },
+];
+const center = (pi, si) => { const s = PAGES[pi].slots[si]; return [s.x + 115, s.y + 115]; };
+const STAMPS = PAGES.map(() => []);
+// stamps already in the book from earlier in the trip, every one a little different
+[[2, 0, 'pinewhistle', 41, .7, .8, -5, 4, -3], [2, 1, 'dustwater', 42, 1.2, .9, 8, -6, 5], [3, 0, 'conductor', 43, .55, .5, -3, 0, 8],
+ [4, 0, 'frostmouth', 3, .75, .85, -7, -6, 4], [4, 1, 'cactusBay', 11, .8, .8, 9, 8, -2, { x: 11, y: -6, r: 3 }], [4, 2, 'saltySpoon', 21, .5, .6, -4, 2, 6],
+ [5, 0, 'bigWheel', 33, .95, .9, 14, -10, 0]]
+  .forEach(([p, si, stand, seed, ink, pressure, rot, dx, dy, ghost]) => { const [x, y] = center(p, si); STAMPS[p].push({ stand, seed, ink, pressure, rot, x: x + dx, y: y + dy, ghost }); });
+
+function renderPage(i) {
+  const pg = PAGES[i], side = i % 2 ? 'r' : 'l';
+  let html = '';
+  if (pg.kind === 'owner') html = `<div class="owner"><div class="t">SLOW TRAIN</div><div class="hand" style="font-size:20px;color:var(--muted)">stamp book</div>
+      <div class="line hand">you</div><small class="hand">this book belongs to</small></div>`;
+  else if (pg.kind === 'wish') html = `<div class="note hand"><h2>Back home wants…</h2><ul>
+      <li>Gran: snow that doesn't melt</li><li>Theo: a real pirate's spoon</li><li>Mira: the town's second-best postcard</li>
+      <li>Dad: anything with a cactus on it <small>(not a real cactus. please.)</small></li></ul></div>`;
+  else html = `<div class="ph"><h1>${pg.title}</h1><div class="sub">${pg.sub}</div></div>` + pg.slots.map(s => {
+      const st = s.stand && STANDS[s.stand];
+      return `<div class="slot" style="left:${s.x}px; top:${s.y}px"><div class="frame"><span class="num">${String(s.n).padStart(2, '0')}</span></div>
+        ${st ? `<div class="lbl hand">${st.name}<small>${st.where}</small></div>` : `<div class="q">?</div>`}</div>`; }).join('');
+  html += `<div class="stamps">${STAMPS[i].map(stampSVG).join('')}</div>`;
+  if (i > 1) html += `<div class="pageno">${i}</div>`;
+  return `<div class="pg ${side}">${html}</div>`;
+}
+
+let spread = 2, flipping = false;                          // spread n shows pages 2n, 2n+1
+const nSpreads = PAGES.length / 2;
+function draw() {
+  $('pL').innerHTML = renderPage(spread * 2); $('pR').innerHTML = renderPage(spread * 2 + 1);
+  $('prev').classList.toggle('off', spread === 0); $('next').classList.toggle('off', spread === nSpreads - 1);
+}
+function flip(dir) {
+  const to = spread + dir;
+  if (flipping || to < 0 || to >= nSpreads || phase === 'pressing') return;
+  flipping = true;
+  const leaf = document.createElement('div'); leaf.className = 'leaf';
+  const fwd = dir > 0;
+  leaf.style.left = fwd ? '600px' : '0px'; leaf.style.transformOrigin = fwd ? 'left center' : 'right center';
+  leaf.innerHTML = `<div class="face front">${renderPage(fwd ? spread * 2 + 1 : spread * 2)}</div><div class="face back">${renderPage(fwd ? to * 2 : to * 2 + 1)}</div>`;
+  $('book').appendChild(leaf);
+  if (fwd) $('pR').innerHTML = renderPage(to * 2 + 1); else $('pL').innerHTML = renderPage(to * 2);
+  requestAnimationFrame(() => requestAnimationFrame(() => { leaf.style.transform = `rotateY(${fwd ? -180 : 180}deg)`; }));
+  setTimeout(() => { spread = to; draw(); leaf.remove(); flipping = false; }, 780);
+}
+$('next').addEventListener('mousedown', e => { e.stopPropagation(); flip(1); });
+$('prev').addEventListener('mousedown', e => { e.stopPropagation(); flip(-1); });
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') flip(1); if (e.key === 'ArrowLeft') flip(-1); });
+$('tabs').innerHTML = [['N1', '#3f7a3a', 1], ['N2', '#2a6fa8', 2], ['N3', '#9e3b2c', 3]].map(([t, c, s]) => `<span style="background:${c}" data-s="${s}">${t}</span>`).join('');
+$('tabs').addEventListener('mousedown', e => { const s = +e.target.dataset.s; if (s && s !== spread) flip(s > spread ? 1 : -1); });
+
+// ---------- the stamping itself: ink → aim → press
+let phase = 'ink', ink = 0, pressure = 0, t = 0, bumpT = 0, nextBump = 2.5, pressBumped = null, mx = 800, my = 450, k = 1;
+let sway = { x: 0, y: 0, r: 0 };
+const hs = $('hs');
+
+let stand = 'museum';
+function pickStand(key) {
+  stand = key; const c = STANDS[key].color;
+  $('felt').style.background = `radial-gradient(circle at 40% 40%, ${c}bb, ${c})`;
+  $('padLbl').textContent = STANDS[key].name;
+  [...$('stands').children].forEach(b => b.classList.toggle('on', b.dataset.k === key));
+  if (phase !== 'pressing') { phase = 'ink'; ink = 0; hs.style.display = 'none'; }
+}
+$('stands').innerHTML = Object.entries(STANDS).map(([key, s]) => `<button data-k="${key}"><i style="background:${s.color}"></i>${s.name}</button>`).join('');
+$('stands').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickStand(b.dataset.k); });
+
+$('pad').addEventListener('mousedown', () => { if (phase !== 'pressing') { phase = 'inking'; hs.style.display = 'none'; } });
+addEventListener('mouseup', () => {
+  if (phase === 'inking') { phase = 'aim'; hs.style.display = ''; }
+  else if (phase === 'pressing') land();
+});
+addEventListener('mousemove', e => { const r = $('stage').getBoundingClientRect(); mx = (e.clientX - r.left) / k; my = (e.clientY - r.top) / k; });
+['pL', 'pR'].forEach(id => $(id).addEventListener('mousedown', () => {
+  if (phase === 'aim' && !flipping) { phase = 'pressing'; pressure = 0; pressBumped = null; hs.classList.add('pressing'); }
+}));
+function land() {
+  hs.classList.remove('pressing');
+  const bx = mx + sway.x - 340, by = my + sway.y - 52;        // where the rubber came down, in book coords
+  const right = bx >= 600, page = spread * 2 + (right ? 1 : 0);
+  STAMPS[page].push({ stand, seed: 100 + Math.floor(Math.random() * 9000), ink, pressure: Math.min(pressure, 1), rot: sway.r,
+                      x: bx - (right ? 600 : 0), y: by, ghost: pressBumped });
+  draw(); phase = 'ink'; ink = 0; hs.style.display = 'none';
+}
+
+function tick(dt) {
+  t += dt;
+  nextBump -= dt;
+  if (nextBump <= 0) { bumpT = 0.35; nextBump = 2 + Math.random() * 2.5; }
+  const bump = bumpT > 0 ? (bumpT -= dt, Math.sin(bumpT * 60) * 14) : 0;
+  $('book').style.transform = `translate(${bump * 0.3}px, ${Math.sin(t * 2.1) * 1.5 + bump * 0.2}px)`;
+  if (phase === 'inking') ink = Math.min(1.4, ink + dt * 0.55);
+  if (phase === 'pressing') { pressure = Math.min(1.2, pressure + dt * 0.9); if (bump && !pressBumped) pressBumped = { x: bump * 0.8, y: -bump * 0.4, r: bump * 0.25 }; }
+  sway = { x: Math.sin(t * 1.7) * 9 + Math.sin(t * 4.3) * 3 + bump, y: Math.sin(t * 2.3) * 6 + bump * 0.6, r: Math.sin(t * 1.3) * 7 + bump * 0.5 };
+  if (phase === 'pressing') sway = { x: sway.x * 0.35, y: sway.y * 0.35, r: sway.r * 0.4 };
+  $('rubber').style.background = ink > 0.15 ? STANDS[stand].color : '#3b3b3e';
+  $('rubber').style.opacity = 0.5 + Math.min(ink, 1) * 0.5;
+  hs.style.left = (mx + sway.x - 60) + 'px'; hs.style.top = (my + sway.y - 130) + 'px';
+  hs.style.transform = `rotate(${sway.r}deg)`;
+}
+let last = performance.now();
+function loop(now) { tick(Math.min(0.05, (now - last) / 1000)); last = now; requestAnimationFrame(loop); }
+
+function fit() { k = Math.min(innerWidth / 1600, innerHeight / 900); const s = $('stage').style;
+  s.transform = `scale(${k})`; s.left = (innerWidth - 1600 * k) / 2 + 'px'; s.top = (innerHeight - 900 * k) / 2 + 'px'; }
+addEventListener('resize', fit); fit();
+pickStand('museum'); draw(); requestAnimationFrame(loop);
+// handy for testing: window.stampAt(x, y, ink, pressure) in stage coords
+window.stampAt = (x, y, i = .75, p = .8) => { mx = x; my = y; ink = i; pressure = p; sway = { x: 0, y: 0, r: -3 }; land(); };
+</script>
+</body>
+</html>

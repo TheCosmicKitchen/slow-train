@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slow Train: five stops, every building has a thing in it</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  html, body { margin:0; height:100%; overflow:hidden; background:#1d1916; font-family:'Nunito Sans', system-ui, sans-serif; user-select:none; }
+  #stage { position:absolute; left:0; top:0; width:1600px; height:900px; transform-origin:0 0; background:#F6EFE1; color:#2B2420; overflow:hidden; }
+  header { height:96px; display:flex; align-items:center; padding:0 28px; gap:24px; box-sizing:border-box; border-bottom:3px solid #EADFC6; }
+  header h1 { font:600 30px Fredoka, sans-serif; margin:0; white-space:nowrap; }
+  header h1 small { display:block; font:800 13px 'Nunito Sans'; letter-spacing:2px; color:#A3412C; text-transform:uppercase; }
+  .tabs { display:flex; gap:8px; margin-left:auto; }
+  .tab { border:0; background:#EADFC6; border-radius:14px; padding:9px 16px; font:600 19px Fredoka; color:#5A4E44; cursor:pointer; text-align:left; line-height:1.1; }
+  .tab b { display:block; font:800 11px 'Nunito Sans'; letter-spacing:1.5px; text-transform:uppercase; opacity:.7; }
+  .tab.on { background:#C8553D; color:#FBF8F1; }
+  #scene { position:absolute; left:0; top:96px; width:1600px; height:580px; overflow:hidden; cursor:grab; }
+  #scene.drag { cursor:grabbing; }
+  #scene svg { position:absolute; left:0; top:0; }
+  .emo { font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif; }
+  .b { cursor:pointer; }
+  .b .hl { opacity:0; transition:opacity .15s; }
+  .b:hover .hl { opacity:.8; }
+  .b.sel .hl { opacity:1; }
+  .smoke circle { animation:puff 4.5s linear infinite; transform-box:fill-box; transform-origin:center; opacity:0; }
+  .smoke circle:nth-child(2) { animation-delay:1.5s; } .smoke circle:nth-child(3) { animation-delay:3s; }
+  @keyframes puff { 0% { transform:translate(0,0) scale(.5); opacity:0; } 12% { opacity:.55; } 100% { transform:translate(22px,-110px) scale(2.4); opacity:0; } }
+  .nav { position:absolute; top:250px; width:54px; height:54px; border-radius:50%; border:0; background:rgba(251,248,241,.85); font:600 26px Fredoka; color:#2B2420; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.25); }
+  .nav.l { left:14px; } .nav.r { right:14px; }
+  .hint { position:absolute; left:16px; bottom:12px; background:rgba(43,36,32,.72); color:#F6EFE1; font:700 14px 'Nunito Sans'; padding:7px 14px; border-radius:20px; pointer-events:none; }
+  .mini { position:absolute; right:16px; bottom:14px; width:300px; height:8px; border-radius:4px; background:rgba(43,36,32,.35); }
+  .mini i { position:absolute; top:0; height:8px; border-radius:4px; background:#FBF8F1; }
+  #panel { position:absolute; left:0; top:676px; width:1600px; height:224px; display:flex; gap:20px; padding:18px 24px; box-sizing:border-box; }
+  #town { width:560px; background:#FBF8F1; border-radius:18px; padding:16px 22px; box-sizing:border-box; display:grid; grid-template-columns:112px 1fr; row-gap:4px; align-content:start; }
+  #town .k { font:800 12px 'Nunito Sans'; letter-spacing:1.5px; text-transform:uppercase; color:#A3412C; padding-top:3px; }
+  #town .v { font-size:15px; line-height:1.28; }
+  #town .kind { grid-column:1 / 3; font:600 20px Fredoka; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:2px; }
+  #card { flex:1; background:#FBF8F1; border-radius:18px; padding:16px 22px; box-sizing:border-box; border-left:10px solid #2F7F7A; display:flex; gap:20px; }
+  #card .big { font-size:52px; line-height:1; display:flex; flex-direction:column; gap:6px; padding-top:4px; }
+  #card h2 { font:600 26px Fredoka; margin:0 0 6px; }
+  #card p { margin:0 0 5px; font-size:16px; line-height:1.32; }
+  #card p b { color:#A3412C; font-size:12px; letter-spacing:1.5px; text-transform:uppercase; margin-right:6px; }
+  #card .tags { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
+  #card .tags span { font:800 12px 'Nunito Sans'; letter-spacing:1px; text-transform:uppercase; padding:4px 10px; border-radius:10px; background:#EADFC6; }
+  #card .tags .stamp { background:#C8553D; color:#fff; } #card .tags .dish { background:#D9A441; } #card .tags .polaroid { background:#2B2420; color:#fff; }
+  #card .tags .clue { background:#6B3F7B; color:#fff; } #card .tags .souvenir { background:#2F7F7A; color:#fff; } #card .tags .postcard { background:#4F7CAC; color:#fff; } #card .tags .pet { background:#F4A6B7; }
+  #card .nb { margin-left:auto; display:flex; flex-direction:column; gap:8px; }
+  #card .nb button { border:0; background:#EADFC6; border-radius:10px; width:44px; height:40px; font:600 20px Fredoka; cursor:pointer; }
+  #card .count { font:800 12px 'Nunito Sans'; color:#5A4E44; text-align:center; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <header>
+    <h1><small>Slow Train · stops, mocked</small>Every building has a thing in it</h1>
+    <div class="tabs" id="tabs"></div>
+  </header>
+  <div id="scene">
+    <svg id="svg" height="580"></svg>
+    <button class="nav l" id="navL">‹</button><button class="nav r" id="navR">›</button>
+    <div class="hint">Drag or scroll to stroll · click any building</div>
+    <div class="mini"><i id="miniBar"></i></div>
+  </div>
+  <div id="panel">
+    <div id="town"></div>
+    <div id="card"></div>
+  </div>
+</div>
+<script src="towns-data.js"></script>
+<script>
+const BASE = 470, GAP = 34, START = 320, SH = 580;
+const SKINS = ['#F3D2B3','#E0AC85','#C68A62','#8D5B3E','#5E3B28','#F6DCC6'];
+const svg = document.getElementById('svg');
+let T, W, scrollX = 0, sel = -1, movers = [], spinners = [], blinkers = [], placed = [];
+let rnd;
+function seeded(s) { return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+const pick = a => a[Math.floor(rnd() * a.length)];
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const t = f < 0 ? 0 : 255, p = Math.abs(f);
+  r = Math.round((t - r) * p + r); g = Math.round((t - g) * p + g); b = Math.round((t - b) * p + b);
+  return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+}
+const emo = (e, x, y, s, extra = '') => `<text class="emo" x="${x}" y="${y}" font-size="${s}" text-anchor="middle" dominant-baseline="central" ${extra}>${e}</text>`;
+
+/* ---------------- backdrops ---------------- */
+function backdrop() {
+  const [a, b, c] = T.sky; let s = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#FFE7A8" stop-opacity=".9"/><stop offset="1" stop-color="#FFE7A8" stop-opacity="0"/></radialGradient></defs>
+    <rect width="${W}" height="${SH}" fill="url(#sky)"/>`;
+  if (T.dark) for (let i = 0; i < W / 18; i++) s += `<circle cx="${rnd() * W}" cy="${rnd() * 230}" r="${rnd() * 1.4 + .4}" fill="#fff" opacity="${rnd() * .7 + .2}"/>`;
+  if (T.id === 'pine') {
+    s += `<circle cx="${W * .7}" cy="80" r="34" fill="#FFF3D6" opacity=".9"/>`;
+    for (const [y, col, sz] of [[300, '#3B3A5E', 1], [350, '#2E3B45', 1.3], [400, '#243328', 1.7]]) {
+      for (let x = -40; x < W + 40; x += 34 * sz + rnd() * 30) {
+        const h = (90 + rnd() * 80) * sz; s += `<polygon points="${x},${y + 40} ${x + 26 * sz},${y + 40 - h} ${x + 52 * sz},${y + 40}" fill="${col}"/>`;
+      }
+      s += `<rect x="0" y="${y + 38}" width="${W}" height="${SH}" fill="${col}"/>`;
+    }
+  }
+  if (T.id === 'cactus') {
+    s += `<circle cx="${W * .18}" cy="90" r="46" fill="#FFF2C4"/>`;
+    s += `<rect x="0" y="330" width="${W}" height="60" fill="#3FA7B5"/><rect x="0" y="330" width="${W}" height="5" fill="#BFEFF2"/>`;
+    for (let i = 0; i < 5; i++) { const x = rnd() * W; s += `<path d="M${x},336 q20,-5 40,0" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/>`; }
+    s += `<polygon points="${W * .06},340 ${W * .09},270 ${W * .2},262 ${W * .23},340" fill="#D98C5F"/><polygon points="${W * .86},340 ${W * .88},290 ${W * .96},284 ${W * .99},340" fill="#D98C5F"/>`;
+    const wx = W * .58, wy = 220, wr = 150;
+    let wheel = `<g id="wheel" transform="translate(${wx},${wy})"><circle r="${wr}" fill="none" stroke="#C8553D" stroke-width="6"/><circle r="${wr - 18}" fill="none" stroke="#E07A5F" stroke-width="2"/>`;
+    for (let i = 0; i < 12; i++) { const an = i / 12 * Math.PI * 2; wheel += `<line x1="0" y1="0" x2="${Math.cos(an) * wr}" y2="${Math.sin(an) * wr}" stroke="#C8553D" stroke-width="3"/>`; }
+    wheel += '</g><g id="cabins">';
+    for (let i = 0; i < 12; i++) wheel += `<rect class="cab" width="22" height="18" rx="5" fill="${['#F2C94C', '#3D9EA8', '#E07A5F', '#8E6C8A'][i % 4]}"/>`;
+    wheel += `</g><polygon points="${wx - 70},${BASE} ${wx},${wy} ${wx + 70},${BASE}" fill="none" stroke="#A3412C" stroke-width="8"/>`;
+    s += wheel; spinners.push({ wx, wy, wr });
+    s += `<rect x="0" y="388" width="${W}" height="${SH}" fill="#EBCB98"/>`;
+  }
+  if (T.id === 'frost') {
+    s += `<path id="aur" d="" fill="#6FF2B0" opacity=".28"/><path id="aur2" d="" fill="#9C7CF0" opacity=".2"/>`;
+    s += `<rect x="0" y="320" width="${W}" height="70" fill="#BFD6E8"/>`;
+    for (let i = 0; i < 14; i++) { const x = rnd() * W; s += `<rect x="${x}" y="${330 + rnd() * 30}" width="18" height="14" fill="${pick(['#C25B6E', '#D9824B', '#3E6B8A'])}"/><polygon points="${x - 3},${330 + 0} ${x + 9},${322} ${x + 21},${330}" fill="#fff"/>`; }
+    // the glacier mouth: an ice ceiling with teeth
+    let teeth = `M0,0 L${W},0 L${W},70 `;
+    for (let x = W; x > 0; x -= 70) { const d = 70 + rnd() * 90; teeth += `L${x - 20},${70 + d * .3} L${x - 35},${70 + d} L${x - 50},${70 + d * .25} L${x - 70},70 `; }
+    s += `<path d="${teeth}Z" fill="#CFE6F5" opacity=".95"/><path d="M0,0 L${W},0 L${W},40 L0,40Z" fill="#A9CBE3"/>`;
+    s += `<polygon points="0,0 120,0 70,${SH} 0,${SH}" fill="#B9D6EA"/><polygon points="${W},0 ${W - 120},0 ${W - 70},${SH} ${W},${SH}" fill="#B9D6EA"/>`;
+    s += `<rect x="0" y="388" width="${W}" height="${SH}" fill="#DCE8F1"/>`;
+  }
+  if (T.id === 'dunes') {
+    s += `<circle cx="${W * .3}" cy="90" r="38" fill="#FFF0C8"/><circle cx="${W * .3 + 14}" cy="82" r="34" fill="${a}"/>`;
+    for (const [y, col] of [[330, '#5A3F55'], [360, '#8A5B4E'], [395, '#A9774E']]) {
+      let d = `M0,${SH} L0,${y} `; for (let x = 0; x <= W + 200; x += 200) d += `Q${x + 100},${y - 40 - rnd() * 50} ${x + 200},${y} `;
+      s += `<path d="${d} L${W + 200},${SH} Z" fill="${col}"/>`;
+    }
+  }
+  if (T.id === 'light') {
+    s += `<circle cx="${W * .45}" cy="300" r="70" fill="#FFD9A0" opacity=".9"/>`;
+    s += `<rect x="0" y="320" width="${W}" height="80" fill="#5E7FA6"/>`;
+    for (let i = 0; i < 18; i++) { const x = rnd() * W; s += `<path d="M${x},${334 + rnd() * 50} q15,-4 30,0" stroke="#FCE3BE" stroke-width="2" fill="none" opacity=".55"/>`; }
+    for (let i = 0; i < 4; i++) { const x = rnd() * W * .8; s += `<g transform="translate(${x},350)"><path d="M0,0 h46 l-8,10 h-30z" fill="#7A4A3A"/><line x1="22" y1="0" x2="22" y2="-34" stroke="#5A3A2E" stroke-width="2"/><polygon points="24,-32 24,-6 44,-6" fill="#FBF8F1"/></g>`; }
+    s += `<rect x="0" y="398" width="${W}" height="${SH}" fill="#A8B5AE"/>`;
+  }
+  return s;
+}
+
+/* ---------------- buildings ---------------- */
+function roof(x, top, w, b) {
+  const st = T.style, c = b.c;
+  if (st === 'tree') return `<polygon points="${x - 14},${top + 4} ${x + w / 2},${top - 60} ${x + w + 14},${top + 4}" fill="#5B3A29"/><polygon points="${x - 14},${top + 4} ${x + w / 2},${top - 60} ${x + w / 2 - 6},${top - 40} ${x + 20},${top + 4}" fill="#6E8B3D" opacity=".9"/>`;
+  if (st === 'adobe') {
+    let s = `<rect x="${x + 18}" y="${top - 18}" width="40" height="24" rx="10" fill="${c}"/><rect x="${x + w - 58}" y="${top - 18}" width="40" height="24" rx="10" fill="${c}"/>`;
+    for (let i = 26; i < w - 10; i += 34) s += `<rect x="${x + i}" y="${top + 16}" width="14" height="8" rx="3" fill="#7A4A30"/>`;
+    return s;
+  }
+  if (st === 'snow') {
+    let s = `<polygon points="${x - 16},${top + 6} ${x + w / 2},${top - 66} ${x + w + 16},${top + 6}" fill="#4B4A68"/>`;
+    s += `<path d="M${x - 20},${top + 4} L${x + w / 2},${top - 74} L${x + w + 20},${top + 4} Q${x + w * .8},${top + 14} ${x + w * .65},${top + 2} Q${x + w / 2},${top + 14} ${x + w * .35},${top + 2} Q${x + w * .2},${top + 14} ${x - 20},${top + 4}Z" fill="#FFFFFF"/>`;
+    for (let i = 6; i < w; i += 22) s += `<polygon points="${x + i},${top + 8} ${x + i + 8},${top + 8} ${x + i + 4},${top + 20 + (i * 7 % 12)}" fill="#E2F2FF"/>`;
+    return s;
+  }
+  if (st === 'tent') return `<line x1="${x + w / 2}" y1="${top - 4}" x2="${x + w / 2}" y2="${top - 40}" stroke="#5A3A2E" stroke-width="3"/><polygon points="${x + w / 2},${top - 40} ${x + w / 2 + 30},${top - 32} ${x + w / 2},${top - 24}" fill="${shade(c, .35)}"/>`;
+  if (st === 'harbour') {
+    const p = [[0, 0], [0, -22], [.18, -22], [.18, -44], [.36, -44], [.36, -66], [.64, -66], [.64, -44], [.82, -44], [.82, -22], [1, -22], [1, 0]];
+    return `<polygon points="${p.map(([a, d]) => `${x + a * w},${top + d}`).join(' ')}" fill="${c}"/><circle cx="${x + w / 2}" cy="${top - 34}" r="11" fill="#FBF8F1" stroke="${shade(c, -.3)}" stroke-width="3"/>`;
+  }
+  return '';
+}
+
+function lighthouse(b, x, i) {
+  const w = b.w, top = BASE - b.h; let s = `<g class="b" data-i="${i}">`;
+  s += `<rect class="hl" x="${x - 12}" y="${top - 90}" width="${w + 24}" height="${b.h + 96}" rx="14" fill="none" stroke="#FFE3A3" stroke-width="5"/>`;
+  s += `<polygon id="beam" points="${x + w / 2},${top - 40} ${x + w / 2 - 900},${top - 140} ${x + w / 2 - 900},${top + 40}" fill="#FFF1B8" opacity=".35"/>`;
+  const clip = `M${x + 10},${BASE} L${x + 30},${top} L${x + w - 30},${top} L${x + w - 10},${BASE}Z`;
+  s += `<clipPath id="lhc"><path d="${clip}"/></clipPath><path d="${clip}" fill="#FBF8F1"/>`;
+  for (let y = top + 40; y < BASE; y += 100) s += `<rect x="${x}" y="${y}" width="${w}" height="50" fill="#C8553D" clip-path="url(#lhc)"/>`;
+  s += `<rect x="${x + 20}" y="${top - 8}" width="${w - 40}" height="12" fill="#2B2420"/><rect x="${x + 40}" y="${top - 56}" width="${w - 80}" height="48" fill="#FFE27A"/><circle cx="${x + w / 2}" cy="${top - 32}" r="40" fill="url(#glow)"/>`;
+  s += `<polygon points="${x + 32},${top - 56} ${x + w / 2},${top - 92} ${x + w - 32},${top - 56}" fill="#2B2420"/>`;
+  s += `<rect x="${x + w / 2 - 22}" y="${BASE - 70}" width="44" height="70" rx="20" fill="#5A3A2E"/>`;
+  s += `<circle cx="${x + w / 2}" cy="${top + 150}" r="26" fill="#FFE6A8" stroke="#2B2420" stroke-width="4"/>` + emo(b.e[0], x + w / 2, top + 151, 28);
+  placed.push({ i, x, w, top, base: BASE, up: 0 });
+  return s + '</g>';
+}
+
+function building(b, i, x) {
+  if (b.sp === 'lighthouse') return lighthouse(b, x, i);
+  const w = b.w, h = b.h, up = b.up || 0, base = BASE - up, top = base - h, st = T.style, c = b.c;
+  const oy = st === 'tent' ? 56 : 0; let s = `<g class="b" data-i="${i}">`;
+  s += `<rect class="hl" x="${x - 18}" y="${top - 80}" width="${w + 36}" height="${h + up + 88}" rx="16" fill="none" stroke="#FFE3A3" stroke-width="5"/>`;
+  if (up) {
+    s += `<rect x="${x + w / 2 - 24}" y="${base}" width="48" height="${up + 6}" fill="#5E4230"/><rect x="${x + w / 2 - 24}" y="${base}" width="10" height="${up + 6}" fill="#4A3324"/>`;
+    s += `<line x1="${x + 30}" y1="${base}" x2="${x + w / 2 - 20}" y2="${base + 50}" stroke="#5E4230" stroke-width="10"/><line x1="${x + w - 30}" y1="${base}" x2="${x + w / 2 + 20}" y2="${base + 50}" stroke="#5E4230" stroke-width="10"/>`;
+    s += `<rect x="${x - 14}" y="${base - 4}" width="${w + 28}" height="14" rx="3" fill="#6E4C34"/>`;
+    for (let k = 0; k < 6; k++) s += `<line x1="${x - 8 + k * (w + 16) / 5}" y1="${base - 26}" x2="${x - 8 + k * (w + 16) / 5}" y2="${base}" stroke="#6E4C34" stroke-width="4"/>`;
+    s += `<line x1="${x - 10}" y1="${base - 24}" x2="${x + w + 10}" y2="${base - 24}" stroke="#6E4C34" stroke-width="4"/>`;
+  }
+  if (b.smoke && st !== 'tent' && st !== 'adobe') s += `<rect x="${x + w * .72}" y="${top - 56}" width="22" height="50" fill="${shade(c, -.35)}"/><g class="smoke"><circle cx="${x + w * .72 + 11}" cy="${top - 62}" r="9" fill="#EDE7E0"/><circle cx="${x + w * .72 + 11}" cy="${top - 62}" r="9" fill="#EDE7E0"/><circle cx="${x + w * .72 + 11}" cy="${top - 62}" r="9" fill="#EDE7E0"/></g>`;
+  if (b.smoke && (st === 'tent' || st === 'adobe')) s += `<g class="smoke"><circle cx="${x + w * .25}" cy="${base - 10}" r="8" fill="#EDE7E0"/><circle cx="${x + w * .25}" cy="${base - 10}" r="8" fill="#EDE7E0"/><circle cx="${x + w * .25}" cy="${base - 10}" r="8" fill="#EDE7E0"/></g>`;
+  if (st === 'tent') {
+    s += `<defs><pattern id="tp${i}" width="36" height="10" patternUnits="userSpaceOnUse"><rect width="18" height="10" fill="${c}"/><rect x="18" width="18" height="10" fill="${shade(c, .18)}"/></pattern></defs>`;
+    s += `<path d="M${x - 10},${base} L${x},${top + 70} Q${x + w * .25},${top + 30} ${x + w / 2},${top} Q${x + w * .75},${top + 30} ${x + w},${top + 70} L${x + w + 10},${base}Z" fill="url(#tp${i})"/>`;
+    s += `<path d="M${x - 10},${base} L${x},${top + 70} L${x + 40},${top + 86} L${x + 50},${base}Z" fill="${shade(c, -.2)}" opacity=".5"/>`;
+  } else {
+    s += `<rect x="${x}" y="${top}" width="${w}" height="${h}" rx="${st === 'adobe' ? 14 : 4}" fill="${c}"/>`;
+    s += `<rect x="${x}" y="${top}" width="12" height="${h}" fill="${shade(c, -.12)}"/>`;
+    if (st === 'tree') for (let y = top + 22; y < base; y += 22) s += `<line x1="${x}" y1="${y}" x2="${x + w}" y2="${y}" stroke="${shade(c, -.15)}" stroke-width="2"/>`;
+    if (st === 'harbour') for (let k = 0; k < 2; k++) s += `<rect x="${x + 18 + k * (w - 70)}" y="${top + 14}" width="34" height="30" fill="#FFF3D6" stroke="#FBF8F1" stroke-width="4"/>`;
+  }
+  s += roof(x, top, w, b);
+  // sign
+  const sy = top + 18 + oy + (st === 'harbour' ? 36 : 0), name = b.n, fs = Math.min(23, (w - 44) / (name.length * .56));
+  s += `<rect x="${x + 14}" y="${sy}" width="${w - 28}" height="38" rx="9" fill="#FBF8F1" stroke="${shade(c, -.4)}" stroke-width="3"/>`;
+  s += `<text x="${x + w / 2}" y="${sy + 20}" font-family="Fredoka" font-weight="600" font-size="${fs}" text-anchor="middle" dominant-baseline="central" fill="#2B2420">${esc(name)}</text>`;
+  // awning
+  const ay = sy + 46, aw = w - 70, stripes = Math.max(4, Math.round(aw / 26)), awc = shade(c, -.25);
+  for (let k = 0; k < stripes; k++) s += `<path d="M${x + 10 + k * aw / stripes},${ay} h${aw / stripes} v20 q-${aw / stripes / 2},10 -${aw / stripes},0z" fill="${k % 2 ? '#FBF8F1' : awc}"/>`;
+  // shop window with the thing in it
+  const wy = ay + 24, wh = Math.min(110, base - wy - 14), ww = aw;
+  const glass = T.dark ? '#FFD98A' : T.dusk ? '#FFE3B0' : '#DDF1F4';
+  s += `<rect x="${x + 10}" y="${wy}" width="${ww}" height="${wh}" rx="6" fill="${shade(c, -.45)}"/><rect x="${x + 16}" y="${wy + 6}" width="${ww - 12}" height="${wh - 12}" rx="4" fill="${glass}"/>`;
+  if (T.dark) s += `<rect x="${x + 10 - 20}" y="${base - 2}" width="${ww + 40}" height="30" rx="15" fill="#FFD98A" opacity=".18"/>`;
+  s += `<line x1="${x + 18}" y1="${wy + wh - 22}" x2="${x + ww + 8}" y2="${wy + wh - 22}" stroke="${shade(c, -.3)}" stroke-width="3"/>`;
+  const es = Math.min(44, wh * .48);
+  b.e.forEach((e, k) => { s += emo(e, x + 10 + ww * (k + 1) / (b.e.length + 1), wy + wh / 2 - 6, es); });
+  // door
+  s += `<rect x="${x + w - 54}" y="${base - 80}" width="42" height="80" rx="18" fill="${shade(c, -.45)}"/><circle cx="${x + w - 22}" cy="${base - 40}" r="3" fill="#F2C94C"/>`;
+  if (T.dark) s += `<circle cx="${x + w - 33}" cy="${base - 92}" r="6" fill="#FFE7A8"/><circle cx="${x + w - 33}" cy="${base - 92}" r="22" fill="url(#glow)"/>`;
+  // flower box / pots
+  if (i % 3 === 1 && st !== 'tent') s += `<rect x="${x + 16}" y="${wy + wh}" width="${ww - 12}" height="10" rx="3" fill="${shade(c, -.35)}"/>` + [0, 1, 2, 3].map(k => `<circle cx="${x + 26 + k * (ww - 30) / 3}" cy="${wy + wh - 1}" r="6" fill="${['#E07A5F', '#F2C94C', '#F4A6B7', '#fff'][k]}"/>`).join('');
+  if (b.st) {
+    s += `<circle cx="${x + w / 2}" cy="${top - (st === 'tent' ? -40 : 30)}" r="22" fill="#FBF8F1" stroke="#2B2420" stroke-width="4"/><line x1="${x + w / 2}" y1="${top - (st === 'tent' ? -40 : 30)}" x2="${x + w / 2}" y2="${top - (st === 'tent' ? -26 : 44)}" stroke="#2B2420" stroke-width="3"/><line x1="${x + w / 2}" y1="${top - (st === 'tent' ? -40 : 30)}" x2="${x + w / 2 + 9}" y2="${top - (st === 'tent' ? -44 : 26)}" stroke="#2B2420" stroke-width="3"/>`;
+  }
+  placed.push({ i, x, w, top, base, up });
+  return s + '</g>';
+}
+
+function train() {
+  let s = `<rect x="0" y="${BASE - 4}" width="${START - 10}" height="6" fill="#5A4E44"/>`;
+  s += `<rect x="-40" y="${BASE - 100}" width="300" height="86" rx="12" fill="#C8553D"/><rect x="-40" y="${BASE - 108}" width="300" height="14" rx="7" fill="#2B2420"/>`;
+  for (let k = 0; k < 4; k++) s += `<rect x="${-20 + k * 66}" y="${BASE - 84}" width="46" height="34" rx="6" fill="${T.dark ? '#FFD98A' : '#DDF1F4'}"/>`;
+  s += `<circle cx="20" cy="${BASE - 8}" r="12" fill="#2B2420"/><circle cx="200" cy="${BASE - 8}" r="12" fill="#2B2420"/>`;
+  s += `<text x="110" y="${BASE - 28}" font-family="Fredoka" font-weight="600" font-size="16" text-anchor="middle" fill="#FBF8F1">THE SLOW TRAIN</text>`;
+  return s;
+}
+
+/* ---------------- people and critters ---------------- */
+function hatSvg(kind, col) {
+  if (kind === 'beanie') return `<path d="M-10,-47 a10,10 0 0 1 20,0z" fill="${col}"/><circle cx="0" cy="-58" r="3" fill="${col}"/>`;
+  if (kind === 'pom') return `<path d="M-10.5,-46 a10.5,11 0 0 1 21,0z" fill="${col}"/><rect x="-11" y="-48" width="22" height="5" rx="2" fill="#FBF8F1"/><circle cx="0" cy="-58" r="4.5" fill="#FBF8F1"/>`;
+  if (kind === 'sun') return `<ellipse cx="0" cy="-50" rx="17" ry="4" fill="#E9CF8E"/><path d="M-9,-50 a9,8 0 0 1 18,0z" fill="#E9CF8E"/><rect x="-9" y="-53" width="18" height="3" fill="${col}"/>`;
+  if (kind === 'wrap') return `<path d="M-11,-45 Q0,-64 11,-45 Q0,-50 -11,-45z" fill="${col}"/><circle cx="8" cy="-50" r="3" fill="${shade(col, .3)}"/>`;
+  if (kind === 'sou') return `<path d="M-14,-44 Q0,-66 14,-44 Q0,-48 -14,-44z" fill="#F2C94C"/>`;
+  return '';
+}
+function folk(x, y, vx, waitFacing) {
+  const col = pick(T.folkCols), skin = pick(SKINS), hatC = pick(T.folkCols), k = rnd() < .75 ? T.hat : '';
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  const dog = rnd() < .08 && vx !== 0;
+  g.innerHTML = `<ellipse cx="0" cy="0" rx="14" ry="4" fill="#000" opacity=".18"/><g class="bod"><rect x="-6" y="-12" width="5" height="12" rx="2" fill="#2B2420"/><rect x="1" y="-12" width="5" height="12" rx="2" fill="#2B2420"/>
+    <ellipse cx="0" cy="-23" rx="12.5" ry="15" fill="${col}"/><circle cx="0" cy="-44" r="10" fill="${skin}"/><circle cx="-3.5" cy="-45" r="1.5" fill="#2B2420"/><circle cx="3.5" cy="-45" r="1.5" fill="#2B2420"/>
+    <circle cx="-6" cy="-41" r="2" fill="#E8957F" opacity=".6"/><circle cx="6" cy="-41" r="2" fill="#E8957F" opacity=".6"/>${hatSvg(k, hatC)}
+    ${rnd() < .3 ? `<rect x="10" y="-28" width="9" height="11" rx="2" fill="${pick(['#F2C94C', '#FBF8F1', '#7FA36B'])}"/>` : ''}</g>`;
+  svg.appendChild(g);
+  movers.push({ g, x, y, vx, kind: 'folk', ph: rnd() * 6, face: waitFacing || 1 });
+}
+function critter(e, beh) {
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  const big = e === '🐫' || e === '🦌' ? 46 : e === '🐕' ? 30 : 26;
+  g.innerHTML = `<ellipse cx="0" cy="0" rx="${big * .4}" ry="3" fill="#000" opacity="${beh === 'fly' ? 0 : .15}"/>` + emo(e, 0, -big * .45, big);
+  svg.appendChild(g);
+  const slow = e === '🐢' || e === '🪲' ? 6 : e === '🐫' ? 14 : 30 + rnd() * 30;
+  const m = { g, x: rnd() * W, y: beh === 'fly' ? 60 + rnd() * 160 : 490 + rnd() * 70, vx: (rnd() < .5 ? -1 : 1) * (beh === 'fly' ? 60 + rnd() * 40 : slow), kind: beh, ph: rnd() * 6, e };
+  if (e === '🐧') { m.y = 520; m.vx = 18; m.x = 600 + movers.filter(q => q.e === '🐧').length * 30; }
+  movers.push(m);
+}
+function perch(e, p) {
+  const roofTop = T.style === 'tent' ? p.top - 4 : T.style === 'harbour' ? p.top - 66 : T.style === 'adobe' ? p.top - 18 : p.top - 50;
+  const x = T.style === 'adobe' ? p.x + 38 : T.style === 'harbour' ? p.x + p.w / 2 : p.x + p.w * .3;
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.innerHTML = emo(e, 0, -12, 28); svg.appendChild(g);
+  movers.push({ g, x, y: roofTop, vx: 0, kind: 'perch', ph: rnd() * 6 });
+}
+
+/* ---------------- build a town ---------------- */
+function build(idx) {
+  T = TOWNS[idx]; rnd = seeded(idx * 977 + 13); movers = []; spinners = []; placed = []; sel = -1;
+  T.b.forEach(b => { b.w = b.w || 230; });
+  W = START + T.b.reduce((a, b) => a + b.w + GAP, 0) + 160;
+  let s = backdrop();
+  s += `<rect x="0" y="${BASE}" width="${W}" height="${SH - BASE}" fill="${T.street}"/><rect x="0" y="${BASE}" width="${W}" height="8" fill="${shade(T.street, -.2)}"/>`;
+  for (let i = 0; i < W / 9; i++) s += `<ellipse cx="${rnd() * W}" cy="${BASE + 16 + rnd() * 100}" rx="${4 + rnd() * 6}" ry="2" fill="${shade(T.street, rnd() < .5 ? -.08 : .1)}"/>`;
+  s += train();
+  let x = START; const xs = [];
+  T.b.forEach((b, i) => { xs.push(x); x += b.w + GAP; });
+  // rope bridges and light strings between neighbours (drawn behind the buildings' fronts)
+  let strings = '';
+  T.b.forEach((b, i) => {
+    if (i === T.b.length - 1) return;
+    const n = T.b[i + 1], x1 = xs[i] + b.w, x2 = xs[i + 1];
+    const t1 = BASE - (b.up || 0) - b.h, t2 = BASE - (n.up || 0) - n.h;
+    if (T.style === 'tree' && (b.up || n.up)) {
+      const y1 = BASE - (b.up || 0) - 4, y2 = BASE - (n.up || 0) - 4;
+      strings += `<path d="M${x1 + 14},${y1} Q${(x1 + x2) / 2},${Math.max(y1, y2) + 34} ${x2 - 14},${y2}" stroke="#8A6B4E" stroke-width="7" fill="none"/><path d="M${x1 + 14},${y1 - 22} Q${(x1 + x2) / 2},${Math.max(y1, y2) + 10} ${x2 - 14},${y2 - 22}" stroke="#C9A77C" stroke-width="2" fill="none"/>`;
+    }
+    const ya = t1 + 30, yb = t2 + 30, mid = Math.max(ya, yb) + 40;
+    strings += `<path d="M${x1 - 30},${ya} Q${(x1 + x2) / 2},${mid} ${x2 + 30},${yb}" stroke="#3A302A" stroke-width="1.5" fill="none" opacity=".7"/>`;
+    for (let k = 1; k < 6; k++) {
+      const t = k / 6, px = (1 - t) * (1 - t) * (x1 - 30) + 2 * (1 - t) * t * ((x1 + x2) / 2) + t * t * (x2 + 30), py = (1 - t) * (1 - t) * ya + 2 * (1 - t) * t * mid + t * t * yb;
+      const col = T.id === 'pine' || T.id === 'dunes' ? pick(['#F2A541', '#E0603F', '#F6D365']) : pick(['#F2C94C', '#E07A5F', '#3D9EA8', '#FBF8F1']);
+      strings += T.id === 'pine' || T.id === 'dunes' ? `<rect x="${px - 6}" y="${py}" width="12" height="16" rx="5" fill="${col}"/><circle cx="${px}" cy="${py + 8}" r="16" fill="url(#glow)" class="blink"/>` : `<circle cx="${px}" cy="${py + 4}" r="5" fill="${col}"/>`;
+    }
+  });
+  T.b.forEach((b, i) => { s += building(b, i, xs[i]); });
+  s += strings;
+  // lamp posts along the street
+  for (let lx = START + 140; lx < W - 100; lx += 420) {
+    s += `<rect x="${lx}" y="${BASE - 120}" width="6" height="128" fill="#3A302A"/><rect x="${lx - 9}" y="${BASE - 136}" width="24" height="20" rx="5" fill="#3A302A"/><rect x="${lx - 5}" y="${BASE - 132}" width="16" height="12" rx="3" fill="${T.dark || T.dusk ? '#FFE7A8' : '#EADFC6'}"/>`;
+    if (T.dark || T.dusk) s += `<circle cx="${lx + 3}" cy="${BASE - 126}" r="30" fill="url(#glow)"/>`;
+  }
+  svg.setAttribute('width', W); svg.setAttribute('viewBox', `0 0 ${W} ${SH}`);
+  svg.innerHTML = s;
+  // people: queues at doors, chatting pairs, strollers
+  placed.forEach(p => {
+    const b = T.b[p.i];
+    for (let q = 0; q < (b.queue || 0); q++) folk(p.x + p.w - 33 - (q + 1) * 30, BASE + 22 + q * 3, 0, 1);
+    if (p.up && rnd() < .6) { const m = folk(p.x + 20 + rnd() * (p.w - 40), BASE - p.up - 4, 0, rnd() < .5 ? 1 : -1); }
+  });
+  for (let k = 0; k < 5; k++) { const px = START + rnd() * (W - START - 200); folk(px, BASE + 70 + rnd() * 20, 0, 1); folk(px + 30, BASE + 70 + rnd() * 20, 0, -1); }
+  for (let k = 0; k < 16; k++) folk(rnd() * W, BASE + 40 + rnd() * 60, (rnd() < .5 ? -1 : 1) * (18 + rnd() * 22));
+  T.critters.forEach(([e, beh, n]) => { for (let k = 0; k < n; k++) critter(e, beh); });
+  placed.forEach(p => { const b = T.b[p.i]; if (b.rc) perch(b.rc, p); });
+  if (T.id === 'pine' || T.id === 'frost') for (let k = 0; k < (T.id === 'pine' ? 26 : 0); k++) {
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('r', 2.5); c.setAttribute('fill', '#FFF3A0'); svg.appendChild(c);
+    movers.push({ g: c, x: rnd() * W, y: 200 + rnd() * 330, vx: 0, kind: 'fly-fire', ph: rnd() * 6 });
+  }
+  movers.sort((a, b) => a.y - b.y).forEach(m => svg.appendChild(m.g));
+  svg.querySelectorAll('.b').forEach(g => g.addEventListener('click', e => { if (!dragged) select(+g.dataset.i); }));
+  scrollX = 0; renderTown(); select(0, true); renderTabs(); place();
+}
+
+/* ---------------- panel ---------------- */
+function renderTabs() {
+  document.getElementById('tabs').innerHTML = TOWNS.map((t, i) => `<button class="tab ${t === T ? 'on' : ''}" data-i="${i}"><b>Night ${t.night}</b>${t.name}</button>`).join('');
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => build(+b.dataset.i));
+}
+function renderTown() {
+  document.getElementById('town').innerHTML = `<div class="kind">${T.name} · <span style="font-weight:500;color:#5A4E44">${T.kind}</span></div>
+    <div class="k">Tonight</div><div class="v">${T.tonight}</div>
+    <div class="k">Local dish</div><div class="v">${T.dish}</div>
+    <div class="k">You’ll meet</div><div class="v">${T.meet}</div>
+    <div class="k">Missed it?</div><div class="v">${T.miss}</div>`;
+}
+function select(i, quiet) {
+  sel = i; const b = T.b[i];
+  svg.querySelectorAll('.b').forEach(g => g.classList.toggle('sel', +g.dataset.i === i));
+  document.getElementById('card').innerHTML = `<div class="big emo">${b.e.map(e => `<span>${e}</span>`).join('')}</div>
+    <div style="flex:1"><h2>${b.n}</h2>
+    <p><b>Inside</b>${b.in}</p><p><b>Run by</b>${b.who}</p><p><b>You can</b>${b.get}</p>
+    <div class="tags">${b.tags.map(t => `<span class="${t}">${t}</span>`).join('')}</div></div>
+    <div class="nb"><button id="bp">‹</button><div class="count">${i + 1}/${T.b.length}</div><button id="bn">›</button></div>`;
+  document.getElementById('bp').onclick = () => select((sel + T.b.length - 1) % T.b.length);
+  document.getElementById('bn').onclick = () => select((sel + 1) % T.b.length);
+  if (!quiet) { const p = placed.find(q => q.i === i); scrollTo(p.x + p.w / 2 - 800); }
+}
+
+/* ---------------- scrolling ---------------- */
+let target = 0, dragged = false;
+function scrollTo(v) { target = Math.max(0, Math.min(W - 1600, v)); }
+function place() { svg.style.transform = `translateX(${-scrollX}px)`; const mb = document.getElementById('miniBar'); mb.style.width = (300 * 1600 / W) + 'px'; mb.style.left = (300 * scrollX / W) + 'px'; }
+const scene = document.getElementById('scene');
+scene.addEventListener('wheel', e => { e.preventDefault(); scrollTo(target + (e.deltaY + e.deltaX)); }, { passive: false });
+let dx0 = null, sx0 = 0;
+scene.addEventListener('mousedown', e => { if (e.target.closest('button')) return; dx0 = e.clientX; sx0 = target; dragged = false; });
+window.addEventListener('mousemove', e => { if (dx0 === null) return; const d = (e.clientX - dx0) / scale; if (Math.abs(d) > 5) { dragged = true; scene.classList.add('drag'); } scrollTo(sx0 - d); });
+window.addEventListener('mouseup', () => { dx0 = null; scene.classList.remove('drag'); setTimeout(() => dragged = false, 0); });
+document.getElementById('navL').onclick = () => scrollTo(target - 700);
+document.getElementById('navR').onclick = () => scrollTo(target + 700);
+window.addEventListener('keydown', e => {
+  if (e.key >= '1' && e.key <= '5') build(+e.key - 1);
+  if (e.key === 'ArrowRight') select((sel + 1) % T.b.length);
+  if (e.key === 'ArrowLeft') select((sel + T.b.length - 1) % T.b.length);
+});
+
+/* ---------------- animation ---------------- */
+let last = performance.now(), time = 0;
+function tick(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; time += dt;
+  scrollX += (target - scrollX) * Math.min(1, dt * 8); place();
+  for (const m of movers) {
+    let y = m.y, x = m.x, s = 1;
+    if (m.kind === 'perch') { y += Math.sin(time * 2 + m.ph) * 1.2; m.g.setAttribute('transform', `translate(${x},${y})`); continue; }
+    if (m.kind === 'fly-fire') { x += Math.sin(time * .7 + m.ph) * 30; y += Math.cos(time * .9 + m.ph) * 18; m.g.setAttribute('opacity', .4 + .6 * Math.abs(Math.sin(time * 2 + m.ph))); m.g.setAttribute('cx', x); m.g.setAttribute('cy', y); continue; }
+    m.x += m.vx * dt;
+    if (m.x < -40) m.x = W + 40; if (m.x > W + 40) m.x = -40;
+    x = m.x;
+    if (m.kind === 'folk') {
+      const bob = m.vx ? Math.abs(Math.sin(time * 7 + m.ph)) * 3 : Math.sin(time * 2 + m.ph) * .8;
+      s = m.vx ? Math.sign(m.vx) : m.face;
+      m.g.setAttribute('transform', `translate(${x},${y})`); m.g.querySelector('.bod').setAttribute('transform', `translate(0,${-bob}) scale(${s},1)`); continue;
+    }
+    if (m.kind === 'hop') y -= Math.abs(Math.sin(time * 4 + m.ph)) * 22;
+    if (m.kind === 'walk') y -= Math.abs(Math.sin(time * 9 + m.ph)) * 2;
+    if (m.kind === 'fly') y += Math.sin(time * 3 + m.ph) * 10;
+    s = m.vx > 0 ? -1 : 1;
+    m.g.setAttribute('transform', `translate(${x},${y}) scale(${s},1)`);
+  }
+  for (const sp of spinners) {
+    const a = time * .12; document.getElementById('wheel').setAttribute('transform', `translate(${sp.wx},${sp.wy}) rotate(${a * 57.3})`);
+    document.querySelectorAll('.cab').forEach((c, i) => { const an = a + i / 12 * Math.PI * 2; c.setAttribute('x', sp.wx + Math.cos(an) * sp.wr - 11); c.setAttribute('y', sp.wy + Math.sin(an) * sp.wr); });
+  }
+  const aur = document.getElementById('aur');
+  if (aur) for (const [id, off, amp] of [['aur', 0, 1], ['aur2', 2, .7]]) {
+    let d = `M0,${120 + off * 10} `; for (let x = 0; x <= W; x += 80) d += `L${x},${110 + off * 12 + Math.sin(x / 160 + time * .6 + off) * 30 * amp} `;
+    for (let x = W; x >= 0; x -= 80) d += `L${x},${190 + off * 12 + Math.sin(x / 130 + time * .5 + off) * 40 * amp} `;
+    document.getElementById(id).setAttribute('d', d + 'Z');
+  }
+  const beam = document.getElementById('beam');
+  if (beam) beam.setAttribute('opacity', .15 + .3 * Math.abs(Math.sin(time * .8)));
+  requestAnimationFrame(tick);
+}
+
+/* ---------------- fit to window ---------------- */
+let scale = 1;
+function fit() { scale = Math.min(innerWidth / 1600, innerHeight / 900); const st = document.getElementById('stage'); st.style.transform = `translate(${(innerWidth - 1600 * scale) / 2}px,${(innerHeight - 900 * scale) / 2}px) scale(${scale})`; }
+addEventListener('resize', fit); fit();
+const q = new URLSearchParams(location.search);
+build(Math.max(0, Math.min(4, (+q.get('town') || 1) - 1)));
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
