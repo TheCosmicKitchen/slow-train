@@ -11,6 +11,9 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false; // redrawn at 30 fps (see frame()), not every frame
+let shadowTick = 0;
+const FAR_PEOPLE = 50; // people further than this from the camera are not drawn or animated
 document.body.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -25,6 +28,12 @@ sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 160 });
 sun.shadow.bias = -0.0005;
 scene.add(sun, sun.target);
+
+// No GPU? With hardware acceleration off, WebGL runs on the CPU (SwiftShader) and everything crawls. Go low-fi and say so.
+// ?lofi forces it, to test.
+const GPU = (() => { const gl = renderer.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'); return e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; })();
+const SOFTWARE_GL = /swiftshader|llvmpipe|software|basic render/i.test(GPU) || new URLSearchParams(location.search).has('lofi');
+if (SOFTWARE_GL) { renderer.setPixelRatio(0.6); renderer.shadowMap.enabled = false; sun.castShadow = false; }
 
 const $ = id => document.getElementById(id);
 
@@ -297,6 +306,7 @@ function say(who, gib, tr) {
   el.innerHTML = `<span class="who">${who}:</span> ` + (gib ? `<span class="gib">“${gib}”</span><span class="tr">(you think that means: ${tr})</span>` : tr);
   el.classList.add('show'); subTimer = 6;
 }
+if (SOFTWARE_GL) setTimeout(() => toast('Running without a graphics card, so it is <b>low-res with no shadows</b>. Turn on hardware acceleration in your browser settings for the full view.'), 1500);
 function toast(html) {
   const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = html;
   $('toasts').appendChild(t); setTimeout(() => t.remove(), 4500);
@@ -410,7 +420,9 @@ function frame() {
   world.update(player.onTrain ? [[dist - 160, dist + 300]] : [[dist - 160, dist + 300], [player.pos.x - 160, player.pos.x + 200]]);
   windowScript.update(dt, dist, tx, skyCol);
   const dark = windowScript.darkness(tx);
-  station.tick(clockT, dt, camera.position);
+  // the town only exists (drawn, animated) when the train or you are near it
+  station.group.visible = Math.abs(tx - STATION_X) < 400 || Math.abs(dist - STATION_X) < 400;
+  if (station.group.visible) station.tick(clockT, dt, camera.position);
   placeCamera();
   // photo mode for screenshots: window.__cam = { p: [x,y,z], t: [x,y,z] } (scene coords, train at origin)
   if (window.__cam) { camera.position.set(...window.__cam.p); camera.lookAt(...window.__cam.t); }
@@ -445,12 +457,20 @@ function frame() {
   snow.position.set(camera.position.x, 0, camera.position.z);
 
   // sun follows the camera so shadows are always local
-  sun.position.set(camera.position.x + 30, 60, camera.position.z + 20);
-  sun.target.position.set(camera.position.x, 0, camera.position.z);
+  // (snapped to a 1 m grid so the shadow map doesn't swim; redrawn every other frame)
+  const sx = Math.round(camera.position.x), sz = Math.round(camera.position.z);
+  sun.position.set(sx + 30, 60, sz + 20);
+  sun.target.position.set(sx, 0, sz);
+  if ((shadowTick++ & 1) === 0) renderer.shadowMap.needsUpdate = true;
 
   // NPCs
   const camW = camera.position;
   for (const n of npcs) {
+    if (!n.hiddenUntilRescue) {
+      n.obj.getWorldPosition(tmp);
+      n.obj.visible = Math.hypot(camW.x - tmp.x, camW.y - tmp.y, camW.z - tmp.z) < FAR_PEOPLE;
+      if (!n.obj.visible) continue;
+    }
     n.mixer?.update(dt);
     if (n.nod > 0 && n.emote) { n.emote.reset().fadeIn(0.15).play(); setTimeout(() => n.emote.fadeOut(0.4), 900); n.nod = 0; }
     if (n.face) {

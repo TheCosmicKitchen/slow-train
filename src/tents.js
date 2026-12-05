@@ -15,6 +15,7 @@ export const TENT_KEYS = ['furniture/tableRound', 'furniture/chairRounded', 'fur
 const dbl = c => new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide });
 
 export function buildTents({ g, Y, solids, interact, local, api, life }) {
+  let mirrorCheck = () => {};
   const R = 2.6, H = 2.3;
   const tent = (x, z, col, doorTo, name) => {
     const t = new THREE.Group(); t.position.set(x, Y, z); g.add(t);
@@ -92,6 +93,11 @@ export function buildTents({ g, Y, solids, interact, local, api, life }) {
     fr.position.y = 1.12;
     const mirror = new Reflector(new THREE.PlaneGeometry(1.3, 1.95), { textureWidth: 512, textureHeight: 768, color: 0xc8d4d8, clipBias: 0.003 });
     T.put(mirror, 0, -1.98, 1.12);
+    // a real mirror re-renders the whole scene, so it only switches on when you're close; otherwise a silver pane
+    const pane = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.95), new THREE.MeshLambertMaterial({ color: 0xb7c9cf })); pane.userData.noBake = true; T.put(pane, 0, -1.98, 1.12);
+    const mw = new THREE.Vector3(); mirror.updateMatrixWorld(true); mirror.getWorldPosition(mw); g.worldToLocal(mw);
+    mirrorCheck = cam => { const on = cam.distanceTo(mw) < 7; mirror.visible = on; pane.visible = !on; };
+    mirrorCheck(new THREE.Vector3(1e4, 0, 0));
     for (const s of [-1, 1]) { const orn = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), mat(0xc9a03a)); T.put(orn, s * 0.75, -2.0, 2.25); }
     const note = textSprite('THE HALL OF MIRROR\n(we had a budget.\nit is a very good mirror.)', { size: 0.15 }); T.put(note, 1.25, -1.2, 1.5); note.rotation.y = T.door - 0.6;
     // a queue rope, and a lizard admiring himself
@@ -160,4 +166,5 @@ export function buildTents({ g, Y, solids, interact, local, api, life }) {
       if (!clapped) { clapped = true; api.fun('Watched the Smallest Circus', 'Gold tent, Cactus Bay. A crab on a ball, a lizard through a hoop, a tortoise halfway along a tightrope since 2019.'); }
     } });
   }
+  return { update: cam => mirrorCheck(cam) };
 }

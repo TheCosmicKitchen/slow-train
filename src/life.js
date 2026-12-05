@@ -256,8 +256,9 @@ export function makeCrowd(parent, { y, nodes, edges, people, rand, talk }) {
     walkers,
     update(dt, camLocal) {
       for (const w of walkers) {
-        w.mixer.update(dt);
         const o = w.obj;
+        if (camLocal) o.visible = o.position.distanceTo(camLocal) < 50; // far away: not drawn, not animated (still walks)
+        if (o.visible) w.mixer.update(dt);
         if (w.hold > 0) { // someone is talking to them: stop and face the camera
           w.hold -= dt; w.v = 0; fade(w, w.idle);
           if (camLocal) turnTo(o, Math.atan2(camLocal.x - o.position.x, camLocal.z - o.position.z), dt, 2.5);

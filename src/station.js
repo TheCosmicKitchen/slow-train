@@ -10,6 +10,7 @@ import { LIFE_KEYS, makeShop, lineUp, rng, box, mat, beachBall, bucket, flamingo
 import { buildMuseum } from './museum.js';
 import { buildShops, SHOP_KEYS } from './shops.js';
 import { buildTents, TENT_KEYS } from './tents.js';
+import { bakeStatic } from './bake.js';
 
 export const STATION_KEYS = [...LIFE_KEYS, ...SHOP_KEYS, ...TENT_KEYS,
   'commercial/building-f', 'suburban/building-type-c', 'suburban/building-type-k',
@@ -314,7 +315,7 @@ export function buildStation(root, api) {
   const critter = (o, kind, x, y, z, ry = 0, extra = {}) => { add(o, x, y, z, ry); Object.assign(o.userData, extra); life.push(critterTick(o, kind, rnd() * 10)); return o; };
   // Station Street: ten walk-in shops (src/shops.js)
   const { bakery, bakeSmoke, upperTop } = buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life, critter, rnd });
-  buildTents({ g, Y, solids, interact, local, api, life });
+  const tents = buildTents({ g, Y, solids, interact, local, api, life });
   // crabs queueing at the Shell Exchange, with their savings
   for (let i = 0; i < 5; i++) { const c = critter(crab(), 'crab-wait', -23 - 1.8 + i * 0.55, Y, 8.85, -Math.PI / 2); c.scale.setScalar(0.9 + rnd() * 0.3); }
   for (const x of [-28, -10, 8, 27]) critter(crab(), 'crab', x, Y, 51.2, 0);
@@ -660,6 +661,17 @@ export function buildStation(root, api) {
     ...floors.map(f => ({ ...f, x0: f.x0 + S, x1: f.x1 + S })),
   ];
 
+  // merge everything that never moves into a few big meshes (src/bake.js): thousands of draw calls → hundreds.
+  // The town is run for a while to see what moves; the fake camera visits the grotto so the Bay Monster's lids count as moving.
+  let baked;
+  {
+    const near = new THREE.Vector3(52, Y - 4.1, 63), far = new THREE.Vector3(0, Y + 1.6, 30);
+    baked = bakeStatic(g, {
+      keep: [...interact.map(i => i.obj), ...npcs.map(n => n.obj), rescue],
+      simulate: (t, dt) => { const c = (t | 0) % 4 < 2 ? near : far; for (const f of spinners) f(t, dt); for (const f of life) f(t, dt); bakeSmoke(t); museum.update(dt, c); },
+    });
+  }
+
   return {
     group: g, interact, npcs, blocks, walk, drawClock,
     showRescue() { rescue.visible = true; driver.obj.visible = true; },
@@ -667,7 +679,7 @@ export function buildStation(root, api) {
       for (const f of spinners) f(t, dt);
       for (const f of life) f(t, dt);
       bakeSmoke(t);
-      if (cam) { camLocal.copy(cam); g.worldToLocal(camLocal); }
+      if (cam) { camLocal.copy(cam); g.worldToLocal(camLocal); baked.cull(camLocal); tents.update(camLocal); }
       crowd.update(dt, cam ? camLocal : null);
       kids.update(dt, null);
       museum.update(dt, cam ? camLocal : null);
