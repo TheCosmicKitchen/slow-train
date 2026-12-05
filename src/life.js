@@ -118,15 +118,17 @@ export function hammock(c = 0x3d9ea8) {
 export function bunting(points, cols = [0xe0503f, 0xf2c94c, 0x3d9ea8, 0xfbf8f1, 0x7fa36b]) {
   const g = new THREE.Group(); const tri = new THREE.BufferGeometry();
   tri.setAttribute('position', new THREE.Float32BufferAttribute([-0.18, 0, 0, 0.18, 0, 0, 0, -0.38, 0], 3)); tri.computeVertexNormals();
-  let k = 0;
+  let k = 0; const rope = [];
   for (let s = 0; s < points.length - 1; s++) {
     const [a, b] = [points[s], points[s + 1]], len = a.distanceTo(b), n = Math.floor(len / 0.5);
     for (let i = 0; i <= n; i++) {
-      const t = i / n, p = a.clone().lerp(b, t); p.y -= Math.sin(t * Math.PI) * len * 0.06;
+      const t = i / n, p = a.clone().lerp(b, t); p.y -= Math.sin(t * Math.PI) * len * 0.06; if (!rope.length || rope[rope.length - 1].distanceTo(p) > 1e-3) rope.push(p.clone());
       const f = new THREE.Mesh(tri, new THREE.MeshLambertMaterial({ color: cols[k++ % cols.length], side: THREE.DoubleSide }));
       f.position.copy(p); f.rotation.y = Math.atan2(b.x - a.x, b.z - a.z) + Math.PI / 2; g.add(f);
     }
   }
+  // the string the flags hang from
+  if (rope.length > 1) g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rope), rope.length * 2, 0.012, 4), new THREE.MeshLambertMaterial({ color: 0x3a2e26 })));
   return g;
 }
 export function smoke(parent, x, y, z) {

@@ -3,6 +3,7 @@
 // terraces, and soft contact shadows under everyone so people stand on the ground instead of hovering over it.
 import * as THREE from 'three';
 import { box } from './life.js';
+import { spawn } from './assets.js';
 
 const tex = (draw, rx, ry) => {
   const c = document.createElement('canvas'); c.width = c.height = 256; draw(c.getContext('2d'));
@@ -38,7 +39,7 @@ function blobTex() {
   g.fillStyle = gr; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); return t;
 }
 
-export function buildStreetscape({ g, Y, ST_Z }) {
+export function buildStreetscape({ g, Y, ST_Z, solids }) {
   const flatPlane = (x0, x1, z0, z1, map, y = 0.006) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), new THREE.MeshLambertMaterial({ map }));
     m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, Y + y, (z0 + z1) / 2); m.receiveShadow = true; g.add(m); return m;
@@ -58,7 +59,38 @@ export function buildStreetscape({ g, Y, ST_Z }) {
   cob(35, 67, ST_Z + 0.05, 12);                                                       // museum forecourt
   cob(-3, 3, ST_Z + 0.05, 46, 0.026);                                                 // the boulevard, down to the promenade
   for (const s of [-1, 1]) kerbZ(13.6, 45.9, s * 3.06, 0.14);                         // boulevard edges
-  for (const s of [-1, 1]) { kerbX(s > 0 ? 3.1 : -34.6, s > 0 ? 34.6 : -3.1, 45.95, 0.16); kerbZ(13.6, 46, s * 34.62, 0.16); } // plaza edges
+  kerbX(-34.6, -3.1, 45.95, 0.16); kerbX(3.1, 40, 45.95, 0.16); kerbZ(13.6, 46, -34.62, 0.16); // plaza edges (the garden runs to the museum wall)
+  // fill the sandy leftovers between street, boulevard, plazas and museum
+  cob(-35, -31, ST_Z + 0.05, 13.6); cob(31, 35, ST_Z + 0.05, 13.6); cob(35, 40, 12, 13.6);
+  for (const sx of [-1, 1]) cob(sx > 0 ? 3 : -4, sx > 0 ? 4 : -3, ST_Z + 0.05, 13.6);
+
+  // ---------- garden paths: brick, following where people walk (gate → main walk → café, and the tour's cross walk) ----------
+  const brick = c => {
+    c.fillStyle = '#9c5a3c'; c.fillRect(0, 0, 256, 256);
+    const B = ['#c47a55', '#b96f4b', '#cf8660', '#bd7450'];
+    for (let j = 0; j < 16; j++) for (let i = -1; i < 5; i++) { c.fillStyle = B[Math.floor(hash(i, j) * 4)]; c.fillRect(i * 64 + (j % 2) * 32 + 2, j * 16 + 2, 60, 12); }
+    c.fillStyle = '#e8dcc2'; c.fillRect(0, 0, 14, 256); c.fillRect(242, 0, 14, 256);           // stone edging both sides
+    c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(14, 0, 3, 256); c.fillRect(239, 0, 3, 256);
+  };
+  const path = (x0, x1, z0, z1, y) => {
+    const alongZ = (z1 - z0) >= (x1 - x0), w = alongZ ? x1 - x0 : z1 - z0, len = alongZ ? z1 - z0 : x1 - x0;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, len), new THREE.MeshLambertMaterial({ map: tex(brick, 1, len / w) }));
+    m.rotation.set(-Math.PI / 2, 0, alongZ ? 0 : Math.PI / 2); m.position.set((x0 + x1) / 2, Y + y, (z0 + z1) / 2); m.receiveShadow = true; g.add(m);
+  };
+  path(3.1, 18.2, 18.8, 21.2, 0.011);   // in from the gate
+  path(15.8, 18.2, 21.2, 45.9, 0.012);  // the main walk, between the cactus beds, to the promenade
+  path(4.5, 34.5, 30.0, 32.0, 0.013);   // the cross walk the school tour uses
+
+  // ---------- planted beds along the blank backs of the right-hand shops ----------
+  const bed = (x0, x1, z0, z1) => {
+    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0;
+    put(box(w, 0.38, d, 0xd9b98a), cx, Y + 0.19, cz); put(box(w + 0.08, 0.06, d + 0.08, 0xeadfc6), cx, Y + 0.41, cz);
+    put(box(w - 0.2, 0.04, d - 0.2, 0x6b4a33), cx, Y + 0.42, cz);
+    const kinds = ['nature/cactus_short', 'nature/flower_redA', 'nature/flower_yellowA', 'nature/cactus_short', 'nature/flower_purpleA'];
+    for (let x = x0 + 0.45, k = 0; x < x1 - 0.3; x += 0.7, k++) { const kk = kinds[k % kinds.length], o = spawn(kk, { height: kk.includes('cactus') ? 0.55 + hash(k, x) * 0.35 : 0.3 }); o.position.set(x, Y + 0.44, cz + (hash(x, k) - 0.5) * (d - 0.5)); o.rotation.y = hash(k, 3) * 6; g.add(o); }
+    solids?.push({ box: { x0, x1, z0, z1 } });
+  };
+  bed(4.3, 12.2, 13.65, 14.55); bed(13.0, 24.0, 13.65, 14.55);
 
   // ---------- platform canopy: plinths, capitals, a beam, cross-beams, brackets, fascia, a lighter soffit ----------
   const POSTS = [-13, -6.5, 0, 6.5, 13], PZ = 5.8, RB = Y + 3.475; // roof underside

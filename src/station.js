@@ -101,7 +101,7 @@ export function buildStation(root, api) {
   // ---------- Carnival (left) ----------
   // Ferris wheel, facing the tracks so you see it from the train
   const wheel = new THREE.Group();
-  const R = 8, hubY = Y + R + 1.6;
+  const R = 8, hubY = Y + R + 2.1;
   const red = flat(0xc8553d), cream = flat(0xf6efe1), teal = flat(0x2f8f8a), gold = flat(0xe0b040);
   wheel.add(new THREE.Mesh(new THREE.TorusGeometry(R, 0.18, 6, 32), cream));
   wheel.add(new THREE.Mesh(new THREE.TorusGeometry(R * 0.55, 0.12, 6, 24), red));
@@ -115,15 +115,28 @@ export function buildStation(root, api) {
     gd.add(cab, hat); gd.position.set(Math.cos(a) * R, Math.sin(a) * R, 0); wheel.add(gd); gondolas.push(gd);
   }
   wheel.position.set(-21, hubY, 32); g.add(wheel);
-  for (const s of [-1, 1]) {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.35, R + 2.2, 0.35), red);
-    leg.position.set(-21 + s * 2.6, Y + (R + 1.6) / 2, 32 - 0.6); leg.rotation.z = s * 0.3; g.add(leg);
-    const leg2 = leg.clone(); leg2.position.z = 32 + 0.6; g.add(leg2);
+  // A-frame legs from the deck to the axle (each leg is a box stretched between its two ends)
+  const DECK_T = Y + 0.4;
+  for (const s of [-1, 1]) for (const dz of [-0.75, 0.75]) {
+    const fx = -21 + s * 3.2, tx = -21 + s * 0.2, dx = tx - fx, dy = hubY - DECK_T, L = Math.hypot(dx, dy);
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.35, L, 0.35), red); leg.castShadow = true;
+    leg.position.set((fx + tx) / 2, (DECK_T + hubY) / 2, 32 + dz); leg.rotation.z = Math.atan2(-dx, dy); g.add(leg);
+    add(box(0.7, 0.08, 0.7, 0x5a4636), fx, DECK_T + 0.04, 32 + dz);                         // foot plate
   }
-  add(new THREE.Mesh(new THREE.BoxGeometry(6, 0.3, 2.4), cream), -21, Y + 0.15, 32);
-  solids.push({ box: { x0: -25, x1: -17, z0: 30.5, z1: 33.5 } });
+  for (const s of [-1, 1]) add(box(0.25, 0.25, 1.75, red), -21 + s * 1.7, Y + 4.4, 32);      // cross-ties between the leg pairs
+  { const ax = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.9, 12), flat(0x5a4636)); ax.rotation.x = Math.PI / 2; add(ax, -21, hubY, 32);
+    for (const dz of [-0.95, 0.95]) { const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.12, 12), gold); cap.rotation.x = Math.PI / 2; add(cap, -21, hubY, 32 + dz); } }
+  // the loading deck: a raised wooden platform with a step, a rail and a little operator's booth
+  add(box(7.4, 0.4, 3.8, 0xb5865a), -21, Y + 0.2, 32);
+  add(box(7.6, 0.08, 4.0, 0x8a6b4e), -21, DECK_T + 0.0, 32);
+  add(box(2.6, 0.2, 0.5, 0xb5865a), -21, Y + 0.1, 29.85);                                  // step up, track side
+  for (const x of [-24.4, -17.6]) { add(box(0.08, 0.9, 0.08, 0x2b2420), x, DECK_T + 0.45, 30.25); }
+  for (const s of [-1, 1]) add(box(1.9, 0.06, 0.06, 0x2b2420), -21 + s * 2.55, DECK_T + 0.88, 30.25);
+  { const booth = box(1.1, 1.6, 1.1, 0xf6efe1); add(booth, -24.6, DECK_T + 0.8, 33.2); add(box(1.3, 0.12, 1.3, 0xc8553d), -24.6, DECK_T + 1.66, 33.2);
+    add(box(0.7, 0.5, 0.04, 0x3c5a73), -24.6, DECK_T + 1.1, 32.63); add(box(0.8, 0.06, 0.16, 0xc8553d), -24.6, DECK_T + 0.83, 32.6); add(box(1.12, 0.12, 1.12, 0xc8553d), -24.6, DECK_T + 0.06, 33.2); }
+  solids.push({ box: { x0: -24.8, x1: -17.2, z0: 30.0, z1: 34.0 } });
   spinners.push((t, dt) => { wheel.rotation.z -= dt * 0.12; for (const gd of gondolas) gd.rotation.z = -wheel.rotation.z; });
-  add(textSprite('THE BIG WHEEL', { size: 0.8 }), -21, Y + 2.4, 30.4, Math.PI);
+  add(box(4.8, 0.9, 0.08, 0x2b2420), -21, Y + 3.05, 31.2); add(textSprite('THE BIG WHEEL', { size: 0.8 }), -21, Y + 3.05, 31.14, Math.PI); // board spans the front legs
 
   // Carousel with reindeer instead of horses (they were cheaper)
   const caro = new THREE.Group();
@@ -169,14 +182,26 @@ export function buildStation(root, api) {
       const x = -4 + i * 8 / 14, sag = Math.sin(i / 14 * Math.PI) * 0.8;
       add(new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 4), bulbMats[i % 3]), x, Y + 4.6 - sag, z);
     }
-    for (const x of [-4, 4]) add(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 4.8, 6), woodDark), x, Y + 2.4, z, 0, true);
+    for (const x of [-4, 4]) { add(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 4.8, 6), woodDark), x, Y + 2.4, z, 0, true); add(box(0.32, 0.22, 0.32, 0xd9c9a8), x, Y + 0.11, z); add(new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), gold), x, Y + 4.85, z); }
+    { const pts = []; for (let i = 0; i <= 14; i++) pts.push(new THREE.Vector3(-4 + i * 8 / 14, Y + 4.7 - Math.sin(i / 14 * Math.PI) * 0.8, z));
+      add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 28, 0.012, 4), flat(0x2b2420)), 0, 0, 0); }
   }
 
   // ---------- Open-air museum (right) ----------
-  for (const x of [12.8, 21.2]) add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 4.5, 0.5), red), x, Y + 2.25, 17, 0, true);
-  add(textSprite('MUSEUM GARDEN', { size: 1.0 }), 17, Y + 4.3, 16.8, Math.PI);
+  const arch = (x, z0, z1, label, col, face) => { // two posts on plinths, a lintel, a signboard: an entrance off the boulevard
+    for (const z of [z0, z1]) { add(box(0.7, 0.4, 0.7, 0xd9c9a8), x, Y + 0.2, z); add(new THREE.Mesh(new THREE.BoxGeometry(0.45, 4.2, 0.45), flat(col)), x, Y + 2.5, z, 0, true); add(box(0.62, 0.18, 0.62, 0xf6efe1), x, Y + 4.65, z); }
+    add(box(0.5, 0.45, z1 - z0 + 1.0, col), x, Y + 4.95, (z0 + z1) / 2);
+    const s = textSprite(label, { size: 0.9 }); const sw = s.geometry.parameters.width, sh = s.geometry.parameters.height;
+    add(box(0.1, sh + 0.2, sw + 0.3, 0x2b2420), x, Y + 4.95 + 0.25 + sh / 2 + 0.1, (z0 + z1) / 2);
+    add(s, x + face * 0.06, Y + 4.95 + 0.25 + sh / 2 + 0.1, (z0 + z1) / 2, face * Math.PI / 2);
+    const s2 = s.clone(); add(s2, x - face * 0.06, Y + 4.95 + 0.25 + sh / 2 + 0.1, (z0 + z1) / 2, -face * Math.PI / 2);
+  };
+  arch(4.3, 16.6, 23.4, 'MUSEUM GARDEN', 0x8c2f22, -1);
+  arch(-4.3, 22.6, 29.0, 'CARNIVAL', 0x2f8f8a, 1);
   const exhibit = (obj, x, z, plaque, label) => {
-    add(new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.8, 1.6), cream), x, Y + 0.4, z, 0, true);
+    add(box(1.95, 0.12, 1.95, 0xd9c9a8), x, Y + 0.06, z);                                      // stepped base
+    add(new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.62, 1.5), cream), x, Y + 0.43, z, 0, true);
+    add(box(1.72, 0.08, 1.72, 0xf6efe1), x, Y + 0.76, z);                                     // cap
     add(obj, x, Y + 0.8, z);
     const pl = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.4, 0.05), gold); pl.rotation.x = -0.4; pl.position.set(x, Y + 0.55, z - 0.83); g.add(pl);
     interact.push({ obj: pl, label: `Read: ${label}`, range: 2.5, photo: label, act: () => api.say('Plaque', null, plaque) });
@@ -198,7 +223,7 @@ export function buildStation(root, api) {
   });
 
   // ---------- Promenade + palms ----------
-  for (const [k, x, z] of [['nature/tree_palmDetailedTall', -6, 48], ['nature/tree_palmShort', 6, 48], ['nature/tree_palmDetailedTall', -18, 49], ['nature/tree_palmDetailedTall', 28, 48], ['nature/cactus_tall', 14, 49], ['nature/tree_palmShort', -30, 30], ['nature/cactus_tall', 30, 30], ['nature/tree_palmDetailedTall', 4.8, 18], ['nature/cactus_short', -4.8, 21]]) {
+  for (const [k, x, z] of [['nature/tree_palmDetailedTall', -6, 48], ['nature/tree_palmShort', 6, 48], ['nature/tree_palmDetailedTall', -18, 49], ['nature/tree_palmDetailedTall', 28, 48], ['nature/cactus_tall', 14, 49], ['nature/tree_palmShort', -30, 30], ['nature/cactus_tall', 34, 27.5], ['nature/tree_palmDetailedTall', 8.6, 16.4], ['nature/cactus_short', -5.0, 18]]) {
     add(spawn(k, { height: k.includes('palm') ? 7 : 3 }), x, Y, z, x * z, true);
   }
   for (const x of [-11, 11, 22]) add(spawn('holiday/bench', { width: 1.8 }), x, Y, 50.5, Math.PI, true);
@@ -316,7 +341,7 @@ export function buildStation(root, api) {
   // Station Street: ten walk-in shops (src/shops.js)
   const { bakery, bakeSmoke, upperTop } = buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life, critter, rnd });
   const tents = buildTents({ g, Y, solids, interact, local, api, life });
-  const street = buildStreetscape({ g, Y, ST_Z });
+  const street = buildStreetscape({ g, Y, ST_Z, solids });
   // crabs queueing at the Shell Exchange, with their savings
   for (let i = 0; i < 5; i++) { const c = critter(crab(), 'crab-wait', -23 - 1.8 + i * 0.55, Y, 8.85, -Math.PI / 2); c.scale.setScalar(0.9 + rnd() * 0.3); }
   for (const x of [-28, -10, 8, 27]) critter(crab(), 'crab', x, Y, 51.2, 0);
@@ -375,11 +400,13 @@ export function buildStation(root, api) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), new THREE.MeshLambertMaterial({ map: tex }));
     m.rotation.x = -Math.PI / 2; m.receiveShadow = true; m.position.set((x0 + x1) / 2, Y + 0.008, (z0 + z1) / 2); g.add(m);
   };
-  paving(-34.6, -3.1, 13.6, 45.9, c => { // terracotta and cream tiles
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i + j) % 2 ? '#E9B98A' : '#F2D6AE'; c.fillRect(i * 64, j * 64, 64, 64); }
-    c.strokeStyle = '#D6A274'; c.lineWidth = 3; for (let k = 0; k <= 256; k += 64) { c.beginPath(); c.moveTo(k, 0); c.lineTo(k, 256); c.moveTo(0, k); c.lineTo(256, k); c.stroke(); }
+  paving(-34.6, -3.1, 13.6, 45.9, c => { // terracotta tiles with small cream insets at the corners
+    const T = ['#D99A6C', '#DFA474', '#D49264', '#E2AA7C'];
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c.fillStyle = T[(i * 3 + j * 5) % 4]; c.fillRect(i * 64, j * 64, 64, 64); }
+    c.strokeStyle = '#B87A52'; c.lineWidth = 3; for (let k = 0; k <= 256; k += 64) { c.beginPath(); c.moveTo(k, 0); c.lineTo(k, 256); c.moveTo(0, k); c.lineTo(256, k); c.stroke(); }
+    c.fillStyle = '#F4E3C4'; for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) { c.beginPath(); c.moveTo(i * 64, j * 64 - 9); c.lineTo(i * 64 + 9, j * 64); c.lineTo(i * 64, j * 64 + 9); c.lineTo(i * 64 - 9, j * 64); c.fill(); }
   });
-  paving(3.1, 34.6, 13.6, 45.9, c => { // pale stone slabs, staggered
+  paving(3.1, 40, 13.6, 45.9, c => { // pale stone slabs, staggered
     c.fillStyle = '#EEE6D2'; c.fillRect(0, 0, 256, 256); c.strokeStyle = '#D3C7AA'; c.lineWidth = 3;
     for (let j = 0; j < 4; j++) { c.beginPath(); c.moveTo(0, j * 64); c.lineTo(256, j * 64); c.stroke(); for (let i = 0; i < 3; i++) { const x = i * 128 + (j % 2) * 64; c.beginPath(); c.moveTo(x, j * 64); c.lineTo(x, j * 64 + 64); c.stroke(); } }
     c.fillStyle = 'rgba(180,160,120,.18)'; for (let k = 0; k < 60; k++) c.fillRect((k * 97) % 256, (k * 61) % 256, 3, 3);
