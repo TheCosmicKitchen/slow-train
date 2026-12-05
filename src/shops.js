@@ -93,17 +93,19 @@ function walkIn({ name, w = 5, d = 4, h = 3.4, wall, trim, stripe = 0xfbf8f1, in
       const box2 = box(0.8, 0.18, 0.2, 0x8a6b4e); P(box2, x, y0 + 0.92, 0.25);
       for (let k = 0; k < 4; k++) P(spawn(['nature/flower_redA', 'nature/flower_yellowA', 'nature/flower_purpleA', 'nature/flower_redA'][k], { height: 0.22 }), x - 0.3 + k * 0.2, y0 + 1.0, 0.25);
     }
-    P(box(0.8, 1.9, 0.04, 0x5a3b22), 0, y0 + 0.95, 0.38);
-    P(box(w - 1.0, 0.1, 0.8, 0x9a6b44), 0, y0 + 0.05, 0.0); // balcony
-    for (let k = 0; k <= 6; k++) P(box(0.04, 0.8, 0.04, 0x2b2420), -1.5 + k * 0.5, y0 + 0.5, -0.36);
-    P(box(3.1, 0.05, 0.05, 0x2b2420), 0, y0 + 0.9, -0.36);
+    P(box(1.05, 2.05, 0.04, 0x5a3b22), 0, y0 + 1.025, 0.38); P(box(1.25, 0.1, 0.1, trim), 0, y0 + 2.1, 0.36);
+    P(box(w - 1.0, 0.12, 1.0, 0x9a6b44), 0, y0 + 0.05, -0.1); // balcony, deep enough to stand on
+    for (let k = 0; k <= 6; k++) P(box(0.055, 0.9, 0.055, 0x2b2420), -1.5 + k * 0.5, y0 + 0.55, -0.56);
+    for (const s of [-1, 1]) P(box(0.055, 0.9, 0.9, 0x2b2420), s * 1.5, y0 + 0.55, -0.12);
+    P(box(3.15, 0.08, 0.08, 0x2b2420), 0, y0 + 1.0, -0.56); P(box(3.15, 0.05, 0.05, 0x2b2420), 0, y0 + 0.2, -0.56);
+    for (const s of [-1, 1]) P(box(0.08, 0.08, 0.9, 0x2b2420), s * 1.5, y0 + 1.0, -0.12);
     P(box(w + 0.2, 0.22, d + 0.0, new THREE.Color(wall).multiplyScalar(0.85).getHex()), 0, y0 + uh + 0.11, d / 2 + 0.2);
     for (const s of [-1, 1]) { const bump = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.3, 10, 1, false, 0, Math.PI), mat(wall)); bump.rotation.x = Math.PI / 2; bump.rotation.z = Math.PI / 2; P(bump, s * (w / 2 - 0.8), y0 + uh + 0.3, 0.45); }
     top = y0 + uh + 0.22;
   } else {
     for (const s of [-1, 1]) { const bump = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.3, 10, 1, false, 0, Math.PI), mat(wall)); bump.rotation.x = Math.PI / 2; bump.rotation.z = Math.PI / 2; P(bump, s * (w / 2 - 0.8), h + 0.25, 0.05); }
   }
-  for (let x = -w / 2 + 0.6; x < w / 2 - 0.3; x += 0.9) { const v = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.5, 6), mat(0x7a4a30)); v.rotation.x = Math.PI / 2; P(v, x, h - 0.15, -0.1); }
+  for (let x = -w / 2 + 0.6; x < w / 2 - 0.3; x += 0.9) { const v = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.55, 6), mat(0x7a4a30)); v.rotation.x = Math.PI / 2; P(v, x, h + 0.12, -0.3); }
   return { group: g, w, d, h, top, roofY, counterY: 0.86, counterZ, shelfY: [1.33, 2.13], shelfZ: d - 0.58, keeperZ: d - 0.85, wallX: w / 2 - 0.33, balconyY: h + 0.3 };
 }
 

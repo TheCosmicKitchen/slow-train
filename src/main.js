@@ -83,7 +83,7 @@ const npcs = [...station.npcs];
 const bay = (x, side) => train.bays.find(b => b.x === x && b.side === side);
 function seat(key, b, dir, name, lines) {
   const c = spawn(key, { height: 1.55 });
-  c.position.set(b.x + dir * 0.72, CAR.floor + 0.02, b.z - b.side * 0.15);
+  c.position.set(b.x + dir * 0.72, CAR.floor + 0.38, b.z - b.side * 0.15); // the sit pose is a floor sit: lift by the cushion height
   c.rotation.y = dir > 0 ? -Math.PI / 2 : Math.PI / 2;
   train.car.add(c);
   const n = { obj: c, anim: 'sit', face: false, name };
@@ -146,7 +146,7 @@ for (const n of npcs) {
 const CRUISE = 24, BRAKE = 2.2, ACCEL = 1.6, STOP_TIME = 120;
 let dist = 0, speed = CRUISE, phase = 'cruise', stopTimer = 0, doors = 0, departedStation = false, missed = false, missedShown = false;
 const player = { onTrain: true, pos: new THREE.Vector3(-1.2, 0, 0.2), yaw: -Math.PI / 2 - 0.5, pitch: -0.05, fy: CAR.floor }; // fy = height of the floor under your feet
-const EYE = 1.55;
+const EYE = 1.5; // a little above the townsfolk (~1.5 m, see CHAR_SCALE in assets.js)
 const QS = new URLSearchParams(location.search);
 if (QS.has('at')) dist = +QS.get('at');   // debug: start at a distance along the line, e.g. ?at=1900
 // ?station parks at Cactus Bay for a long stop (15 min) so there's time to explore. T still skips.

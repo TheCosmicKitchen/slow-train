@@ -285,7 +285,7 @@ export function buildStation(root, api) {
   ], 'idle', { name: 'Museum Guard' });
   local('chars/character-female-f', -3, 6.7, 0, [
     ['Zzz… trenno? Pa, trenno.', '(She is waiting for a train. She has been waiting a while.)'],
-  ], 'sit', { name: 'Sleepy Lady' });
+  ], 'sit', { name: 'Sleepy Lady', y: Y + 0.4 });
   local('chars/character-raider', 1.6, 72.5, Math.PI, [
     ['ARRR! Tabla pa tre? Menu: fishka, fishka, o fishka.', 'Arr! A table for you? Mussels and pie today. Sit by the rail, the view is best.'],
     ['Captaino plata! Mussla, piya, grogga (no grogga).', 'The Captain\'s Plate: mussels, pie and grog. (The grog is orange juice.)'],
@@ -388,7 +388,7 @@ export function buildStation(root, api) {
     local(k, x, z, 0, [['Spoona… quando?', 'Worth the wait. The pie here is famous.']], 'idle', { name: 'Hungry Local' });
   local('chars/character-male-e', -0.2, 68.1, 0, [['Pirati! Hanno una rampa. Unica nave con la rampa.', 'Best crew on the coast. I asked for a ramp and they built it in a day. Then they made me an honorary pirate.'], ['Arr. (Honorario.)', 'Arr. (Honorary.)']], 'wheelchair-sit', { name: 'Captain Honorario', chair: 'chars/wheelchair-power' });
   for (const [k, x] of [['chars/character-female-c', -11], ['chars/character-male-d', 22]])
-    local(k, x, 50.5, Math.PI, [['Mmm. Mare.', 'Mm. The sea. Sit. Look at it with me.']], 'sit', { name: 'Bench Sitter' });
+    local(k, x, 50.5, Math.PI, [['Mmm. Mare.', 'Mm. The sea. Sit. Look at it with me.']], 'sit', { name: 'Bench Sitter', y: Y + 0.4 });
 
   // =====================================================================================
   // The plazas: a carnival square (left of the boulevard) and the museum garden (right)
@@ -473,7 +473,7 @@ export function buildStation(root, api) {
     add(spawn('holiday/bench', { width: 1.9 }), tx, Y, tz - 0.85, 0);
     add(spawn('holiday/bench', { width: 1.9 }), tx, Y, tz + 0.85, Math.PI);
     foods.forEach((f, i) => add(spawn(f, { height: 0.22 }), tx - 0.6 + i * 0.6, Y + 0.8, tz + (i % 2 ? 0.15 : -0.15)));
-    people.forEach(([k, dx, side]) => local(k, tx + dx, tz + side * 0.75, side < 0 ? 0 : Math.PI, [['Mmm!', 'Mm! Sit, sit. There is room. There is always room.']], 'sit', { name: 'Picnicker' }));
+    people.forEach(([k, dx, side]) => local(k, tx + dx, tz + side * 0.75, side < 0 ? 0 : Math.PI, [['Mmm!', 'Mm! Sit, sit. There is room. There is always room.']], 'sit', { name: 'Picnicker', y: Y + 0.4 }));
     solids.push({ box: { x0: tx - 1.05, x1: tx + 1.05, z0: tz - 1.2, z1: tz + 1.2 } });
   };
   picnic(-20.5, 43.2, ['food/fries', 'food/sundae', 'food/cup'], [['chars/character-male-c', -0.4, -1], ['chars/character-female-c', 0.4, 1]]);
@@ -564,7 +564,7 @@ export function buildStation(root, api) {
   solids.push({ box: { x0: 35, x1: 67, z0: SLAB_Z1 - 0.4, z1: SLAB_Z1 + 1 } });
   for (const [k, x, z] of [['nature/tree_palmDetailedTall', 37.2, 43.5], ['nature/tree_palmShort', 65.4, 10], ['nature/cactus_tall', 65.4, 31], ['nature/tree_palmDetailedTall', 65.2, 45]]) add(spawn(k, { height: k.includes('palm') ? 7 : 3 }), x, Y, z, x, true);
   for (const x of [44, 58]) add(spawn('holiday/bench', { width: 1.8 }), x, Y, 50.5, Math.PI, true);
-  local('chars/character-female-b', 58, 50.5, Math.PI, [['Il mare canta, di notte.', 'At night the sea hums, right under the museum. A happy sort of hum.']], 'sit', { name: 'Night Swimmer' });
+  local('chars/character-female-b', 58, 50.5, Math.PI, [['Il mare canta, di notte.', 'At night the sea hums, right under the museum. A happy sort of hum.']], 'sit', { name: 'Night Swimmer', y: Y + 0.4 });
 
   // =====================================================================================
   // Up: an outside stair behind Siesta Hammocks, and a walk along the right-hand rooftops
@@ -607,11 +607,12 @@ export function buildStation(root, api) {
     for (let k = 0; k < 14; k++) { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.02, 10), mat(k % 3 ? 0xf28c38 : 0xf2d33a)); add(d, 21.9 + (k % 7) * 0.36, RY + 0.59, 11.35 + Math.floor(k / 7) * 0.45); }
     solids.push({ box: { x0: 21.6, x1: 24.4, z0: 11.1, z1: 12.1, lo: RY - 0.5, hi: RY + 1.5 } }); }
   // a giant cone over Sol & Spoon (you can see it from the train)
-  { const cone = new THREE.Mesh(new THREE.ConeGeometry(0.75, 2.0, 12), mat(0xd9a45b)); cone.rotation.x = Math.PI; add(cone, 12, RY + 2.2, 12.9);
-    const s1 = new THREE.Mesh(new THREE.SphereGeometry(0.8, 14, 10), mat(0xf4a6b7)); add(s1, 12, RY + 3.4, 12.9);
-    const s2 = new THREE.Mesh(new THREE.SphereGeometry(0.62, 14, 10), mat(0x9fd8c8)); add(s2, 12, RY + 4.25, 12.9);
-    const ch = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), mat(0xc8553d)); add(ch, 12, RY + 4.92, 12.9);
-    add(box(0.12, 1.2, 0.12, 0x8a6b4e), 12, RY + 0.6, 12.9); solids.push({ box: { x0: 11.7, x1: 12.3, z0: 12.6, z1: 13.2, lo: RY - 0.5, hi: RY + 1.5 } }); }
+  { // a roof sign, not a monument: about the size of a person
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.2, 12), mat(0xd9a45b)); cone.rotation.x = Math.PI; add(cone, 12, RY + 1.5, 12.9);
+    const s1 = new THREE.Mesh(new THREE.SphereGeometry(0.48, 14, 10), mat(0xf4a6b7)); add(s1, 12, RY + 2.22, 12.9);
+    const s2 = new THREE.Mesh(new THREE.SphereGeometry(0.37, 14, 10), mat(0x9fd8c8)); add(s2, 12, RY + 2.73, 12.9);
+    const ch = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), mat(0xc8553d)); add(ch, 12, RY + 3.13, 12.9);
+    add(box(0.1, 0.9, 0.1, 0x8a6b4e), 12, RY + 0.45, 12.9); solids.push({ box: { x0: 11.7, x1: 12.3, z0: 12.6, z1: 13.2, lo: RY - 0.5, hi: RY + 1.5 } }); }
   // the gift shop roof: a water tank, and a man who feeds the gulls
   { const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 1.3, 12), mat(0x7a7f86)); add(tank, 5.2, RY + 1.4, 12.6);
     for (const [x, z] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) add(box(0.07, 0.75, 0.07, 0x5a5f66), 5.2 + x, RY + 0.37, 12.6 + z);

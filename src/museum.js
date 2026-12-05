@@ -292,8 +292,8 @@ export function buildMuseum({ g, Y, solids, interact, local, life, api, floors, 
   sign('FISH OF THE BAY', 52, F0 + 3.15, tankZ0 - 0.08, Math.PI, 0.34);
   interact.push({ obj: water, label: 'Tap the glass', range: 2.6, photo: 'the fish who said no', act: () => say('A small sign', 'PLEASE DO NOT TAP THE GLASS. — The Fish') });
   for (const x of [48, 56]) { put(spawn('holiday/bench', { width: 1.8 }), x, F0, 36.2, 0); solid(x - 0.95, x + 0.95, 35.8, 36.6, L.G); }
-  local('chars/character-female-e', 47.6, 36.2, 0, [['Shh. Guardo i pesci.', 'Shh. I am watching the fish. The orange one has a plan.']], 'sit', { name: 'Fish Watcher' }).face = false;
-  local('chars/character-male-a', 56.4, 36.2, 0, [['Neville è più bravo.', 'I prefer Neville. He fell out of the sky. These ones just swim.']], 'sit', { name: 'Fish Critic' }).face = false;
+  local('chars/character-female-e', 47.6, 36.2, 0, [['Shh. Guardo i pesci.', 'Shh. I am watching the fish. The orange one has a plan.']], 'sit', { name: 'Fish Watcher', y: F0 + 0.4 }).face = false;
+  local('chars/character-male-a', 56.4, 36.2, 0, [['Neville è più bravo.', 'I prefer Neville. He fell out of the sky. These ones just swim.']], 'sit', { name: 'Fish Critic', y: F0 + 0.4 }).face = false;
 
   // ================================================================ GALLERY: the Mayors (north)
   const face = (draw) => canvasTex(208, 272, (c, w, h) => { draw(c, w, h); c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 6; c.strokeRect(0, 0, w, h); });
@@ -395,7 +395,7 @@ export function buildMuseum({ g, Y, solids, interact, local, life, api, floors, 
   sign('LOST & PROBABLY FOUND', 60.6, F1 + 2.35, Z1 - T - 0.66, Math.PI, 0.32);
   interact.push({ obj: cab, label: 'Look at the lost property', range: 2.8, height: 1.1, photo: 'Lost & Probably Found', act: () => say('Labels', 'A single blue mitten ("off the 5:15, owner heading north, probably cold"). A key to nothing. An umbrella that only opens indoors. A bottle with a message in it: "To whoever finds this. The lighthouse at the end of the line is lonely. Please visit. — L."') });
   put(spawn('holiday/bench', { width: 1.8 }), 55, F1, 38.8, Math.PI); solid(54.1, 55.9, 38.4, 39.2, L.U);
-  local('chars/character-male-d', 55, 38.8, Math.PI, [['Silenzio. Il museo pensa.', 'Shh. The museum is thinking.']], 'sit', { name: 'Old Man on a Bench', y: F1 }).face = false;
+  local('chars/character-male-d', 55, 38.8, Math.PI, [['Silenzio. Il museo pensa.', 'Shh. The museum is thinking.']], 'sit', { name: 'Old Man on a Bench', y: F1 + 0.4 }).face = false;
 
   // ================================================================ ROOF: telescope, moon parking, a sunbather, gulls
   const scope = new THREE.Group(); for (const a of [0, 2.1, 4.2]) { const l = box(0.04, 1.2, 0.04, 0x2b2420); l.position.set(Math.cos(a) * 0.25, 0.55, Math.sin(a) * 0.25); l.rotation.set(Math.sin(a) * 0.2, 0, -Math.cos(a) * 0.2); scope.add(l); }

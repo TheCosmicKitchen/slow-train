@@ -58,6 +58,10 @@ export async function loadAll(keys, onProgress) {
  *  ground: lift so the model's lowest point sits at y=0 (default true)
  * Returns a Group with userData.animations (for characters).
  */
+// Scale rule: the Kenney people are toy-proportioned (big heads, ~1 m wide), so at 1.75 m they dwarf doors and rails
+// built to human size. Every character model is drawn at 86% of the height asked for: adults ~1.5 m, kids ~0.95 m.
+// Build to them: doors >= 1.0 x 2.0 m, rails ~0.95 m, balconies ~1 m deep, counters ~0.85 m.
+export const CHAR_SCALE = 0.86;
 export function spawn(key, opts = {}) {
   const t = templates.get(key);
   const outer = new THREE.Group();
@@ -68,6 +72,7 @@ export function spawn(key, opts = {}) {
   if (opts.height) s = opts.height / size.y;
   else if (opts.width) s = opts.width / size.x;
   else if (opts.length) s = opts.length / size.z;
+  if (key.startsWith('chars/character')) s *= CHAR_SCALE;
   inner.scale.setScalar(s);
   if (opts.ground !== false) inner.position.y = -t.box.min.y * s;
   outer.add(inner);
