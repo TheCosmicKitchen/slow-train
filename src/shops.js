@@ -122,14 +122,14 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
   // ---- Big Wheel Tickets
   const tix = shopAt(-6.5, { name: 'BIG WHEEL TICKETS', wall: 0xc8553d, trim: 0x8c2f22, stripe: 0xf2c94c, upstairs: true, hang: 'TICKETS' },
     { key: 'chars/character-female-e', name: 'Granny Vee', lines: [
-      ['Uno biglietto pa te, due pa bambino.', 'One ticket for you, two for the child. You are not the child.'],
+      ['Uno biglietto?', 'One for you? The wheel is lovely at sunset. You can see right across the bay.'],
       ['Dalla cima, vedi tutto. Anche Pricklo.', 'From the top you can see the whole bay. And Old Prickly. Go at sunset.'],
-      ['Mia sorella, sopra. Fa la maglia per la ruota.', 'My sister lives upstairs. She is knitting a cosy for the big wheel. It is taking a while.'],
+      ['Mia sorella fa la maglia per la ruota.', 'My sister upstairs is knitting the wheel a scarf. She is very proud of it.'],
     ] });
   lineUp(tix, [['food/lollypop', 0.4], ['food/popsicle', 0.35], ['food/lollypop', 0.4], ['food/popsicle', 0.35], ['food/lollypop', 0.4]], tix.shelfY[0], tix.shelfZ);
   lineUp(tix, [['furniture/bear', 0.3], ['furniture/bear', 0.26], ['furniture/bear', 0.3]], tix.shelfY[1], tix.shelfZ, 2.4);
-  at(tix, textSprite('PRIZES (unwinnable)', { size: 0.22 }), 0, 2.78, tix.shelfZ + 0.22, Math.PI);
-  [['THE BIG WHEEL', '(medium)', '#c8553d'], ['REINDEER RIDE', '(they are fine)', '#2f8f8a'], ['STRENGTH', '(spoons only)', '#e0b040']].forEach(([a, b, col], i) =>
+  at(tix, textSprite('PRIZES', { size: 0.22 }), 0, 2.78, tix.shelfZ + 0.22, Math.PI);
+  [['THE BIG WHEEL', '(sunset rides)', '#c8553d'], ['REINDEER RIDE', '(all ages)', '#2f8f8a'], ['STRENGTH', '(ring the bell)', '#e0b040']].forEach(([a, b, col], i) =>
     posterOn(tix, -1, 0.65 + i * 0.75, 1.75, 0.6, 0.82, (c, W, H) => { c.fillStyle = col; c.fillRect(0, 0, W, H); c.fillStyle = '#fbf3e4'; c.font = 'bold 17px Trebuchet MS'; c.fillText(a, 8, 26); c.font = '14px Trebuchet MS'; c.fillText(b, 8, 46); c.strokeStyle = '#fbf3e4'; c.lineWidth = 4; c.beginPath(); c.arc(W / 2, H * 0.66, 34, 0, 7); c.stroke(); for (let k = 0; k < 8; k++) { c.beginPath(); c.moveTo(W / 2, H * 0.66); c.lineTo(W / 2 + Math.cos(k) * 34, H * 0.66 + Math.sin(k) * 34); c.stroke(); } }));
   for (let k = 0; k < 5; k++) { const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.12, 12), mat([0xc8553d, 0xf2c94c, 0x2f8f8a][k % 3])); roll.rotation.z = Math.PI / 2; sideThing(tix, 1, roll, 1.1 + (k % 3) * 0.35, 0.7 + Math.floor(k / 3) * 0.6 + (k % 3) * 0.12); }
   { const mini = new THREE.Group(); const rim = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.015, 4, 16), mat(0xfbf3e4)); rim.position.y = 0.24; mini.add(rim); for (const s of [-1, 1]) { const l = box(0.02, 0.26, 0.02, 0xc8553d); l.position.set(s * 0.08, 0.12, 0); l.rotation.z = s * 0.3; mini.add(l); }
@@ -140,19 +140,19 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
   rug(tix, 0x8c2f22);
   for (const x of [-1.2, 1.2]) { at(tix, box(0.08, 0.9, 0.08, 0xc9a03a), x, 0, -1.3); at(tix, new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), mat(0xc9a03a)), x, 0.92, -1.3); }
   at(tix, box(2.4, 0.05, 0.05, 0x8c2f22), 0, 0.8, -1.3);
-  balconyFolk(tix, 'chars/character-female-c', -0.9, [['Una sciarpa per la ruota. Quasi finita.', 'A cosy for the big wheel. Nearly done. Eleven more gondolas.'], ['Il pappagallo dice tutto quello che dico.', 'The parrot repeats everything I say. Do not tell it secrets.']], 'Aunt Wilma', 'interact-right');
+  balconyFolk(tix, 'chars/character-female-c', -0.9, [['Una sciarpa per la ruota. Quasi finita.', 'A cosy for the big wheel. Nearly done. Eleven more gondolas.'], ['Il pappagallo dice tutto quello che dico.', 'This is Rico. He says good morning all day long.']], 'Aunt Wilma', 'interact-right');
   { const cage = new THREE.Group(); for (let k = 0; k < 8; k++) { const bar = box(0.015, 0.5, 0.015, 0xc9a03a); bar.position.set(Math.cos(k / 8 * 6.28) * 0.18, 0.25, Math.sin(k / 8 * 6.28) * 0.18); cage.add(bar); } const lid = new THREE.Mesh(new THREE.ConeGeometry(0.21, 0.18, 8), mat(0xc9a03a)); lid.position.y = 0.58; cage.add(lid); at(tix, cage, 1.1, tix.balconyY, -0.25); critter(parrot(), 'parrot', -6.5 + 1.1, Y + tix.balconyY + 0.05, ST_Z - 0.25, Math.PI); }
   // a bracket of string between the flats: washing
   // ---- Snorkel & Sunscreen
   const snork = shopAt(-12, { name: 'SNORKEL & SUNSCREEN', wall: 0x5fb0b7, trim: 0x2f6f78, upstairs: true, hang: 'SNORKELS' },
     { key: 'chars/character-male-a', name: 'Teo', lines: [
-      ['Hmf. Snorkla. Kitto. Hmf.', 'Snorkels. Kites. Buckets. Whatever.'],
+      ['Hmf. Snorkla. Kitto. Hmf.', 'Snorkels, kites, buckets. Have a look round.'],
       ['…Kitto? Vento bueno oggi! Vieni, ti mostro!', '…You want a kite? The wind is really good today. Come, I will show you! (He is suddenly very excited.)'],
-      ['Il mostro? No. Ho nuotato lì. Niente. …Forse un po\'.', 'The Bay Monster? No. I have snorkelled out there. Nothing. …Maybe a bit of something.'],
+      ['Il mostro? No. Ho nuotato lì. Niente. …Forse un po\'.', 'Best snorkelling is off the end of the pier. The water is so clear.'],
     ] });
   lineUp(snork, [() => bucket(0x3d9ea8), () => beachBall(0.16), () => bucket(0xf2c94c), () => beachBall(0.16)], snork.shelfY[0], snork.shelfZ);
   lineUp(snork, [['food/bottle-oil', 0.2], ['food/bottle-oil', 0.2], ['food/bottle-oil', 0.2], ['food/bottle-oil', 0.2], ['food/bottle-oil', 0.2]], snork.counterY, snork.counterZ, 2.4);
-  at(snork, textSprite('SPF 1000\n(cactus strength)', { size: 0.16 }), -1.35, snork.counterY + 0.42, snork.counterZ - 0.37, Math.PI);
+  at(snork, textSprite('SUNSCREEN', { size: 0.16 }), -1.35, snork.counterY + 0.42, snork.counterZ - 0.37, Math.PI);
   const mask = c => { const m = new THREE.Group(); m.add(box(0.32, 0.18, 0.08, c)); const gl = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.12), glowM(0xbfe3f2)); gl.position.z = 0.045; m.add(gl); const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.45, 6), mat(0xf2c94c)); tube.position.set(0.18, 0.2, 0); m.add(tube); return m; };
   [0xe0503f, 0x2f6f78, 0xf2c94c, 0x8e7cc3].forEach((c, k) => sideThing(snork, -1, mask(c), 1.3 + (k % 2) * 0.45, 0.7 + Math.floor(k / 2) * 0.8));
   [0xf2c94c, 0xe0503f, 0x3d9ea8].forEach((c, k) => { const fl = new THREE.Group(); for (const s of [-1, 1]) { const f = box(0.16, 0.5, 0.03, c); f.position.x = s * 0.1; fl.add(f); } sideThing(snork, 1, fl, 1.5, 0.6 + k * 0.6); });
@@ -162,7 +162,7 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
   [[-0.8, 0xe0503f, 0xf2c94c], [0.8, 0x3d9ea8, 0xfbf8f1]].forEach(([x, a, b]) => { const k = kite(a, b); k.scale.setScalar(0.3); at(snork, k, x, snork.h - 1.4, 0.7); });
   for (let k = 0; k < 3; k++) { const bb = beachBall(0.18); at(snork, bb, -0.5 + k * 0.5, snork.h - 1.55 - (k % 2) * 0.1, 2.0); }
   rug(snork, 0x3d9ea8);
-  balconyFolk(snork, 'chars/character-male-f', 0.9, [['Shh. Prendo il sole.', 'Shh. I am getting a tan. On purpose. Unlike Teo.']], 'Nico (Teo\'s brother)', 'sit', 1.25).face = false;
+  balconyFolk(snork, 'chars/character-male-f', 0.9, [['Shh. Prendo il sole.', 'Shh, sunbathing. Teo downstairs is my little brother.']], 'Nico (Teo\'s brother)', 'sit', 1.25).face = false;
   for (const [k, c] of [[0, 0xe0503f], [1, 0xf2c94c], [2, 0x3d9ea8]]) at(snork, box(0.45, 0.6, 0.02, c), -1.3 + k * 0.5, snork.balconyY + 0.55, -0.36);
   { const b2 = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 1.3, 4, 10), mat(0x3d9ea8)); b2.scale.z = 0.18; at(snork, b2, -2.0, snork.balconyY + 0.9, -0.1); b2.rotation.z = -0.2; }
 
@@ -170,8 +170,7 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
   const barber = shopAt(-17.5, { name: 'THE CACTUS BARBER', wall: 0x9dbf8e, trim: 0x4f7a43, upstairs: true, hang: 'SNIP' },
     { key: 'chars/character-male-f', name: 'Señor Espina', dx: -0.9, lines: [
       ['Snip! Kakto anatra. Kakto cavallo. Kakto… teiera!', 'I can make your cactus a duck. A horse. A teapot!'],
-      ['Il Grande Pricklo? Una settimana. Una scala. Mai più.', 'Old Prickly? I trimmed him once. One week, one ladder. Never again.'],
-      ['Quello sulla sedia? Cliente fisso. Non parla.', 'The one in the chair? A regular. He never says what he wants. I give him the usual.'],
+            ['Quello sulla sedia? Cliente fisso. Non parla.', 'The one in the chair? A regular. He never says what he wants. I give him the usual.'],
     ] });
   { const ch = spawn('furniture/chairRounded', { height: 1.1 }); at(barber, ch, -0.6, 0.06, 1.35, Math.PI); solidIn(barber, -1.05, -0.15, 0.95, 1.8);
     const cust = sp('nature/cactus_short', 0.75); at(barber, cust, -0.6, 0.52, 1.4); const cape = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.4, 10), mat(0xfbf8f1)); at(barber, cape, -0.6, 0.72, 1.4);
@@ -190,16 +189,16 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
   { const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.2, 12), new THREE.MeshLambertMaterial({ map: posterTex(64, 128, (c) => { for (let k = 0; k < 8; k++) { c.fillStyle = ['#c8553d', '#fbf8f1', '#5f9e4a', '#fbf8f1'][k % 4]; c.save(); c.translate(0, k * 16); c.transform(1, 0.4, 0, 1, 0, 0); c.fillRect(-20, 0, 120, 16); c.restore(); } }) }));
     at(barber, pole, barber.w / 2 - 0.25, 1.7, -0.3); life.push((t, dt) => { pole.rotation.y += dt * 1.5; }); }
   { const duck = topiaryDuck(); at(barber, duck, -2.0, 0, -0.55, -0.3); at(barber, sp('nature/cactus_tall', 1.4), 2.0, 0, -0.6); }
-  aFrame(barber, ['TODAY:', 'HORSES', '(no ducks)'], 1.3, -1.2);
+  aFrame(barber, ['TODAY:', 'HORSES', '& DUCKS'], 1.3, -1.2);
   balconyFolk(barber, 'chars/character-male-d', 0, [['Sto imparando. Ho fatto un cubo.', 'I am learning. I made a cube. It was meant to be a cat.']], 'Lucho (apprentice)', 'interact-right');
   for (const [x, k] of [[-1.2, 'horse'], [1.2, 'teapot']]) { const t = topi(k); t.scale.setScalar(2); at(barber, t, x, barber.balconyY, -0.15); }
 
   // ---- The Shell Exchange
   const shells = shopAt(-23, { name: 'SHELL EXCHANGE', wall: 0xf0a27a, trim: 0xb5532f, upstairs: true, hang: 'SHELLS' },
     { key: 'chars/character-male-d', name: 'Mr Crane', lines: [
-      ['Concha. Pesa. Pesa ancora. Bueno.', 'One shell. I weigh it. I weigh it again. Good.'],
+      ['Concha. Pesa. Pesa ancora. Bueno.', 'Shells for postcards. Every shell is weighed twice, to be fair.'],
       ['Krabbi primo. Krabbi sempre primo.', 'The crabs were here first. The crabs are always here first.'],
-      ['Tasso di oggi: una conchiglia, tre cartoline. Domani? Chi sa.', 'Today one conch is three postcards. Tomorrow? Nobody knows. The market is very volatile.'],
+      ['Tasso di oggi: una conchiglia, tre cartoline. Domani? Chi sa.', 'Today one conch buys three postcards. Fair and square.'],
     ] });
   lineUp(shells, [['food/mussel-open', 0.08], ['food/mussel', 0.1], ['food/mussel-open', 0.08], ['food/mussel-open', 0.08], ['food/mussel', 0.1]], shells.counterY, shells.counterZ);
   lineUp(shells, [['pirate/bottle', 0.4], ['food/mussel-open', 0.1], ['pirate/bottle', 0.4], ['food/mussel-open', 0.1], ['pirate/bottle', 0.4]], shells.shelfY[0], shells.shelfZ);
@@ -209,7 +208,7 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
   for (const sd of [-1, 1]) { const cs = new THREE.Group(); const base = box(0.5, 0.8, 1.5, 0x8a6b4e); base.position.y = 0.4; cs.add(base); const gl = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.35, 1.48), glassM); gl.position.y = 0.98; cs.add(gl);
     for (let k = 0; k < 6; k++) { const m = sp(k % 2 ? 'food/mussel-open' : 'food/mussel', 0.1); m.position.set(-0.1 + (k % 2) * 0.2, 0.82, -0.55 + k * 0.22); m.rotation.y = k; cs.add(m); }
     at(shells, cs, sd * (shells.wallX - 0.28), 0, 1.25); solidIn(shells, sd > 0 ? 1.6 : -2.2, sd > 0 ? 2.2 : -1.6, 0.45, 2.05); }
-  posterOn(shells, -1, 1.25, 1.85, 1.0, 0.5, (c, W, H) => { c.fillStyle = '#fbf3e4'; c.fillRect(0, 0, W, H); c.fillStyle = '#b5532f'; c.font = 'bold 20px Trebuchet MS'; c.fillText("TODAY'S RATES", 12, 26); c.fillStyle = '#2b2420'; c.font = '15px Trebuchet MS'; ['1 conch = 3 postcards', '2 cockles = 1 conch (on Tuesdays)', '1 crab = not for sale'].forEach((l, i) => c.fillText(l, 12, 50 + i * 20)); });
+  posterOn(shells, -1, 1.25, 1.85, 1.0, 0.5, (c, W, H) => { c.fillStyle = '#fbf3e4'; c.fillRect(0, 0, W, H); c.fillStyle = '#b5532f'; c.font = 'bold 20px Trebuchet MS'; c.fillText("TODAY'S RATES", 12, 26); c.fillStyle = '#2b2420'; c.font = '15px Trebuchet MS'; ['1 conch = 3 postcards', '2 cockles = 1 conch', '1 crab = not for sale'].forEach((l, i) => c.fillText(l, 12, 50 + i * 20)); });
   { const ab = new THREE.Group(); ab.add(box(0.4, 0.02, 0.25, 0x6b4a33)); for (let r = 0; r < 4; r++) for (let k = 0; k < 5; k++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.02, 6, 4), mat([0xe0503f, 0xf2c94c, 0x3d9ea8, 0xfbf8f1][r])); b.position.set(-0.15 + k * 0.05 + (r % 2) * 0.04, 0.03, -0.09 + r * 0.06); ab.add(b); } at(shells, ab, -1.1, shells.counterY + 0.02, shells.counterZ, 0.2); }
   { const net = new THREE.Group(); for (let k = 0; k < 7; k++) { const l = box(1.6, 0.01, 0.01, 0x8a6b4e); l.position.z = -0.6 + k * 0.2; net.add(l); const l2 = box(0.01, 0.01, 1.3, 0x8a6b4e); l2.position.x = -0.75 + k * 0.25; net.add(l2); }
     for (let k = 0; k < 5; k++) { const star = new THREE.Group(); for (let a = 0; a < 5; a++) { const arm = box(0.03, 0.02, 0.12, 0xf28c38); arm.position.set(Math.sin(a * 1.256) * 0.05, 0, Math.cos(a * 1.256) * 0.05); arm.rotation.y = a * 1.256; star.add(arm); } star.position.set(-0.6 + k * 0.3, -0.03, -0.4 + (k % 3) * 0.3); net.add(star); }
@@ -217,7 +216,7 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
   { const big = sp('food/mussel-open', 0.9); at(shells, big, 0, shells.top, 1.2); big.rotation.x = -0.5; }
   rug(shells, 0xb5532f);
   shells.anchor = anchor(shells, 1.3, 1.3, shells.counterZ);
-  interact.push({ obj: shells.anchor, label: 'Swap a shell for a postcard', range: 3, photo: 'the Shell Exchange', act: () => api.fun('Swapped a shell for a postcard', 'The Shell Exchange, Cactus Bay. A crab was ahead of us in the queue. He had more savings than us.') });
+  interact.push({ obj: shells.anchor, label: 'Swap a shell for a postcard', range: 3, photo: 'the Shell Exchange', act: () => api.fun('Swapped a shell for a postcard', 'The Shell Exchange, Cactus Bay. We queued politely behind three crabs.') });
   critter(cat(0xe08a3c), 'cat', -23 + 1.4, Y + shells.balconyY + 0.95, ST_Z + 0.25, Math.PI);
 
   // ---- The Slow Post
@@ -225,34 +224,33 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
     { key: 'chars/character-female-b', name: 'Mrs Ortiz', lines: [
       ['Gerardo! Piano, piano.', 'Gerald is on his round. Slowly. Slowly.'],
       ['Cartolina? Arriva… ultima notte. Certo.', 'A postcard? It will arrive. On the last night. Gerald promises.'],
-      ['Quella lettera del 1998? Quasi. Quasi!', 'The letter from 1998? Nearly there. He is two doors away. He has been two doors away since spring.'],
+      ['Quella lettera del 1998? Quasi. Quasi!', 'The stamps are on the counter. Pick whichever one you like.'],
     ] });
   for (const y of post.shelfY) for (let i = 0; i < 7; i++) at(post, box(0.32, 0.04 + (i % 3) * 0.03, 0.22, i % 2 ? 0xfbf8f1 : 0xf3e2c0), -1.8 + i * 0.6, y + 0.05, post.shelfZ, (i * 0.37) % 0.4);
   posterOn(post, 1, 1.2, 1.6, 1.5, 1.4, (c, W, H) => { c.fillStyle = '#8a6b4e'; c.fillRect(0, 0, W, H); for (let r = 0; r < 6; r++) for (let k = 0; k < 7; k++) { c.fillStyle = '#5a3b22'; c.fillRect(8 + k * 41, 8 + r * 45, 37, 40); if ((r * 7 + k) % 3) { c.fillStyle = ['#fbf8f1', '#f3e2c0', '#bfe3f2'][(r + k) % 3]; c.fillRect(12 + k * 41, 22 + r * 45, 29, 20); } } });
   lineUp(post, [['furniture/cardboardBoxClosed', 0.35], ['furniture/cardboardBoxOpen', 0.3]], post.counterY, post.counterZ, 2.4);
   for (let k = 0; k < 4; k++) at(post, spawn('furniture/cardboardBoxClosed', { height: 0.3 + (k % 2) * 0.15 }), -1.75 + (k % 2) * 0.35, 0.06 + Math.floor(k / 2) * 0.42, 1.9 - (k % 2) * 0.2, k * 0.3);
   solidIn(post, -2.2, -1.3, 1.5, 2.3);
-  posterOn(post, -1, 0.8, 1.85, 0.6, 0.45, (c, W, H) => { c.fillStyle = '#fbf3e4'; c.fillRect(0, 0, W, H); c.strokeStyle = '#c9a03a'; c.lineWidth = 8; c.strokeRect(0, 0, W, H); c.fillStyle = '#2b2420'; c.font = '13px Trebuchet MS'; ['FIRST LETTER GERALD', 'EVER DELIVERED', '1962 (took 3 years)'].forEach((l, i) => c.fillText(l, 12, 26 + i * 18)); });
+  posterOn(post, -1, 0.8, 1.85, 0.6, 0.45, (c, W, H) => { c.fillStyle = '#fbf3e4'; c.fillRect(0, 0, W, H); c.strokeStyle = '#c9a03a'; c.lineWidth = 8; c.strokeRect(0, 0, W, H); c.fillStyle = '#2b2420'; c.font = '13px Trebuchet MS'; ['GERALD\'S FIRST', 'LETTER, 1962', '(framed)'].forEach((l, i) => c.fillText(l, 12, 26 + i * 18)); });
   { const clk = new THREE.Group(); clk.add(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 16), mat(0xfbf3e4))); clk.children[0].rotation.x = Math.PI / 2; const hand = box(0.02, 0.16, 0.01, 0x2b2420); hand.position.set(0, 0.06, 0.03); clk.add(hand); const snail = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 4), mat(0xc98a45)); snail.position.set(0, 0.13, 0.04); clk.add(snail);
     at(post, clk, 0, post.h - 1.35, post.d - 0.33); life.push(t => { hand.rotation.z = -t * 0.02; snail.position.set(Math.sin(-t * 0.02) * -0.13, Math.cos(t * 0.02) * 0.13, 0.04); }); }
   { const box2 = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 1.1, 14), mat(0xc8553d)); b.position.y = 0.55; box2.add(b); const top = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 8, 0, 7, 0, Math.PI / 2), mat(0xc8553d)); top.position.y = 1.1; box2.add(top); const slot = box(0.22, 0.03, 0.05, 0x2b2420); slot.position.set(0, 0.92, -0.29); box2.add(slot);
     at(post, box2, -2.0, 0, -0.95); solidIn(post, -2.3, -1.7, -1.25, -0.65);
     post.anchor = anchor(post, -2.0, 0.9, -0.95);
     interact.push({ obj: post.anchor, label: 'Post a card home', range: 2.6, photo: 'the Slow Post', act: () => api.fun('Posted a card with Gerald', 'The Slow Post. Gerald the tortoise has it now. It will arrive on the last night, apparently.') }); }
-  { const ps = textSprite('TORTOISE PARKING\n(all day)', { size: 0.22, bg: '#2f6fb0', fg: '#fbf8f1' }); at(post, box(0.04, 1.2, 0.04, 0x2b2420), 1.9, 0.6, -1.0); at(post, ps, 1.9, 1.3, -1.02, Math.PI);
+  { const ps = textSprite('TORTOISE PARKING', { size: 0.22, bg: '#2f6fb0', fg: '#fbf8f1' }); at(post, box(0.04, 1.2, 0.04, 0x2b2420), 1.9, 0.6, -1.0); at(post, ps, 1.9, 1.3, -1.02, Math.PI);
     const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.07, 10), mat(0xfbf3e4)); at(post, bowl, 1.5, 0.04, -0.8); const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 4), mat(0x7fa36b)); leaf.scale.y = 0.35; at(post, leaf, 1.5, 0.09, -0.8); }
   { const coop = new THREE.Group(); const b = box(1.0, 0.6, 0.5, 0xfbf3e4); b.position.y = 0.3; coop.add(b); for (let k = 0; k < 3; k++) { const h = new THREE.Mesh(new THREE.CircleGeometry(0.07, 8), mat(0x2b2420)); h.position.set(-0.3 + k * 0.3, 0.35, -0.26); h.rotation.y = Math.PI; coop.add(h); } const rf = new THREE.Mesh(new THREE.ConeGeometry(0.75, 0.3, 4), mat(0x2f6fb0)); rf.position.y = 0.75; rf.rotation.y = Math.PI / 4; coop.add(rf); at(post, coop, -1.0, post.balconyY, -0.05);
     for (const [x, r] of [[-1.3, 0.4], [-0.7, 2.5]]) critter(gull(), 'gull-sit', -28.5 + x, Y + post.balconyY + 0.95, ST_Z - 0.05, r); }
   for (const [x, k] of [[0.6, 'nature/crop_carrot'], [1.0, 'nature/crop_turnip'], [1.4, 'nature/crop_carrot']]) { at(post, box(0.35, 0.25, 0.35, 0xc8553d), x, post.balconyY + 0.12, -0.15); at(post, sp(k, 0.3), x, post.balconyY + 0.25, -0.15); }
-  balconyFolk(post, 'chars/character-female-d', 1.0, [['Le carote sono per Gerardo. Per il viaggio.', 'The carrots are for Gerald. For the journey. He has a long journey. Two doors.']], 'Mr Ortiz', 'idle');
+  balconyFolk(post, 'chars/character-female-d', 1.0, [['Le carote sono per Gerardo. Per il viaggio.', 'I grow the carrots for Gerald. He works so hard.']], 'Mr Ortiz', 'idle');
 
   // =================================================================== RIGHT ROW (the rooftop walk is above these)
   // ---- Museum Gift Shop
   const gift = shopAt(6.5, { name: 'MUSEUM GIFT SHOP', wall: 0xe2b97f, trim: 0x6b3f7b, hang: 'GIFTS' },
     { key: 'chars/character-male-g', name: 'Hugo (gift shop)', dx: 0.1, lines: [
-      ['Kesto? Primo concha del mare. Sì. Certo.', "This? The sea's first shell. Replica. The real one is in the museum, at the end of the street."],
-      ['Kesto kakto era uomo. Uomo importante.', 'That cactus was once a man. An important man. Ask upstairs at the museum. Actually, do not.'],
-      ['Il museo? Più grande dentro. E più profondo.', 'The museum? Bigger inside. And deeper. Delphine says there is no downstairs. There is a downstairs.'],
+      ['Kesto? Primo concha del mare. Sì. Certo.', 'Postcards, snow globes, a little monster to cuddle. Have a look.'],
+            ['Il museo? Più grande dentro. E più profondo.', 'The museum is at the end of the street. It is bigger inside than you would think.'],
     ] });
   at(gift, spawn('holiday/rocks-small', { width: 0.5 }), -1.3, gift.counterY, gift.counterZ);
   at(gift, textSprite('ROCK', { size: 0.25 }), -1.3, gift.counterY + 0.45, gift.counterZ - 0.3, Math.PI);
@@ -260,7 +258,7 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
   lineUp(gift, [plush, plush, plush], gift.counterY, gift.counterZ, 1.4);
   lineUp(gift, [['pirate/bottle', 0.45], ['nature/statue_head', 0.45], ['nature/cactus_short', 0.5], ['pirate/bottle', 0.45]], gift.shelfY[0], gift.shelfZ);
   { const globe = () => { const gg = new THREE.Group(); const base = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.06, 10), mat(0x6b3f7b)); base.position.y = 0.03; gg.add(base); const sm = sp('holiday/snowman', 0.09); sm.position.y = 0.06; gg.add(sm); const gl = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 8), glassM); gl.position.y = 0.14; gg.add(gl); return gg; };
-    lineUp(gift, [globe, globe, globe, globe, globe], gift.shelfY[1], gift.shelfZ); at(gift, textSprite('OUR LOCAL SNOW (IN A GLOBE)', { size: 0.18 }), 0, gift.shelfY[1] + 0.45, gift.shelfZ + 0.24, Math.PI); }
+    lineUp(gift, [globe, globe, globe, globe, globe], gift.shelfY[1], gift.shelfZ); at(gift, textSprite('SNOW GLOBES', { size: 0.18 }), 0, gift.shelfY[1] + 0.45, gift.shelfZ + 0.24, Math.PI); }
   { const spin = new THREE.Group(); const pole = box(0.04, 1.5, 0.04, 0x2b2420); pole.position.y = 0.75; spin.add(pole);
     const cards = ['THE BAY', 'GERALD', 'THE BONES', 'THE MOON'];
     cards.forEach((t, k) => { const card = plane(0.3, 0.42, posterTex(90, 126, (c, W, H) => { c.fillStyle = ['#3aa5d0', '#7fa36b', '#f1e6cc', '#2b2420'][k]; c.fillRect(0, 0, W, H); c.fillStyle = k === 2 ? '#2b2420' : '#fbf3e4'; c.font = 'bold 13px Trebuchet MS'; c.fillText(t, 6, H - 10); c.fillStyle = '#f2c94c'; c.beginPath(); c.arc(W / 2, H / 2 - 10, 20, 0, 7); c.fill(); }));
@@ -276,19 +274,19 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
   const ice = shopAt(12, { name: 'SOL & SPOON ICE CREAM', wall: 0xf4a6b7, trim: 0xc25b6e, floor: 0xfbf3e4, hang: 'GELATO' },
     { key: 'chars/character-male-b', name: 'Gio', lines: [
       ['Gelato kakto! Non punge. Quasi.', 'Prickly pear ice cream! It does not prickle. Almost.'],
-      ['Nuvola? Si chiede. Si aspetta. Arriva.', 'Cloud flavour? You ask. You wait. It arrives. You cannot see it. It is delicious.'],
+      ['Nuvola? Si chiede. Si aspetta. Arriva.', 'Cloud flavour is today\'s special. Light as anything.'],
     ] });
   { const fz = new THREE.Group(); for (let k = 0; k < 6; k++) { const tub = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.1, 10), mat([0xf4a6b7, 0x9fd8c8, 0xfbf3e4, 0x6b4a33, 0xf2c94c, 0x9bbf4a][k])); tub.position.set(-1.05 + k * 0.42, 0.05, 0); fz.add(tub); const sc = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), tub.material); sc.scale.y = 0.6; sc.position.set(-1.05 + k * 0.42, 0.1, 0); fz.add(sc); }
     const gl = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.3, 0.5), glassM); gl.position.y = 0.15; fz.add(gl); at(ice, fz, 0, ice.counterY, ice.counterZ); }
   lineUp(ice, [['food/popsicle', 0.3], ['food/cup', 0.2], ['food/popsicle', 0.3], ['food/cup', 0.2], ['food/popsicle', 0.3]], ice.shelfY[0], ice.shelfZ);
   lineUp(ice, [['food/ice-cream-cne', 0.3], ['food/ice-cream-cne', 0.3], ['food/sundae', 0.28], ['food/ice-cream-cne', 0.3]], ice.shelfY[1], ice.shelfZ, 2.4);
-  posterOn(ice, -1, 1.2, 1.75, 1.2, 0.9, (c, W, H) => { c.fillStyle = '#2f3b33'; c.fillRect(0, 0, W, H); c.fillStyle = '#f4a6b7'; c.font = 'bold 22px Trebuchet MS'; c.fillText('FLAVOURS', 14, 30); c.fillStyle = '#f6efe1'; c.font = '16px Trebuchet MS'; ['Prickly Pear', 'Sea Salt', 'Probably Vanilla', 'Sunbeam (Tues)', 'Cloud (ask)', 'Spoon (do not ask)'].forEach((l, i) => c.fillText('· ' + l, 14, 58 + i * 21)); });
+  posterOn(ice, -1, 1.2, 1.75, 1.2, 0.9, (c, W, H) => { c.fillStyle = '#2f3b33'; c.fillRect(0, 0, W, H); c.fillStyle = '#f4a6b7'; c.font = 'bold 22px Trebuchet MS'; c.fillText('FLAVOURS', 14, 30); c.fillStyle = '#f6efe1'; c.font = '16px Trebuchet MS'; ['Prickly Pear', 'Sea Salt', 'Vanilla', 'Lemon', 'Strawberry', 'Cloud (special)'].forEach((l, i) => c.fillText('· ' + l, 14, 58 + i * 21)); });
   { const bar = box(0.3, 0.05, 1.7, 0xc25b6e); sideThing(ice, 1, bar, 1.0, 1.15); for (const z of [0.6, 1.6]) { at(ice, spawn('furniture/stoolBar', { height: 0.7 }), 1.5, 0.06, z); } solidIn(ice, 1.75, 2.2, 0.3, 2.0);
-    local('chars/character-female-b', 12 + 1.5, ST_Z + 0.6, -Math.PI / 2, [['Mm! Nuvola!', 'Cloud flavour! I cannot see it. It is the best one.']], 'sit', { name: 'Kid with a Cone', y: Y + 0.42, height: 1.1 }).face = false;
+    local('chars/character-female-b', 12 + 1.5, ST_Z + 0.6, -Math.PI / 2, [['Mm! Nuvola!', 'Cloud flavour! It is like eating sweet air.']], 'sit', { name: 'Kid with a Cone', y: Y + 0.42, height: 1.1 }).face = false;
     const cone = sp('food/ice-cream-cne', 0.25); at(ice, cone, 1.75, 1.03, 0.65); }
   fan(ice);
   { const tiles = box(ice.w - 0.7, 0.015, ice.d - 0.7, 0xf4a6b7); at(ice, tiles, 0, 0.065, ice.d / 2); }
-  aFrame(ice, ['TODAY:', 'CLOUD', '(ask)'], -1.4, -1.2);
+  aFrame(ice, ['TODAY:', 'CLOUD', 'FLAVOUR'], -1.4, -1.2);
   ice.anchor = anchor(ice, 0, 1.2, ice.counterZ);
   interact.push({ obj: ice.anchor, label: 'Buy an ice cream', range: 3, photo: 'Sol & Spoon', act: () => api.eat('Prickly pear ice cream', 'Sol & Spoon, Cactus Bay. It prickled a little.') });
 
@@ -296,7 +294,7 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
   const bakery = shopAt(17.5, { name: 'PAN DEL SOL', wall: 0xf2c94c, trim: 0xb5703f, hang: 'BREAD' },
     { key: 'chars/character-female-d', name: 'Marisol', lines: [
       ['Pane del sole! Cotto sul tetto!', 'Sun bread! Baked on the roof, in the sun. It takes all day. Worth it.'],
-      ['Il meteorite? Vietato cucinarci. Peccato.', 'The museum will not let me bake on the meteorite. It is still warm. Such a waste.'],
+      ['Il meteorite? Vietato cucinarci. Peccato.', 'Try the round loaf. Still warm from the roof.'],
       ['Sunny è sul tetto. Gira il pane.', 'Sunny is up on the roof, turning the loaves. Take the stairs behind the hammock shop.'],
     ] });
   lineUp(bakery, [['food/loaf', 0.25], ['food/croissant', 0.12], ['food/cake-birthday', 0.3], ['food/muffin', 0.15], ['food/donut-sprinkles', 0.08]], bakery.counterY, bakery.counterZ);
@@ -324,7 +322,7 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
   const fruit = shopAt(23, { name: 'FRUTA FRESCA', wall: 0xf3ead8, trim: 0x5e7f4a, stripe: 0xe0503f, hang: 'FRUIT' },
     { key: 'chars/character-male-c', name: 'Mr Lim', lines: [
       ['Rosso, arancio, giallo, verde…', 'Red, orange, yellow, green… I sort the fruit by colour. Nobody can find anything. It is beautiful.'],
-      ['Succo? Arcobaleno. Tutti i colori. Marrone.', 'Juice? The rainbow special. All the colours at once. It comes out brown. Tastes wonderful.'],
+      ['Succo? Arcobaleno. Tutti i colori. Marrone.', 'Juice? Pick your fruit and I will blend it for you.'],
     ] });
   lineUp(fruit, [['food/watermelon', 0.32], ['food/pineapple', 0.45], ['food/coconut', 0.2], ['furniture/kitchenBlender', 0.4], ['food/banana', 0.12]], fruit.counterY, fruit.counterZ);
   lineUp(fruit, [['food/apple', 0.12], ['food/orange', 0.12], ['food/lemon', 0.12], ['food/pear', 0.13], ['food/grapes', 0.15], ['food/strawberry', 0.1]], fruit.shelfY[0], fruit.shelfZ);
@@ -335,7 +333,7 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
   for (let k = 0; k < 3; k++) { const hook = box(0.02, 0.3, 0.02, 0x2b2420); sideThing(fruit, 1, hook, 2.2, 0.7 + k * 0.6); const bn = sp('food/banana', 0.3); at(fruit, bn, fruit.wallX - 0.12, 1.85, 0.7 + k * 0.6, Math.PI / 2); }
   for (const [x, z] of [[1.6, 1.5], [1.85, 1.75], [1.65, 1.95]]) at(fruit, sp('food/watermelon', 0.3), x, 0.06, z, x);
   solidIn(fruit, 1.3, 2.2, 1.2, 2.2);
-  posterOn(fruit, 1, 1.0, 1.25, 0.8, 0.55, (c, W, H) => { c.fillStyle = '#2f3b33'; c.fillRect(0, 0, W, H); c.fillStyle = '#f6efe1'; c.font = 'bold 15px Trebuchet MS'; ['SORTED BY COLOUR.', 'GOOD LUCK.'].forEach((l, i) => c.fillText(l, 10, 32 + i * 24)); });
+  posterOn(fruit, 1, 1.0, 1.25, 0.8, 0.55, (c, W, H) => { c.fillStyle = '#2f3b33'; c.fillRect(0, 0, W, H); c.fillStyle = '#f6efe1'; c.font = 'bold 15px Trebuchet MS'; ['SORTED BY COLOUR.', 'ASK FOR HELP!'].forEach((l, i) => c.fillText(l, 10, 32 + i * 24)); });
   for (const [x, fr] of [[-1.9, 'food/lemon'], [1.9, 'food/orange']]) { at(fruit, spawn('pirate/crate', { height: 0.6 }), x, 0, -0.7); for (let i = 0; i < 5; i++) at(fruit, spawn(fr, { height: 0.14 }), x - 0.3 + (i % 3) * 0.3, 0.6, -0.85 + Math.floor(i / 3) * 0.3); }
   rug(fruit, 0x5e7f4a);
 
@@ -348,7 +346,7 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
   for (let k = 0; k < 5; k++) at(ham, box(0.5, 0.12, 0.4, [0x3d9ea8, 0xf2c94c, 0xe0503f, 0x7fa36b, 0x8e7cc3][k]), -1.4 + (k % 3) * 0.6, ham.shelfY[k < 3 ? 0 : 1] + 0.1, ham.shelfZ);
   { const lc = spawn('furniture/loungeChairRelax', { width: 0.9 }); at(ham, lc, 0, 0.06, 1.1, Math.PI); solidIn(ham, -0.45, 0.45, 0.5, 1.7);
     for (const [x, k] of [[-0.5, 'furniture/pillow'], [0.4, 'furniture/pillowLong']]) at(ham, sp(k, 0.18), x, 0.06, 2.1, x); }
-  at(ham, textSprite('TRY BEFORE YOU BUY\n(lie down. we will wake you.\nprobably.)', { size: 0.2 }), 0, ham.counterY + 0.6, ham.counterZ - 0.31, Math.PI);
+  at(ham, textSprite('TRY BEFORE YOU BUY', { size: 0.2 }), 0, ham.counterY + 0.6, ham.counterZ - 0.31, Math.PI);
   { const moon = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), glowM(0xfff3b8)); at(ham, moon, 0.6, ham.h - 1.3, 1.6); }
   const zzz = []; for (let k = 0; k < 3; k++) { const z = textSprite('z', { size: 0.25, bg: 'rgba(0,0,0,0)', fg: '#3d9ea8' }); at(ham, z, 1.5, 1.6, 1.3, Math.PI); zzz.push(z); }
   life.push(t => zzz.forEach((z, k) => { const p = (t * 0.3 + k / 3) % 1; z.position.set(1.5 + Math.sin(p * 6) * 0.1, 1.5 + p * 0.9, 1.3); z.scale.setScalar(0.6 + p); z.material.opacity = 1 - p; }));

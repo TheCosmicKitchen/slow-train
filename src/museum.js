@@ -127,7 +127,7 @@ export function buildMuseum({ g, Y, solids, interact, local, life, api, floors, 
     const ped = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 2.2, bevelEnabled: false }), mat(STONE)); ped.castShadow = true; put(ped, 52, F0 + 5.1, 9.8); }
   block(48, 56, F0 - 0.02, F0 + 0.06, 8.6, Z0, 0xd3c1a0); block(48.6, 55.4, F0 - 0.02, F0 + 0.12, 9.4, Z0, 0xe2d2b2); // front steps (just paint: the street is level)
   sign('MUSEUM OF PROBABLY REAL THINGS', 52, F0 + 6.0, 9.75, Math.PI, 0.62, { bg: '#fbf3e4', fg: '#6b3f7b' });
-  sign('FREE ENTRY · SPOONS WELCOME · NO TOUCHING THE MOON', 52, F0 + 4.45, 9.7, Math.PI, 0.34);
+  sign('FREE ENTRY · SPOONS WELCOME', 52, F0 + 4.45, 9.7, Math.PI, 0.34);
   const banner = (x, text, c) => { const b = textSprite(text, { size: 0.42, bg: c, fg: '#fbf3e4' }); b.scale.set(1, 1, 1); b.rotation.z = Math.PI / 2; put(b, x, F0 + 6.4, Z0 - 0.05, Math.PI); b.rotation.z = -Math.PI / 2; };
   banner(45, 'NOW SHOWING: THE BAY MONSTER (BONES)', '#6b3f7b'); banner(59, 'NEW: A REAL CLOUD (OUTSIDE)', '#2f8f8a');
   // glass dome over the atrium, with a spoon weathervane
@@ -169,7 +169,7 @@ export function buildMuseum({ g, Y, solids, interact, local, life, api, floors, 
   block(46.3, 48.7, F0, F0 + 1.0, 15.0, 15.9, TRIM, L.G); block(46.25, 48.75, F0 + 1.0, F0 + 1.06, 14.95, 15.95, CREAM);
   const bell = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat(GOLD)); put(bell, 48.3, F0 + 1.06, 15.3);
   const guest = box(0.5, 0.05, 0.35, 0x2f6f78); put(guest, 47.2, F0 + 1.09, 15.3, 0.2);
-  const GUEST = ['"Lovely. The cloud looked at me." (Paz, aged 7)', '"I have seen better spoons. I have not seen better museums." (anon.)', '"Where is the rest of the monster?" (B.) Reply underneath, in Delphine\'s writing: "There is no rest."', '"Came for the moon. Stayed for the moon." (a couple from Frostmouth)', '"Something downstairs ate my sandwich." (Oswaldo, staff)'];
+  const GUEST = ['"Lovely. The cloud looked at me." (Paz, aged 7)', '"Best afternoon of the whole trip." (a family from Pinewhistle)', '"Is the monster real?" (Benito, 6) Underneath, in Delphine\'s writing: "Only the bones, sweetheart."', '"Came for the moon. Stayed for the moon." (a couple from Frostmouth)', '"Something downstairs ate my sandwich." (Oswaldo, staff)'];
   let gi = 0;
   interact.push({ obj: guest, label: 'Read the guest book', range: 2.4, photo: 'the museum guest book', act: () => { say('Guest book', GUEST[gi++ % GUEST.length]); if (gi === 1) api.fun('Signed the museum guest book', 'Museum of Probably Real Things. We wrote "The cloud looked at us too."'); } });
   let rang = 0;
@@ -179,9 +179,9 @@ export function buildMuseum({ g, Y, solids, interact, local, life, api, floors, 
     ['Mangia spoone. Tante spoone.', 'He eats spoons. So many spoons. That is why we collect them.'],
   ] : [
     ['Benvenuti! Gratis. Spoona, se vuoi.', 'Welcome! Entry is free. A spoon, if you like. We collect them. For… the collection.'],
-    ['Il mostro? Ossa. Solo ossa. Certo.', 'The Bay Monster? Bones. Only bones. Certainly only bones.'],
-    ['Giù? Archivio. Umido. Niente.', 'Downstairs? The archive. Damp. Nothing down there. Nothing at all.'],
-    ['Kesto è museo di cose probabilmente vere.', 'Everything here is probably real. I checked most of it.'],
+    ['Il mostro? Ossa. Solo ossa. Certo.', 'The Bay Monster? Just bones, dear. Have a good look.'],
+    ['Giù? Archivio. Umido. Niente.', 'Downstairs is the archive. Oswaldo looks after it.'],
+    ['Kesto è museo di cose probabilmente vere.', 'Take your time. The lift is in the corner if you need it.'],
   ], 'idle', { name: 'Delphine' });
   // donation box
   const dbox = new THREE.Group(); { const b = box(0.6, 1.0, 0.45, TRIM); b.position.y = 0.5; dbox.add(b); const s = box(0.3, 0.03, 0.05, 0x2b2420); s.position.set(0, 1.01, 0); dbox.add(s); }
@@ -192,20 +192,20 @@ export function buildMuseum({ g, Y, solids, interact, local, life, api, floors, 
   const mapTex = canvasTex(320, 380, (c, w, h) => {
     c.fillStyle = '#fbf3e4'; c.fillRect(0, 0, w, h); c.fillStyle = '#6b3f7b'; c.font = 'bold 26px Trebuchet MS'; c.fillText('MUSEUM GUIDE', 70, 36);
     c.font = '19px Trebuchet MS'; c.fillStyle = '#2b2420';
-    ['ROOF  telescope · moon parking', 'UPSTAIRS  the Mayors · Weather Room', '        · Cactus Bay in miniature', 'HERE  the Bay Monster (bones)', '        · Hall of Spoons · Fish', '        · Things That Fell From the Sky', 'DOWNSTAIRS  archive', '        (staff only) (mostly)', 'FURTHER DOWN  there is no', '        further down'].forEach((l, i) => c.fillText(l, 18, 80 + i * 29));
-    c.fillStyle = '#c8553d'; c.beginPath(); c.arc(40, 350, 9, 0, 7); c.fill(); c.fillStyle = '#2b2420'; c.fillText('you are here (probably)', 58, 356);
+    ['ROOF  telescope · moon parking', 'UPSTAIRS  the Mayors · Weather Room', '        · Cactus Bay in miniature', 'HERE  the Bay Monster (bones)', '        · Hall of Spoons · Fish', '        · Things That Fell From the Sky', 'DOWNSTAIRS  archive', '        (staff only)'].forEach((l, i) => c.fillText(l, 18, 80 + i * 29));
+    c.fillStyle = '#c8553d'; c.beginPath(); c.arc(40, 350, 9, 0, 7); c.fill(); c.fillStyle = '#2b2420'; c.fillText('you are here', 58, 356);
   });
   const board = picture(1.4, 1.66, mapTex, TRIM); put(board, 59.8, F0 + 1.6, Z0 + T + 0.06);
-  interact.push({ obj: board, label: 'Read the museum guide', range: 2.6, photo: 'the museum guide', act: () => say('Museum guide', 'Roof: telescope, moon parking. Upstairs: the Mayors, the Weather Room, Cactus Bay in miniature. Here: the Bay Monster (bones), spoons, fish, things that fell from the sky. Downstairs: archive (staff only) (mostly). Further down: "there is no further down".') });
+  interact.push({ obj: board, label: 'Read the museum guide', range: 2.6, photo: 'the museum guide', act: () => say('Museum guide', 'Roof: telescope, moon parking. Upstairs: the Mayors, the Weather Room, Cactus Bay in miniature. Here: the Bay Monster (bones), spoons, fish, things that fell from the sky. Downstairs: the archive (staff only).') });
   put(spawn('holiday/bench', { width: 1.8 }), 61.7, F0, 16.6, -Math.PI / 2); solid(61.2, 62.3, 15.6, 17.6, L.G);
   // the guard by the stairs down, asleep
   const stool = spawn('furniture/stoolBar', { height: 0.5 }); put(stool, 43.9, F0, 18.9);
   const bruno = local('chars/character-worker', 43.9, 18.9, Math.PI / 2, [
     ['Zzz… archivio… nossa visita… zzz.', '(Asleep.) …archive… no visitors… …(still asleep).'],
-    ['Hm? Giù? Oswaldo. Non chiedere della porta.', 'Hm? Downstairs is Oswaldo\'s. Do not ask him about the door. Zzz.'],
+    ['Hm? Giù? Oswaldo. Non chiedere della porta.', 'Hm? Downstairs is Oswaldo\'s. He likes visitors, really. Zzz.'],
   ], 'sit', { name: 'Guard Bruno', y: F0 + 0.38 });
   bruno.face = false; solid(43.5, 44.3, 18.5, 19.3, L.G);
-  sign('ARCHIVE ↓\nSTAFF ONLY (MOSTLY)', 41.5, F0 + 2.6, 19.95, Math.PI, 0.32, { bg: '#2b2420', fg: '#fbf3e4' });
+  sign('ARCHIVE ↓\nSTAFF ONLY', 41.5, F0 + 2.6, 19.95, Math.PI, 0.32, { bg: '#2b2420', fg: '#fbf3e4' });
 
   // ================================================================ GROUND: the atrium and the Bay Monster's bones
   const bones = new THREE.Group(), BONE = 0xf1e6cc;
@@ -224,10 +224,10 @@ export function buildMuseum({ g, Y, solids, interact, local, life, api, floors, 
   put(bones, 52, F0 + 6.0, 26);
   for (const i of [2, 12, 22]) { const p = spine[i].position, len = F2 - (F0 + 6.0 + p.y); const w = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, len, 3), mat(0x555555)); w.position.set(52 + p.x, F0 + 6.0 + p.y + len / 2, 26 + p.z); g.add(w); }
   life.push(t => { bones.rotation.y = Math.sin(t * 0.21) * 0.05; bones.position.y = F0 + 6.0 + Math.sin(t * 0.33) * 0.05; });
-  plaqueAt('THE BAY MONSTER (BONES). Assembled 1991 from bones found on the beach. Some of the bones are driftwood. Some of the driftwood is bones. The monster itself is, of course, not real. (Signed, Delphine.)', 'The Bay Monster (bones)', 52, F0 + 0.9, 21.6, Math.PI, 3);
+  plaqueAt('THE BAY MONSTER (BONES). Put together in 1991 from bones found on the beach. The monster itself is, of course, not real. (Signed, Delphine.)', 'The Bay Monster (bones)', 52, F0 + 0.9, 21.6, Math.PI, 3);
   block(51.7, 52.3, F0, F0 + 0.7, 21.7, 22.2, 0x8a6b4e, L.G);
   for (const [k, x, z] of [['chars/character-male-c', 49.3, 23.2], ['chars/character-female-b', 55.0, 23.4]]) {
-    const v = local(k, x, z, Math.atan2(52 - x, 26 - z), [['Oooh.', 'Look at the size of it. Imagine if it was real. (Imagine.)']], 'idle', { name: 'Visitor' }); v.face = false;
+    const v = local(k, x, z, Math.atan2(52 - x, 26 - z), [['Oooh.', 'Look at the size of it! Imagine if it was real.']], 'idle', { name: 'Visitor' }); v.face = false;
     v.obj.children[0].rotation.x = -0.12; // looking up
   }
 
@@ -236,12 +236,12 @@ export function buildMuseum({ g, Y, solids, interact, local, life, api, floors, 
   const meteor = new THREE.Mesh(new THREE.IcosahedronGeometry(0.32, 0), mat(0x4a403c)); meteor.position.y = 0.32;
   const mG = new THREE.Group(); mG.add(meteor); const glow = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 0), new THREE.MeshBasicMaterial({ color: 0xff8a3d })); glow.position.set(0.12, 0.42, 0.18); mG.add(glow);
   life.push(t => glow.material.color.setHSL(0.06, 1, 0.45 + Math.sin(t * 2) * 0.1));
-  plinth(41.5, 30, F0, L.G, mG, 'A Meteorite', 'A METEORITE. Fell on the bandstand, 1962. Still warm. Please do not cook on it. (Marisol has asked.)', { ry: Math.PI / 2 });
+  plinth(41.5, 30, F0, L.G, mG, 'A Meteorite', 'A METEORITE. Fell on the beach one summer night in 1962. Still a little warm. Please don\'t bake on it.', { ry: Math.PI / 2 });
   const fish = spawn('food/fish', { width: 0.6 }); fish.rotation.z = 0.3;
   const fG = new THREE.Group(); fG.add(fish); fish.position.y = 0.15;
   plinth(41.5, 32.8, F0, L.G, fG, 'The Rain Fish', 'THE RAIN FISH. It rained fish for nine minutes in 1953. This is the only one who stayed. His name is Neville.', { ry: Math.PI / 2, glass: true });
   const shoe = new THREE.Group(); { const s1 = box(0.3, 0.14, 0.55, 0xc8553d); s1.position.y = 0.07; shoe.add(s1); const s2 = box(0.28, 0.2, 0.22, 0xc8553d); s2.position.set(0, 0.2, 0.15); shoe.add(s2); }
-  plinth(41.5, 35.6, F0, L.G, shoe, 'One Shoe', 'ONE SHOE. Fell out of a clear blue sky, 1988. Size 9. If you are missing a left shoe and you were flying in 1988, please see Delphine.', { ry: Math.PI / 2 });
+  plinth(41.5, 35.6, F0, L.G, shoe, 'One Shoe', 'ONE SHOE. Dropped out of a clear blue sky in 1988. We are still hoping to find the other one.', { ry: Math.PI / 2 });
   const drop = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), new THREE.MeshLambertMaterial({ color: 0x9fd8f0, transparent: true, opacity: 0.7 })); drop.scale.y = 1.25; drop.position.y = 0.32;
   const dG = new THREE.Group(); dG.add(drop);
   plinth(41.5, 38.4, F0, L.G, dG, 'A Frozen Raindrop', 'A FROZEN RAINDROP. From Frostmouth, up the line. Melts a little every summer and refreezes every winter. Older than the town.', { ry: Math.PI / 2 });
@@ -254,7 +254,7 @@ export function buildMuseum({ g, Y, solids, interact, local, life, api, floors, 
     balloons.push([b, st, bx, by, bz, i]);
   });
   life.push(t => balloons.forEach(([b, st, bx, by, bz, i]) => { const dx = Math.sin(t * 0.5 + i) * 0.1, dy = Math.sin(t * 0.8 + i * 2) * 0.05; b.position.set(bx + dx, by + dy, bz); st.position.set(bx + dx, by + dy - 0.9, bz); }));
-  sign('ESCAPED BALLOONS\n(ongoing)', 44.5, F1 - 1.9, 36.2, -Math.PI / 2, 0.28);
+  sign('ESCAPED BALLOONS', 44.5, F1 - 1.9, 36.2, -Math.PI / 2, 0.28);
 
   // ================================================================ GROUND: the Hall of Spoons (east)
   sign('THE HALL OF SPOONS', 60.5, F0 + 3.7, 20.4, Math.PI, 0.42, { bg: '#c9a03a', fg: '#2b2420' });
@@ -265,13 +265,13 @@ export function buildMuseum({ g, Y, solids, interact, local, life, api, floors, 
   });
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(13.5, 2.6), new THREE.MeshLambertMaterial({ map: spoonTex })); put(wall, X1 - T - 0.05, F0 + 2.0, 29, -Math.PI / 2);
   block(X1 - T - 0.12, X1 - T - 0.02, F0 + 0.62, F0 + 0.7, 22.2, 35.8, GOLD); block(X1 - T - 0.12, X1 - T - 0.02, F0 + 3.3, F0 + 3.38, 22.2, 35.8, GOLD);
-  interact.push({ obj: wall, label: 'Read: The Spoon Wall', range: 4, photo: 'the Spoon Wall', act: () => say('Plaque', 'THE SPOON WALL. 1,204 spoons, each donated by a visitor. Count them. (Please do not count them. People have tried. It is never 1,204.)') });
+  interact.push({ obj: wall, label: 'Read: The Spoon Wall', range: 4, photo: 'the Spoon Wall', act: () => say('Plaque', 'THE SPOON WALL. 1,204 spoons, each one given by a visitor. You can add yours in the box by the door.') });
   const spoon = (len = 0.7, c = 0xc9ccd1) => { const s = new THREE.Group(); const hd = box(0.06, 0.03, len, c); hd.position.set(0, 0.1, -len / 2 + 0.1); s.add(hd); const bw = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 6), mat(c)); bw.scale.set(0.9, 0.35, 1.3); bw.position.set(0, 0.1, 0.2); s.add(bw); s.rotation.y = 0.5; return s; };
-  plinth(61.5, 24, F0, L.G, spoon(), 'The Second Spoon', 'THE SECOND SPOON. Came right after the First Spoon. Has never got over it.', { ry: -Math.PI / 2, glass: true });
+  plinth(61.5, 24, F0, L.G, spoon(), 'The Second Spoon', 'THE SECOND SPOON. Made the same week as the First Spoon, by the same hands.', { ry: -Math.PI / 2, glass: true });
   const fork = new THREE.Group(); { const h = box(0.06, 0.03, 0.5, 0xc9ccd1); h.position.y = 0.1; fork.add(h); for (let k = 0; k < 3; k++) { const p = box(0.02, 0.03, 0.25, 0xc9ccd1); p.position.set(-0.05 + k * 0.05, 0.1, 0.36); fork.add(p); } fork.rotation.y = -0.4; }
-  plinth(61.5, 28.5, F0, L.G, fork, 'A Fork (controversial)', 'A FORK. Controversial. Please do not argue in front of the fork. It can hear you.', { ry: -Math.PI / 2, glass: true });
-  plinth(61.5, 33, F0, L.G, null, 'Reserved: a wooden spoon', 'SPACE RESERVED for a wooden spoon from the woods up the line. A very big man there carves them, and is very sorry about it. If you are going that way, we would be so grateful.', { ry: -Math.PI / 2, glass: true });
-  plinth(61.5, 37.5, F0, L.G, spoon(1.6, 0xe8d08a), 'The Big Spoon', 'THE BIG SPOON. For soup emergencies. Has been used twice. We do not talk about the second time.', { ry: -Math.PI / 2 });
+  plinth(61.5, 28.5, F0, L.G, fork, 'A Fork (controversial)', 'A FORK. Given by mistake. We kept it anyway.', { ry: -Math.PI / 2, glass: true });
+  plinth(61.5, 33, F0, L.G, null, 'Reserved: a wooden spoon', 'SPACE RESERVED for a wooden spoon from Big Ansel, who carves them in the woods up the line. If you are passing that way, we would be so grateful.', { ry: -Math.PI / 2, glass: true });
+  plinth(61.5, 37.5, F0, L.G, spoon(1.6, 0xe8d08a), 'The Big Spoon', 'THE BIG SPOON. For stirring the harvest feast soup. It takes two people.', { ry: -Math.PI / 2 });
 
   // ================================================================ GROUND: the fish (south wall)
   const tankZ0 = 38.4, tankZ1 = Z1 - T - 0.05;
@@ -289,7 +289,7 @@ export function buildMuseum({ g, Y, solids, interact, local, life, api, floors, 
   }
   life.push((t, dt) => fishes.forEach(([f, k]) => { const s = 0.25 + k * 0.03, ph = k * 1.7, x = 52 + Math.sin(t * s + ph) * 5, vx = Math.cos(t * s + ph);
     f.position.x = x; f.position.y = F0 + 1.0 + (k % 4) * 0.35 + Math.sin(t * 0.9 + k) * 0.08; turnTo(f, vx > 0 ? Math.PI / 2 : -Math.PI / 2, dt, 3); f.children[1].rotation.y = Math.sin(t * 8 + k) * 0.4; }));
-  sign('FISH WHO SAID NO\nTO THE SALTY SPOON', 52, F0 + 3.15, tankZ0 - 0.08, Math.PI, 0.34);
+  sign('FISH OF THE BAY', 52, F0 + 3.15, tankZ0 - 0.08, Math.PI, 0.34);
   interact.push({ obj: water, label: 'Tap the glass', range: 2.6, photo: 'the fish who said no', act: () => say('A small sign', 'PLEASE DO NOT TAP THE GLASS. — The Fish') });
   for (const x of [48, 56]) { put(spawn('holiday/bench', { width: 1.8 }), x, F0, 36.2, 0); solid(x - 0.95, x + 0.95, 35.8, 36.6, L.G); }
   local('chars/character-female-e', 47.6, 36.2, 0, [['Shh. Guardo i pesci.', 'Shh. I am watching the fish. The orange one has a plan.']], 'sit', { name: 'Fish Watcher' }).face = false;
@@ -302,9 +302,9 @@ export function buildMuseum({ g, Y, solids, interact, local, life, api, floors, 
     c.strokeStyle = '#2b2420'; c.lineWidth = 3; c.beginPath(); c.arc(104, 140, 14, 0.2, Math.PI - 0.2); c.stroke(); extra?.(c); };
   const portraits = [
     [42.5, null, 'Mayor No. 1', null],
-    [46.5, face(c => person(c, '#8e7cc3', '#e8b98f', '#6b3f7b', c => { c.fillStyle = '#c8553d'; c.beginPath(); c.ellipse(104, 70, 70, 40, 0, Math.PI, 0); c.fill(); c.fillRect(34, 70, 140, 26); })), 'Mayor Ottoline Brask', 'MAYOR No. 2, OTTOLINE BRASK. Built the sea wall, the pier and the hair. (Her bust is in the garden.)'],
-    [50.5, face(c => { c.fillStyle = '#7fa36b'; c.fillRect(0, 0, 208, 272); c.fillStyle = '#8a6b3c'; c.beginPath(); c.ellipse(104, 200, 80, 56, 0, Math.PI, 0); c.fill(); c.fillStyle = '#9bbf4a'; c.beginPath(); c.ellipse(104, 120, 36, 30, 0, 0, 7); c.fill(); c.fillStyle = '#2b2420'; c.fillRect(70, 50, 68, 46); c.fillRect(54, 92, 100, 8); c.beginPath(); c.arc(92, 116, 4, 0, 7); c.arc(118, 116, 4, 0, 7); c.fill(); }), 'Mayor Gerald', 'MAYOR No. 3, GERALD (a tortoise), 1961–1998. Resigned to carry the post. Still has one letter from 1998 to deliver. Nearly there.'],
-    [54.5, face(c => person(c, '#f2c94c', '#d9a06b', '#3d9ea8', c => { c.fillStyle = '#5a3b22'; c.beginPath(); c.ellipse(104, 74, 50, 26, 0, Math.PI, 0); c.fill(); c.fillStyle = '#fff8c0'; c.fillRect(140, 190, 30, 44); c.fillStyle = '#f2e05a'; c.fillRect(140, 200, 30, 34); })), 'Mayor Pip (acting)', 'MAYOR No. 4, PIP. Acting. Self-appointed. Tuesdays only. Beat the train.'],
+    [46.5, face(c => person(c, '#8e7cc3', '#e8b98f', '#6b3f7b', c => { c.fillStyle = '#c8553d'; c.beginPath(); c.ellipse(104, 70, 70, 40, 0, Math.PI, 0); c.fill(); c.fillRect(34, 70, 140, 26); })), 'Mayor Ottoline Brask', 'MAYOR No. 2, OTTOLINE BRASK. Built the sea wall and the pier. (Her bust is in the garden.)'],
+    [50.5, face(c => { c.fillStyle = '#7fa36b'; c.fillRect(0, 0, 208, 272); c.fillStyle = '#8a6b3c'; c.beginPath(); c.ellipse(104, 200, 80, 56, 0, Math.PI, 0); c.fill(); c.fillStyle = '#9bbf4a'; c.beginPath(); c.ellipse(104, 120, 36, 30, 0, 0, 7); c.fill(); c.fillStyle = '#2b2420'; c.fillRect(70, 50, 68, 46); c.fillRect(54, 92, 100, 8); c.beginPath(); c.arc(92, 116, 4, 0, 7); c.arc(118, 116, 4, 0, 7); c.fill(); }), 'Mayor Gerald', 'MAYOR No. 3, GERALD (a tortoise), 1961–1998. Stepped down to carry the post, which he loves.'],
+    [54.5, face(c => person(c, '#f2c94c', '#d9a06b', '#3d9ea8', c => { c.fillStyle = '#5a3b22'; c.beginPath(); c.ellipse(104, 74, 50, 26, 0, Math.PI, 0); c.fill(); c.fillStyle = '#fff8c0'; c.fillRect(140, 190, 30, 44); c.fillStyle = '#f2e05a'; c.fillRect(140, 200, 30, 34); })), 'Mayor Pip (acting)', 'MAYOR No. 4, PIP (acting). Self-appointed, but everyone agreed.'],
   ];
   let peeked = false;
   for (const [x, tex, title, text] of portraits) {
@@ -315,12 +315,12 @@ export function buildMuseum({ g, Y, solids, interact, local, life, api, floors, 
       c.fillStyle = '#2b2420'; c.beginPath(); c.arc(96, 90, 4, 0, 7); c.arc(114, 90, 4, 0, 7); c.fill(); });
     const p = picture(1.3, 1.7, cactusTex); put(p, x, F1 + 2.1, Z0 + T + 0.06);
     const cloth = new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.1, 0.06), mat(0x7b6a8f)); put(cloth, x, F1 + 2.05, Z0 + T + 0.14);
-    plaqueAt('MAYOR No. 1. We do not discuss Mayor No. 1.', 'Mayor No. 1', x, F1 + 0.95, Z0 + T + 0.1, 0);
+    plaqueAt('MAYOR No. 1. Portrait being cleaned. You may peek.', 'Mayor No. 1', x, F1 + 0.95, Z0 + T + 0.1, 0);
     interact.push({ obj: cloth, label: 'Peek under the cloth', range: 2.6, photo: 'Mayor No. 1', visible: () => !peeked, act: () => { peeked = true; cloth.scale.y = 0.25; cloth.position.y = F1 + 2.95;
-      say('You', 'It is a portrait of a cactus. Wearing the mayor\'s sash. And a very small crown. (Delphine\'s gift shop cactus "was once a man". Hmm.)'); api.fun('Peeked at Mayor No. 1', 'Upstairs at the museum. Mayor No. 1 was a cactus. We do not discuss it.'); } });
+      say('You', 'It is a portrait of a cactus, wearing the mayor\'s sash and a very small crown. It looks proud.'); api.fun('Peeked at Mayor No. 1', 'Upstairs at the museum. Mayor No. 1 was a cactus, in a tiny crown.'); } });
   }
   { const p = picture(1.3, 1.7, face(c => { c.fillStyle = '#e9e1cf'; c.fillRect(0, 0, 208, 272); c.fillStyle = '#9a6b44'; c.fillRect(60, 120, 88, 14); c.fillRect(66, 134, 10, 90); c.fillRect(132, 134, 10, 90); c.fillRect(66, 50, 12, 84); c.fillRect(130, 50, 12, 84); c.fillRect(66, 50, 76, 12); })); put(p, 58.2, F1 + 2.1, Z0 + T + 0.06);
-    plaqueAt('MAYOR No. 5 (current). She was out when the painter came. She is usually out. She is very busy being out.', 'Mayor No. 5', 58.2, F1 + 0.95, Z0 + T + 0.1, 0); }
+    plaqueAt('MAYOR No. 5 (current). She was out helping somebody when the painter came, so here is her chair.', 'Mayor No. 5', 58.2, F1 + 0.95, Z0 + T + 0.1, 0); }
   put(spawn('holiday/bench', { width: 1.8 }), 50.5, F1, 16.4, Math.PI); solid(49.6, 51.4, 16.0, 16.8, L.U);
   // Cactus Bay in miniature (with a tiny train, and a tiny museum, which has a tiny model in it, probably)
   const dio = new THREE.Group(); const DW = 3.6, DD = 2.8;
@@ -340,7 +340,7 @@ export function buildMuseum({ g, Y, solids, interact, local, life, api, floors, 
   for (const [x, z, ry] of [[47.5, 17.3, 0], [56.6, 17.4, 0.1]]) { const v = local(x < 50 ? 'chars/character-female-c' : 'chars/character-male-g', x, z, ry, [['Da quassù è più grande.', 'From up here it looks bigger. And a bit like it is smiling.']], 'idle', { name: 'Visitor', y: F1 }); v.face = false; }
 
   // ================================================================ GALLERY: the Weather Room (west)
-  sign('THE WEATHER ROOM\n(please close the jars)', 43.2, F1 + 3.4, 18.3, Math.PI, 0.36, { bg: '#2f6f78', fg: '#fbf3e4' });
+  sign('THE WEATHER ROOM', 43.2, F1 + 3.4, 18.3, Math.PI, 0.36, { bg: '#2f6f78', fg: '#fbf3e4' });
   const jar = (z, inner, title, text) => {
     const g2 = new THREE.Group(); const gl = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.85, 14, 1, true), glassMat); gl.position.y = 0.43; g2.add(gl);
     const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.08, 14), mat(GOLD)); lid.position.y = 0.88; g2.add(lid); g2.add(inner);
@@ -349,20 +349,20 @@ export function buildMuseum({ g, Y, solids, interact, local, life, api, floors, 
   { const rc = new THREE.Group(); for (const [x, y, r] of [[0, 0.68, 0.14], [0.12, 0.66, 0.11], [-0.12, 0.66, 0.11]]) { const p = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), mat(0xdfe5ea)); p.position.set(x, y, 0); rc.add(p); }
     const drops = []; for (let k = 0; k < 7; k++) { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.06, 3), new THREE.MeshBasicMaterial({ color: 0x6fb7e6 })); rc.add(d); drops.push(d); }
     life.push(t => drops.forEach((d, k) => { const ph = ((t * 0.9 + k / 7) % 1); d.position.set(-0.1 + (k % 4) * 0.07, 0.58 - ph * 0.55, (k % 3 - 1) * 0.06); }));
-    jar(20.5, rc, 'A Small Rain', 'A SMALL RAIN. Caught over the pier, 1979. Has been raining in this jar ever since. Very calming. Do not open on a Tuesday.'); }
+    jar(20.5, rc, 'A Small Rain', 'A SMALL RAIN. Caught over the pier in 1979. It has been raining gently in this jar ever since.'); }
   { const lc = new THREE.Group(); const cl = new THREE.Mesh(new THREE.IcosahedronGeometry(0.15, 1), mat(0x6b6f7a)); cl.position.y = 0.72; cl.scale.set(1.5, 0.8, 1.2); lc.add(cl);
     const bolt = new THREE.Group(); [[0, 0.6, 0.3], [0.04, 0.48, -0.4], [-0.02, 0.36, 0.4], [0.03, 0.24, -0.3]].forEach(([x, y, r]) => { const b = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.13, 0.02), new THREE.MeshBasicMaterial({ color: 0xfff27a })); b.position.set(x, y, 0); b.rotation.z = r; bolt.add(b); }); lc.add(bolt);
     life.push(t => { bolt.visible = Math.sin(t * 13) > 0.6 && Math.sin(t * 1.7) > 0.3; });
-    jar(24, lc, 'Some Lightning', 'SOME LIGHTNING. Struck the bandstand, 1962, and was quite pleased with itself. Kept for good behaviour.'); }
+    jar(24, lc, 'Some Lightning', 'SOME LIGHTNING. Caught over the bandstand in 1962. It flickers when a storm is near.'); }
   { const fc = new THREE.Group(); const puffs = []; for (let k = 0; k < 6; k++) { const p = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshLambertMaterial({ color: 0xe6e8ea, transparent: true, opacity: 0.55, depthWrite: false })); fc.add(p); puffs.push(p); }
     life.push(t => puffs.forEach((p, k) => p.position.set(Math.sin(t * 0.3 + k * 2) * 0.13, 0.2 + k * 0.1, Math.cos(t * 0.25 + k) * 0.13)));
-    jar(27.5, fc, 'Fog', 'FOG. From Frostmouth, up the line. Sent down in exchange for some of our sun. We think we got the better deal.'); }
+    jar(27.5, fc, 'Fog', 'FOG. From Frostmouth, up the line, sent down in exchange for some of our sun.'); }
   { const sb = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.12, 0.8, 8), new THREE.MeshBasicMaterial({ color: 0xffe27a, transparent: true, opacity: 0.8 })); sb.position.y = 0.42; sb.rotation.z = 0.35; const sg = new THREE.Group(); sg.add(sb);
     life.push(t => { sb.material.opacity = 0.6 + Math.sin(t * 1.4) * 0.25; });
     jar(31, sg, 'A Sunbeam', 'A SUNBEAM, 1983. Came in through the window and liked it here. Marisol borrows it on cloudy days, for the bread.'); }
   { const wc = new THREE.Group(); const rib = box(0.03, 0.5, 0.01, 0xe0503f); rib.position.y = 0.45; wc.add(rib); const lf = box(0.08, 0.02, 0.06, 0x7fa36b); lf.position.y = 0.3; wc.add(lf);
     life.push(t => { rib.rotation.z = Math.sin(t * 9) * 0.6; rib.rotation.x = Math.sin(t * 6) * 0.3; lf.rotation.y = t * 4; lf.position.x = Math.sin(t * 3) * 0.15; });
-    plinth(44.8, 33, F1, L.U, (() => { const g2 = new THREE.Group(); const gl = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.85, 14, 1, true), glassMat); gl.position.y = 0.43; g2.add(gl); const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.08, 14), mat(GOLD)); lid.position.y = 0.88; g2.add(lid); g2.add(wc); return g2; })(), 'Wind', 'WIND. Keep the lid on. (It got out once. There were hats everywhere. Some are still on the roof.)', { ry: -Math.PI / 2 }); }
+    plinth(44.8, 33, F1, L.U, (() => { const g2 = new THREE.Group(); const gl = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.85, 14, 1, true), glassMat); gl.position.y = 0.43; g2.add(gl); const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.08, 14), mat(GOLD)); lid.position.y = 0.88; g2.add(lid); g2.add(wc); return g2; })(), 'Wind', 'WIND. From the big storm of 1971. Keep the lid on.', { ry: -Math.PI / 2 }); }
 
   // ================================================================ GALLERY: a scarf passing through (east), and up onto the roof, and away
   const scarfTex = canvasTex(64, 256, (c) => { for (let k = 0; k < 16; k++) { c.fillStyle = ['#c8553d', '#f2c94c', '#3d9ea8', '#fbf3e4'][k % 4]; c.fillRect(0, k * 16, 64, 16); } });
@@ -401,11 +401,11 @@ export function buildMuseum({ g, Y, solids, interact, local, life, api, floors, 
   const scope = new THREE.Group(); for (const a of [0, 2.1, 4.2]) { const l = box(0.04, 1.2, 0.04, 0x2b2420); l.position.set(Math.cos(a) * 0.25, 0.55, Math.sin(a) * 0.25); l.rotation.set(Math.sin(a) * 0.2, 0, -Math.cos(a) * 0.2); scope.add(l); }
   const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 1.2, 10), mat(GOLD)); tube.position.set(0, 1.25, 0.25); tube.rotation.x = Math.PI / 2 - 0.35; scope.add(tube);
   put(scope, 43.5, F2, 37.2); solid(43.2, 43.8, 36.9, 37.5, L.R);
-  const VIEWS = ['The Salty Spoon. The cook is hiding a spoon in his hat. He looks around. He hides another one.', 'Far out at sea: a long green hump. Then another. Then nothing. Then a very happy splash.', 'Back up the line, Old Prickly. From here he is definitely waving.', 'On the horizon, snow. Frostmouth is that way. Somebody up there is missing a mitten.', 'The train. Somebody in the lounge car is looking back at you through a telescope. No. It is a cup.'];
+  const VIEWS = ['The Salty Spoon. The cook is out on deck, feeding a gull a mussel.', 'Far out at sea: a long green hump. Then another. Then nothing. Then a very happy splash.', 'Back up the line, Old Prickly. From here he is definitely waving.', 'On the horizon, snow. Frostmouth is that way. Somebody up there is missing a mitten.', 'The train, waiting at the platform. Somebody in the lounge car is waving.'];
   let vi = 0;
   interact.push({ obj: scope, label: 'Look through the telescope', range: 2.4, height: 1.2, photo: 'the view from the museum roof', act: () => { say('Telescope', VIEWS[vi++ % VIEWS.length]); if (vi === 1) api.fun('Looked through the museum telescope', 'From the roof of the museum. We saw something long and green out at sea. It was happy.'); } });
   block(48.5, 50.5, F2, F2 + 0.02, 35.2, 37.2, 0xfbf3e4); block(48.6, 50.4, F2, F2 + 0.025, 35.3, 37.1, 0xd8c39a);
-  sign('MOON PARKING\n(nights only)', 49.5, F2 + 1.0, 35.0, Math.PI, 0.3);
+  sign('MOON PARKING', 49.5, F2 + 1.0, 35.0, Math.PI, 0.3);
   plaqueAt('MOON PARKING. The Spare Moon is brought up here at night so it can see the real one. They get on well.', 'Moon Parking', 49.5, F2 + 0.4, 37.3, 0);
   for (const x of [54, 56.2]) { const ch = new THREE.Group(); const s1 = box(0.6, 0.05, 1.2, 0x3d9ea8); s1.rotation.x = -0.15; s1.position.y = 0.35; ch.add(s1); const s2 = box(0.6, 0.05, 0.8, 0x3d9ea8); s2.position.set(0, 0.7, 0.75); s2.rotation.x = -1.0; ch.add(s2); put(ch, x, F2, 37); solid(x - 0.35, x + 0.35, 36.3, 38.1, L.R); }
   local('chars/character-female-f', 54, 37.2, 0, [['Zzz… sole… zzz.', '(She is asleep in the sun, on the roof of a museum. She has the best job in Cactus Bay. She does not have a job.)']], 'sit', { name: 'Abuela Ines', y: F2 + 0.15, height: 1.6 }).face = false;
@@ -442,8 +442,8 @@ export function buildMuseum({ g, Y, solids, interact, local, life, api, floors, 
   light(0xffd28a, 9, 14, 47.2, FB + 2.2, 30.6);
   light(0xffd28a, 5, 12, 56, FB + 3.4, 18.5);
   local('chars/character-male-c', 48, 31.9, Math.PI, [
-    ['Kategoria? …"Forse".', 'Category? Hmm. "Maybe". Everything down here is "Maybe".'],
-    ['La porta? Quale porta. Non c\'è porta.', 'The door? Which door. There is no door. (There is a door. It is open a crack. It is breathing.)'],
+    ['Kategoria? …"Forse".', 'Everything down here has a box and a label. I do like a label.'],
+    ['La porta? Quale porta. Non c\'è porta.', 'The door? Best leave that one. Something is sleeping down there.'],
     ['Delphine scende ogni sera. Con le spoone.', 'Delphine comes down every evening. With a bucket of spoons. I do not ask. I file.'],
   ], 'idle', { name: 'Oswaldo, Archivist', y: FB });
   // the other tooth, on a trolley
@@ -465,7 +465,7 @@ export function buildMuseum({ g, Y, solids, interact, local, life, api, floors, 
   // the door: open a crack
   const door = new THREE.Group(); { const d = box(2.0, 2.4, 0.1, 0x5a3b22); d.position.set(1.0, 1.2, 0); door.add(d); const kn = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 4), mat(GOLD)); kn.position.set(1.8, 1.1, -0.08); door.add(kn); }
   put(door, 50.2, FB, Z1 - T - 0.05, 0.9);
-  sign('STAFF ONLY.\nALSO, NO.', 51.2, FB + 2.75, Z1 - T - 0.08, Math.PI, 0.3, { bg: '#c8553d', fg: '#fbf3e4' });
+  sign('STAFF ONLY', 51.2, FB + 2.75, Z1 - T - 0.08, Math.PI, 0.3, { bg: '#c8553d', fg: '#fbf3e4' });
   life.push(t => { door.rotation.y = 0.9 + Math.sin(t * 0.5) * 0.05; }); // it's breathing
 
   // ================================================================ DOWN: the tunnel and the grotto
@@ -498,7 +498,7 @@ export function buildMuseum({ g, Y, solids, interact, local, life, api, floors, 
   // Delphine's corner
   block(43, 44.2, FC, FC + 0.7, 64.5, 65.5, 0x8a6b4e, L.C); put(spawn('furniture/stoolBar', { height: 0.6 }), 44.6, FC, 66.3);
   const spoons2 = bucket.clone(); put(spoons2, 44.9, FC, 64.2); solid(44.6, 45.2, 63.9, 64.5, L.C);
-  sign('THE ACTUAL EXHIBIT.\nPLEASE BE QUIET.\nHE IS SLEEPING.', 44, FC + 1.6, 63.2, Math.PI / 2 + 0.6, 0.3, { bg: '#fbf3e4', fg: '#6b3f7b' });
+  sign('PLEASE BE QUIET.\nHE IS SLEEPING.', 44, FC + 1.6, 63.2, Math.PI / 2 + 0.6, 0.3, { bg: '#fbf3e4', fg: '#6b3f7b' });
   const diary = box(0.35, 0.04, 0.26, 0x6b3f7b); put(diary, 43.5, FC + 0.72, 65, 0.3);
   interact.push({ obj: diary, label: "Read Delphine's notebook", range: 2.2, photo: "Delphine's notebook", act: () => say('Notebook', 'Day 3,412. He ate the spoons again. All of them. Then he did the happy noise. Told the town the tooth upstairs is plastic. Nobody must come looking. He is very shy, and very big, and mine. Well. The museum\'s.') });
 
@@ -562,7 +562,7 @@ export function buildMuseum({ g, Y, solids, interact, local, life, api, floors, 
       const needle = box(0.02, 0.2, 0.02, 0x2b2420); needle.position.set(LX0 + 0.07, fy + 2.15, CZ); g.add(needle);
       life.push(t => { needle.rotation.x = Math.sin(t * 0.25) * 1.2; });
     }
-    sign('THE LIFT\n(slow, like the train)', LX1 + 0.05, F0 + 2.95, CZ, Math.PI / 2, 0.26);
+    sign('THE LIFT', LX1 + 0.05, F0 + 2.95, CZ, Math.PI / 2, 0.26);
     STOPS.forEach(([fy, , short], i) => {
       const [ny, nlabel, nshort] = STOPS[(i + 1) % STOPS.length];
       const a = new THREE.Object3D(); put(a, LX0 + 0.3, fy + 1.15, CZ + 0.6);
@@ -575,7 +575,7 @@ export function buildMuseum({ g, Y, solids, interact, local, life, api, floors, 
   // ---------------------------------------------------------------- visitors walking about inside
   const NAMES_G = ['Lola', 'Teodoro', 'Pilar', 'Hugo', 'Marta', 'Quique'], NAMES_U = ['Sara', 'Iker', 'Cata', 'Leo'];
   const KEYS = ['chars/character-female-f', 'chars/character-male-b', 'chars/character-female-c', 'chars/character-male-d', 'chars/character-female-e', 'chars/character-male-f'];
-  const LINES = [['Ssst. Museo.', 'Shh. Museum voice.'], ['Il pesce Neville!', 'Have you seen Neville? The rain fish. He has a name.'], ['Lassù, la luna di scorta.', 'They park the spare moon on the roof. At night. Go up and see.'], ['Mille spoone…', 'One thousand two hundred and four spoons. I counted. It was one thousand two hundred and six.'], ['Che sciarpa lunga!', 'There is a scarf upstairs that comes in through a window. Nobody knows whose.'], ['Le ossa si muovono?', 'Did the bones just move? No. No, they did not.']];
+  const LINES = [['Ssst. Museo.', 'Shh. Museum voice.'], ['Il pesce Neville!', 'Have you seen Neville? The rain fish. He has a name.'], ['Lassù, la luna di scorta.', 'They park the spare moon on the roof. At night. Go up and see.'], ['Mille spoone…', 'So many spoons! Have you given one?'], ['Che sciarpa lunga!', 'There is a scarf upstairs that comes in through a window. Nobody knows whose.'], ['Le ossa si muovono?', 'I love the bones. I come every summer.']];
   const talkTo = (w, p) => { const l = LINES[p.i % LINES.length]; interact.push({ obj: w.obj, label: `Say hi to ${w.name}`, range: 2.6, height: 1.4, photo: w.name, act: () => { w.hold = 5; api.say(w.name, l[0], l[1]); } }); };
   const GN = { f0: [52, 14.6], f1: [45, 17.6], f2: [58.6, 17.6], a0: [48, 21.8, Math.atan2(4, 4)], a1: [56.2, 21.8, Math.atan2(-4, 4)], w0: [44.2, 24.5], w1: [44.2, 31, -Math.PI / 2], w2: [44.2, 37.2, -Math.PI / 2],
     s0: [48, 37.4, 0], s1: [52, 37.5, 0], s2: [56, 37.4, 0], e0: [59.4, 22.5], e1: [59.4, 26.2, Math.PI / 2], e2: [59.4, 30.8, Math.PI / 2], e3: [59.4, 35.4, Math.PI / 2] };

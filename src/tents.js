@@ -68,16 +68,16 @@ export function buildTents({ g, Y, solids, interact, local, api, life }) {
     // shelves of jars: "bottled futures"
     for (const s of [-1, 1]) { const sh = box(0.9, 0.05, 0.3, 0x8a6b4e); T.put(sh, s * 1.5, -1.6, 1.2); sh.rotation.y = T.door - s * 0.6;
       for (let k = 0; k < 3; k++) { const j = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.16, 8), new THREE.MeshLambertMaterial({ color: [0xf2c94c, 0x9fd8c8, 0xe0503f][k], transparent: true, opacity: 0.7 })); T.put(j, s * 1.5 + (k - 1) * 0.25 * (s > 0 ? 0.8 : 0.8), -1.6 + (k - 1) * 0.15 * s, 1.31); } }
-    const lbl = textSprite('BOTTLED FUTURES\n(do not shake)', { size: 0.13 }); T.put(lbl, 0, -2.2, 1.65);
+    const lbl = textSprite('BOTTLED FUTURES', { size: 0.13 }); T.put(lbl, 0, -2.2, 1.65);
     const [ox, oz] = T.world(0, -1.25);
     const ola = local('chars/character-female-c', ox, oz, T.door, [
-      ['Siediti. Dammi la mano. …Interessante.', 'Sit. Give me your hand. …Interesting. You have hands.'],
+      ['Siediti. Dammi la mano. …Interessante.', 'Sit, sit. Give me your hand. …Ah. A long journey. A good one.'],
       ['Vedo… una zuppa. Una zuppa importante.', 'I see… a soup. An important soup. Further down the line. Do not refuse the soup.'],
-      ['Il gatto sa tutto. Io so quasi tutto.', 'The cat knows everything. I know nearly everything. Between us we are never wrong about Tuesdays.'],
+      ['Il gatto sa tutto. Io so quasi tutto.', 'This is Luna. She helps me read the ball.'],
     ], 'sit', { name: 'Madame Ola', y: Y + 0.3, height: 1.6 });
     ola.face = false;
     const FORTUNES = ['You will see a moon you were not expecting. It will be parked.', 'A tortoise is carrying something for you. Be patient. Be very patient.', 'There is a soup in your future. Say yes to the soup.',
-      'Someone on this train has your other mitten.', 'You will be asked to count spoons. Lose count gracefully.', 'Something long and green is thinking about you, fondly, from under the bay.'];
+      'Someone on this train has your other mitten.', 'A new friend is waiting further down the line.', 'Something long and green is thinking about you, fondly, from under the bay.'];
     let fi = 0;
     const anchor = new THREE.Object3D(); T.put(anchor, 0, -0.5, 1.0);
     interact.push({ obj: anchor, label: 'Have your fortune told', range: 2.2, photo: "Madame Ola's crystal ball", act: () => {
@@ -99,7 +99,7 @@ export function buildTents({ g, Y, solids, interact, local, api, life }) {
     mirrorCheck = cam => { const on = cam.distanceTo(mw) < 7; mirror.visible = on; pane.visible = !on; };
     mirrorCheck(new THREE.Vector3(1e4, 0, 0));
     for (const s of [-1, 1]) { const orn = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), mat(0xc9a03a)); T.put(orn, s * 0.75, -2.0, 2.25); }
-    const note = textSprite('THE HALL OF MIRROR\n(we had a budget.\nit is a very good mirror.)', { size: 0.15 }); T.put(note, 1.25, -1.2, 1.5); note.rotation.y = T.door - 0.6;
+    const note = textSprite('THE HALL OF MIRROR\n(just the one)', { size: 0.15 }); T.put(note, 1.25, -1.2, 1.5); note.rotation.y = T.door - 0.6;
     // a queue rope, and a lizard admiring himself
     for (const s of [-1, 1]) { const p = box(0.06, 0.9, 0.06, 0xc9a03a); T.put(p, s * 0.9, -0.6, 0.45); }
     const rope = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.025, 4, 12, Math.PI), mat(0xc8553d)); T.put(rope, 0, -0.6, 0.85); rope.rotation.x = Math.PI; rope.scale.y = 0.25;
@@ -110,7 +110,7 @@ export function buildTents({ g, Y, solids, interact, local, api, life }) {
       const lab = textSprite(s < 0 ? 'TALL' : 'WIDE', { size: 0.13 }); T.put(lab, s * 1.85, -0.85, 0.2 + h + 0.15); lab.rotation.y = T.door - s * 1.0; }
     const [bx, bz] = T.world(1.3, 0.8);
     local('chars/character-male-d', bx, bz, T.door + Math.PI * 0.75, [
-      ['Uno specchio. Uno. Ma che specchio.', 'One mirror. One. But what a mirror. People come back every year to see if they have changed.'],
+      ['Uno specchio. Uno. Ma che specchio.', 'Just the one mirror, but it is a beauty. People come back every year to see how they have grown.'],
       ['Il drago? È una lucertola. Si piace molto.', 'The dragon? That is a lizard. He comes every day. He likes what he sees.'],
     ], 'idle', { name: 'Benito (mirror keeper)' });
     const anchor = new THREE.Object3D(); T.put(anchor, 0, -1.5, 1.2);
@@ -156,14 +156,13 @@ export function buildTents({ g, Y, solids, interact, local, api, life }) {
     const [mx, mz] = T.world(-1.2, -0.2);
     local('chars/character-male-g', mx, mz, T.door + 0.8, [
       ['Signore e signori! E crostacei!', 'Ladies and gentlemen! And crustaceans! The Smallest Circus! Mind the performers. They are small.'],
-      ['Geraldine attraversa la corda. Dal 2019.', 'Geraldine has been crossing the tightrope since 2019. She is halfway. It is very tense.'],
-      ['Il leone? Era un gatto. Se n\'è andato.', 'We had a lion. It was a cat. It left. Cats do that.'],
-    ], 'idle', { name: 'The Ringmaster' });
+      ['Geraldine attraversa la corda. Dal 2019.', 'That is Geraldine on the tightrope. She takes her time. We cheer every step.'],
+          ], 'idle', { name: 'The Ringmaster' });
     const anchor = new THREE.Object3D(); T.put(anchor, 0, -0.5, 0.6);
     let clapped = false;
     interact.push({ obj: anchor, label: 'Applaud', range: 2.6, photo: 'the Smallest Circus', act: () => {
       api.say('The Ringmaster', null, '(The crab bows. The lizard bows. Geraldine does not bow; she is concentrating.)');
-      if (!clapped) { clapped = true; api.fun('Watched the Smallest Circus', 'Gold tent, Cactus Bay. A crab on a ball, a lizard through a hoop, a tortoise halfway along a tightrope since 2019.'); }
+      if (!clapped) { clapped = true; api.fun('Watched the Smallest Circus', 'Gold tent, Cactus Bay. A crab on a ball, a lizard through a hoop, and a tortoise on a tightrope, taking her time.'); }
     } });
   }
   return { update: cam => mirrorCheck(cam) };

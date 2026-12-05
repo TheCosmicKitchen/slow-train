@@ -64,7 +64,7 @@ const api = {
   fun(title, text) { book.push({ kind: 'food', tag: 'Did', text: `<b>${title}</b> — ${text}` }); toast(`Scrapbook: <b>${title}</b>`); },
   rescue,
   // the museum lift: same spot, another floor
-  lift(fy, label, x, z) { player.fy = fy; if (x != null && !player.onTrain) { player.pos.x = STATION_X + x; player.pos.z = z; } toast(`The lift creaks to <b>${label}</b>. Slowly. Like the train.`); },
+  lift(fy, label, x, z) { player.fy = fy; if (x != null && !player.onTrain) { player.pos.x = STATION_X + x; player.pos.z = z; } toast(`The lift creaks gently up to <b>${label}</b>.`); },
   // the porter points: which window to look out of
   announce(side) {
     const el = $('look'); el.className = 'hud show ' + (side < 0 ? 'L' : side > 0 ? 'R' : 'C');
