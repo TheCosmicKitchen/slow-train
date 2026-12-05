@@ -29,6 +29,7 @@ const glowM = c => new THREE.MeshBasicMaterial({ color: c });
 function walkIn({ name, w = 5, d = 4, h = 3.4, wall, trim, stripe = 0xfbf8f1, inner, floor = 0xcdb48a, upstairs = false, hang }) {
   const g = new THREE.Group();
   const P = (o, x, y, z, ry = 0) => { o.position.set(x, y, z); o.rotation.y = ry; g.add(o); return o; };
+  const rod = (x, y0, z0, y1, z1, c = 0x2b2420) => { const r = box(0.035, 0.035, Math.hypot(y1 - y0, z1 - z0), c); r.rotation.x = Math.atan2(y1 - y0, z0 - z1); return P(r, x, (y0 + y1) / 2, (z0 + z1) / 2); };
   const innerC = inner ?? new THREE.Color(wall).lerp(new THREE.Color(0xfbf3e4), 0.55).getHex();
   P(box(w, 0.06, d, floor), 0, 0.03, d / 2);
   P(box(w, h, 0.3, wall), 0, h / 2, d - 0.15);
@@ -39,6 +40,10 @@ function walkIn({ name, w = 5, d = 4, h = 3.4, wall, trim, stripe = 0xfbf8f1, in
     P(box(0.5, h, 0.42, wall), s * (w / 2 - 0.25), h / 2, 0.21);
   }
   P(box(w, 0.9, 0.42, wall), 0, h - 0.45, 0.21);
+  // grounding: a darker painted base band round the outside, and a stone sill across the opening
+  const baseC = new THREE.Color(wall).multiplyScalar(0.72).getHex();
+  for (const s of [-1, 1]) { P(box(0.54, 0.5, 0.46, baseC), s * (w / 2 - 0.25), 0.25, 0.21); P(box(0.04, 0.5, d, baseC), s * (w / 2 + 0.01), 0.25, d / 2); }
+  P(box(w - 0.9, 0.05, 0.34, 0xe6dcc6), 0, 0.025, 0.05);
   P(box(w + 0.04, 0.12, 0.46, trim), 0, h - 0.95, 0.21);
   P(box(w - 0.6, 0.05, d - 0.6, innerC), 0, h - 0.92, d / 2); // ceiling
   const roofY = h;
@@ -47,8 +52,12 @@ function walkIn({ name, w = 5, d = 4, h = 3.4, wall, trim, stripe = 0xfbf8f1, in
   const N = Math.max(6, Math.round(w / 0.45)), sw = (w - 0.3) / N;
   for (let i = 0; i < N; i++) {
     const c = i % 2 ? stripe : trim, x = -w / 2 + 0.15 + sw * (i + 0.5);
-    const a = box(sw, 0.04, 1.3, c); a.rotation.x = 0.38; P(a, x, h - 1.25, -0.58);
+    const a = box(sw, 0.04, 1.3, c); a.rotation.x = -0.38; P(a, x, h - 1.25, -0.58);
     P(box(sw, 0.28, 0.03, c), x, h - 1.62, -1.18);
+  }
+  for (const s of [-1, 1]) { // iron arms holding the awning out from the wall
+    const ax = s * (w / 2 - 0.35); rod(ax, h - 1.9, 0.0, h - 1.5, -1.15);
+    P(box(0.12, 0.12, 0.05, 0x2b2420), ax, h - 1.9, 0.0);
   }
   // counter at the back, shelves behind it
   const counterZ = d - 1.55;
@@ -68,6 +77,10 @@ function walkIn({ name, w = 5, d = 4, h = 3.4, wall, trim, stripe = 0xfbf8f1, in
     const hs = textSprite(hang, { size: 0.36, bg: '#' + new THREE.Color(trim).getHexString(), fg: '#fbf8f1' }); const back = hs.clone();
     const hg = new THREE.Group(); hs.position.x = 0.005; hs.rotation.y = Math.PI / 2; back.position.x = -0.005; back.rotation.y = -Math.PI / 2; hg.add(hs, back);
     hg.position.set(w / 2 - 0.3, h - 0.55, -0.75); g.add(hg); g.userData.hang = hg;
+    P(box(0.14, 0.3, 0.04, 0x2b2420), w / 2 - 0.3, h - 0.3, -0.02);
+    rod(w / 2 - 0.3, h - 0.45, 0.0, h - 0.2, -0.55);
+    const half = Math.min(0.35, hs.geometry.parameters.width / 2 - 0.05), top = h - 0.55 + hs.geometry.parameters.height / 2;
+    for (const dz of [-half, half]) P(box(0.015, h - 0.2 - top, 0.015, 0x2b2420), w / 2 - 0.3, (h - 0.2 + top) / 2, -0.75 + dz);
   }
   let top = h + 0.25;
   if (upstairs) { // a flat upstairs: windows with shutters, a balcony, a roof with bumps

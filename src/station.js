@@ -11,6 +11,7 @@ import { buildMuseum } from './museum.js';
 import { buildShops, SHOP_KEYS } from './shops.js';
 import { buildTents, TENT_KEYS } from './tents.js';
 import { bakeStatic } from './bake.js';
+import { buildStreetscape } from './streetscape.js';
 
 export const STATION_KEYS = [...LIFE_KEYS, ...SHOP_KEYS, ...TENT_KEYS,
   'commercial/building-f', 'suburban/building-type-c', 'suburban/building-type-k',
@@ -88,8 +89,7 @@ export function buildStation(root, api) {
   drawClock(0, 'DEPARTS');
 
   // Fish cart on the platform
-  add(spawn('commercial/detail-parasol-b', { height: 2.8 }), 9, Y, 4.8);
-  add(spawn('furniture/tableRound', { height: 0.8 }), 9, Y, 4.8, 0, true);
+  add(spawn('commercial/detail-parasol-b', { height: 2.8 }), 9, Y, 4.8, 0, true); // has its own table
   add(spawn('food/tajine', { width: 0.45 }), 9, Y + 0.8, 4.8);
   add(spawn('food/fish', { width: 0.4 }), 9.4, Y + 0.8, 4.5, 1);
   add(spawn('food/coconut-half', { width: 0.22 }), 8.6, Y + 0.8, 5.1);
@@ -316,6 +316,7 @@ export function buildStation(root, api) {
   // Station Street: ten walk-in shops (src/shops.js)
   const { bakery, bakeSmoke, upperTop } = buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life, critter, rnd });
   const tents = buildTents({ g, Y, solids, interact, local, api, life });
+  const street = buildStreetscape({ g, Y, ST_Z });
   // crabs queueing at the Shell Exchange, with their savings
   for (let i = 0; i < 5; i++) { const c = critter(crab(), 'crab-wait', -23 - 1.8 + i * 0.55, Y, 8.85, -Math.PI / 2); c.scale.setScalar(0.9 + rnd() * 0.3); }
   for (const x of [-28, -10, 8, 27]) critter(crab(), 'crab', x, Y, 51.2, 0);
@@ -679,7 +680,7 @@ export function buildStation(root, api) {
       for (const f of spinners) f(t, dt);
       for (const f of life) f(t, dt);
       bakeSmoke(t);
-      if (cam) { camLocal.copy(cam); g.worldToLocal(camLocal); baked.cull(camLocal); tents.update(camLocal); }
+      if (cam) { camLocal.copy(cam); g.worldToLocal(camLocal); baked.cull(camLocal); tents.update(camLocal); street.update(); }
       crowd.update(dt, cam ? camLocal : null);
       kids.update(dt, null);
       museum.update(dt, cam ? camLocal : null);
