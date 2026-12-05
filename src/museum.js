@@ -408,8 +408,9 @@ export function buildMuseum({ g, Y, solids, interact, local, life, api, floors, 
   sign('MOON PARKING\n(nights only)', 49.5, F2 + 1.0, 35.0, Math.PI, 0.3);
   plaqueAt('MOON PARKING. The Spare Moon is brought up here at night so it can see the real one. They get on well.', 'Moon Parking', 49.5, F2 + 0.4, 37.3, 0);
   for (const x of [54, 56.2]) { const ch = new THREE.Group(); const s1 = box(0.6, 0.05, 1.2, 0x3d9ea8); s1.rotation.x = -0.15; s1.position.y = 0.35; ch.add(s1); const s2 = box(0.6, 0.05, 0.8, 0x3d9ea8); s2.position.set(0, 0.7, 0.75); s2.rotation.x = -1.0; ch.add(s2); put(ch, x, F2, 37); solid(x - 0.35, x + 0.35, 36.3, 38.1, L.R); }
-  local('chars/character-female-a', 54, 37.2, 0, [['Zzz… sole… zzz.', '(She is asleep in the sun, on the roof of a museum. She has the best job in Cactus Bay. She does not have a job.)']], 'sit', { name: 'Abuela Ines', y: F2 + 0.15, height: 1.6 }).face = false;
-  { const pole = box(0.08, 4, 0.08, 0xfbf3e4); put(pole, 42, F2 + 2, 14); const fl = textSprite('?', { size: 0.9, bg: '#6b3f7b', fg: '#fbf3e4' }); put(fl, 42.45, F2 + 3.6, 14, Math.PI / 2); life.push(t => { fl.rotation.y = Math.PI / 2 + Math.sin(t * 1.5) * 0.2; }); solid(41.8, 42.2, 13.8, 14.2, L.R); }
+  local('chars/character-female-f', 54, 37.2, 0, [['Zzz… sole… zzz.', '(She is asleep in the sun, on the roof of a museum. She has the best job in Cactus Bay. She does not have a job.)']], 'sit', { name: 'Abuela Ines', y: F2 + 0.15, height: 1.6 }).face = false;
+  local('chars/character-male-g', 55.4, 35.4, Math.PI * 0.85, [['Shh. Dorme. Io guardo il mare per lei.', 'Shh, she is sleeping. I watch the sea for both of us. Took the lift. Slow, like the train. Good.'], ['Il mostro? Stamattina. Ha sbadigliato.', 'The Bay Monster? This morning. He yawned. Do not tell Delphine, she will want a plaque.']], 'wheelchair-sit', { name: 'Abuelo Tito', y: F2, chair: 'chars/wheelchair-deluxe' });
+  { const pole = box(0.08, 4, 0.08, 0xfbf3e4); put(pole, 45, F2 + 2, 13.5); const fl = textSprite('?', { size: 0.9, bg: '#6b3f7b', fg: '#fbf3e4' }); put(fl, 45.45, F2 + 3.6, 13.5, Math.PI / 2); life.push(t => { fl.rotation.y = Math.PI / 2 + Math.sin(t * 1.5) * 0.2; }); solid(44.8, 45.2, 13.3, 13.7, L.R); }
   for (const [x, z] of [[45, 13.2], [57, 13.2], [63.2, 36], [40.8, 30], [47, 39.2]]) { put(spawn('nature/cactus_short', { height: 0.7 }), x, F2, z, x); }
   for (const [x, z, r] of [[44.2, Z0 + 0.2, 0], [53.5, Z0 + 0.2, 0.4], [X1 - 0.2, 33, 1.6]]) critter(gull(), 'gull-sit', x, F2 + 1.08, z, r);
 
@@ -539,18 +540,50 @@ export function buildMuseum({ g, Y, solids, interact, local, life, api, floors, 
     if (first) api.fun('Met the Bay Monster', 'Under the museum, under the sea wall, in a cave that glows. He is real. He is very big and very gentle. Delphine knows. We are not telling anyone.');
   } });
 
+
+  // ---------------------------------------------------------------- the lift (NW corner, all four storeys)
+  // A brass cage in a shaft at x 40.4..42.4, z 14.8..17.0, open to the east. Press the button: same spot, next floor.
+  {
+    const LX0 = 40.4, LX1 = 42.4, LZ0 = 14.8, LZ1 = 17.0, CX = 41.4, CZ = 15.9;
+    const STOPS = [[F0, 'the ground floor', 'GROUND'], [F1, 'the gallery', 'GALLERY'], [F2, 'the roof', 'ROOF'], [FB, 'the archive', 'ARCHIVE']];
+    const BRASS = 0xc9a03a;
+    for (const [fy] of STOPS) {
+      const lv = [fy - 0.5, fy + 1.5];
+      // side cages (north and south), with a grille of bars
+      for (const z of [LZ0, LZ1]) { block(LX0, LX1, fy, fy + 0.08, z - 0.05, z + 0.05, BRASS, lv); block(LX0, LX1, fy + 2.5, fy + 2.6, z - 0.05, z + 0.05, BRASS);
+        for (let x = LX0 + 0.1; x < LX1; x += 0.22) block(x - 0.015, x + 0.015, fy + 0.08, fy + 2.5, z - 0.015, z + 0.015, BRASS); }
+      for (const x of [LX1 - 0.05]) for (const z of [LZ0, LZ1]) block(x - 0.06, x + 0.06, fy, fy + 2.6, z - 0.06, z + 0.06, 0x8a6b4e, lv);
+      block(LX0, LX1, fy + 2.6, fy + 2.7, LZ0, LZ1, BRASS); // a canopy over each landing
+      block(LX0 + 0.05, LX1 - 0.05, fy + 0.005, fy + 0.03, LZ0 + 0.06, LZ1 - 0.06, 0x6b3f7b); // a little purple carpet
+      // the button and a floor dial
+      const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 10), new THREE.MeshBasicMaterial({ color: 0xff7a4a })); btn.rotation.z = Math.PI / 2; put(btn, LX0 + 0.06, fy + 1.15, CZ + 0.6);
+      block(LX0, LX0 + 0.04, fy + 1.0, fy + 1.3, CZ + 0.45, CZ + 0.75, BRASS);
+      const dial = new THREE.Mesh(new THREE.CircleGeometry(0.22, 14, 0, Math.PI), new THREE.MeshLambertMaterial({ color: CREAM, side: THREE.DoubleSide })); dial.rotation.y = Math.PI / 2; put(dial, LX0 + 0.05, fy + 2.15, CZ);
+      const needle = box(0.02, 0.2, 0.02, 0x2b2420); needle.position.set(LX0 + 0.07, fy + 2.15, CZ); g.add(needle);
+      life.push(t => { needle.rotation.x = Math.sin(t * 0.25) * 1.2; });
+    }
+    sign('THE LIFT\n(slow, like the train)', LX1 + 0.05, F0 + 2.95, CZ, Math.PI / 2, 0.26);
+    STOPS.forEach(([fy, , short], i) => {
+      const [ny, nlabel, nshort] = STOPS[(i + 1) % STOPS.length];
+      const a = new THREE.Object3D(); put(a, LX0 + 0.3, fy + 1.15, CZ + 0.6);
+      interact.push({ obj: a, label: `Lift: ${short} → ${nshort}`, range: 2.0, photo: 'the museum lift', act: () => api.lift(ny, nlabel, CX, CZ) });
+      sign(short, LX1 + 0.05, fy + 2.4, CZ, Math.PI / 2, 0.22, { bg: '#6b3f7b', fg: '#fbf3e4' });
+    });
+    local('chars/character-male-b', 43.3, 17.6, -Math.PI / 2, [['Ascensore! Su, giù, sotto. Mai di lato.', 'The lift! Up, down, under. Never sideways. I have asked.'], ['Costruito nel 1911. Per un pianoforte. Il pianoforte non è mai arrivato.', 'Built in 1911 for a piano. The piano never came. The lift stayed anyway. Good lift.']], 'idle', { name: 'Ramon (lift attendant)' });
+  }
+
   // ---------------------------------------------------------------- visitors walking about inside
   const NAMES_G = ['Lola', 'Teodoro', 'Pilar', 'Hugo', 'Marta', 'Quique'], NAMES_U = ['Sara', 'Iker', 'Cata', 'Leo'];
-  const KEYS = ['chars/character-female-a', 'chars/character-male-b', 'chars/character-female-c', 'chars/character-male-d', 'chars/character-female-e', 'chars/character-male-f'];
+  const KEYS = ['chars/character-female-f', 'chars/character-male-b', 'chars/character-female-c', 'chars/character-male-d', 'chars/character-female-e', 'chars/character-male-f'];
   const LINES = [['Ssst. Museo.', 'Shh. Museum voice.'], ['Il pesce Neville!', 'Have you seen Neville? The rain fish. He has a name.'], ['Lassù, la luna di scorta.', 'They park the spare moon on the roof. At night. Go up and see.'], ['Mille spoone…', 'One thousand two hundred and four spoons. I counted. It was one thousand two hundred and six.'], ['Che sciarpa lunga!', 'There is a scarf upstairs that comes in through a window. Nobody knows whose.'], ['Le ossa si muovono?', 'Did the bones just move? No. No, they did not.']];
   const talkTo = (w, p) => { const l = LINES[p.i % LINES.length]; interact.push({ obj: w.obj, label: `Say hi to ${w.name}`, range: 2.6, height: 1.4, photo: w.name, act: () => { w.hold = 5; api.say(w.name, l[0], l[1]); } }); };
   const GN = { f0: [52, 14.6], f1: [45, 17.6], f2: [58.6, 17.6], a0: [48, 21.8, Math.atan2(4, 4)], a1: [56.2, 21.8, Math.atan2(-4, 4)], w0: [44.2, 24.5], w1: [44.2, 31, -Math.PI / 2], w2: [44.2, 37.2, -Math.PI / 2],
     s0: [48, 37.4, 0], s1: [52, 37.5, 0], s2: [56, 37.4, 0], e0: [59.4, 22.5], e1: [59.4, 26.2, Math.PI / 2], e2: [59.4, 30.8, Math.PI / 2], e3: [59.4, 35.4, Math.PI / 2] };
   const GE = ['f1-f0', 'f0-f2', 'f1-w0', 'w0-a0', 'f0-a0', 'f0-a1', 'f2-a1', 'a1-e0', 'f2-e0', 'e0-e1', 'e1-e2', 'e2-e3', 'e3-s2', 's2-s1', 's1-s0', 's0-w2', 'w2-w1', 'w1-w0', 'a0-s0', 'a1-s2'];
-  const UN = { g0: [43.4, 15.4], g1: [48.5, 15.0, Math.PI], g2: [54.5, 15.0, Math.PI], g3: [57.4, 17.2, 0], g4: [43.6, 22, -Math.PI / 2], g5: [43.6, 29, -Math.PI / 2], g6: [43.6, 36.6], g7: [50.5, 37.2, Math.PI], g8: [57, 37.2, Math.PI], g9: [59.8, 36.2], g10: [59.8, 26, -Math.PI / 2], g11: [59.8, 19.4] };
+  const UN = { g0: [44.2, 15.4], g1: [48.5, 15.0, Math.PI], g2: [54.5, 15.0, Math.PI], g3: [57.4, 17.2, 0], g4: [43.6, 22, -Math.PI / 2], g5: [43.6, 29, -Math.PI / 2], g6: [43.6, 36.6], g7: [50.5, 37.2, Math.PI], g8: [57, 37.2, Math.PI], g9: [59.8, 36.2], g10: [59.8, 26, -Math.PI / 2], g11: [59.8, 19.4] };
   const UE = ['g0-g1', 'g1-g2', 'g2-g3', 'g0-g4', 'g4-g5', 'g5-g6', 'g6-g7', 'g7-g8', 'g8-g9', 'g9-g10', 'g10-g11', 'g11-g3'];
-  const crowdG = makeCrowd(g, { y: F0, nodes: GN, edges: GE, rand: rnd, talk: talkTo, people: NAMES_G.map((name, i) => ({ key: KEYS[i % KEYS.length], name, i })) });
-  const crowdU = makeCrowd(g, { y: F1, nodes: UN, edges: UE, rand: rnd, talk: talkTo, people: NAMES_U.map((name, i) => ({ key: KEYS[(i + 3) % KEYS.length], name, i: i + 2 })) });
+  const crowdG = makeCrowd(g, { y: F0, nodes: GN, edges: GE, rand: rnd, talk: talkTo, people: NAMES_G.map((name, i) => ({ key: KEYS[i % KEYS.length], name, i, chair: i === 2 ? 'chars/wheelchair' : undefined })) });
+  const crowdU = makeCrowd(g, { y: F1, nodes: UN, edges: UE, rand: rnd, talk: talkTo, people: NAMES_U.map((name, i) => ({ key: KEYS[(i + 3) % KEYS.length], name, i: i + 2, chair: i === 1 ? 'chars/wheelchair-power' : undefined })) });
 
   return {
     update(dt, camLocal) { camC = camLocal; crowdG.update(dt, camLocal); crowdU.update(dt, camLocal); },

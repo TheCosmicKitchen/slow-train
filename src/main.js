@@ -54,6 +54,8 @@ const api = {
   eat(name, where) { if (state.eaten.has(name)) return say('You', null, `Already had the ${name}. Still thinking about it.`); state.eaten.add(name); book.push({ kind: 'food', tag: 'Ate', text: `<b>${name}</b> — ${where}` }); toast(`Scrapbook: ate <b>${name}</b>`); },
   fun(title, text) { book.push({ kind: 'food', tag: 'Did', text: `<b>${title}</b> — ${text}` }); toast(`Scrapbook: <b>${title}</b>`); },
   rescue,
+  // the museum lift: same spot, another floor
+  lift(fy, label, x, z) { player.fy = fy; if (x != null && !player.onTrain) { player.pos.x = STATION_X + x; player.pos.z = z; } toast(`The lift creaks to <b>${label}</b>. Slowly. Like the train.`); },
   // the porter points: which window to look out of
   announce(side) {
     const el = $('look'); el.className = 'hud show ' + (side < 0 ? 'L' : side > 0 ? 'R' : 'C');

@@ -177,7 +177,7 @@ vig('sledding', { biome: 'snow', w: 2, z: [20, 30], clear: 16,
   build(r, b) {
     const g = new THREE.Group(), s = Math.sign(b.z);
     const hill = new THREE.Mesh(new THREE.ConeGeometry(14, 9, 7), flat(0xf4f8fb)); hill.position.set(b.x, 4.5, b.z + s * 8); g.add(hill);
-    const sled = spawn('holiday/sled', { length: 1.6 }), kid = char('chars/character-female-a', 1.0, 'sit'); kid.obj.position.y = 0.2; sled.add(kid.obj); g.add(sled);
+    const sled = spawn('holiday/sled', { length: 1.6 }), kid = char('chars/character-female-e', 1.0, 'sit'); kid.obj.position.y = 0.2; sled.add(kid.obj); g.add(sled);
     let t = 0;
     return { g, tick(dt) { t += dt; const k = (t * 0.25) % 1, a = 1.2; const rr = 1 + k * 13; sled.position.set(b.x + Math.cos(a) * rr, Math.max(0, 9 - k * 9 * 1.05) * (1 - k) + 0.05, b.z + s * 8 - s * Math.sin(a) * rr); sled.rotation.y = s > 0 ? -a : a; kid.mixer?.update(dt); } };
   } });
@@ -212,7 +212,7 @@ vig('wreck', { biome: 'sea', w: 1.5, side: -1, z: [22, 30], clear: 14, quip: ['A
   } });
 
 export const WINDOW_KEYS = [
-  'chars/character-male-a', 'chars/character-male-d', 'chars/character-male-e', 'chars/character-male-f', 'chars/character-female-a', 'chars/character-female-c', 'chars/character-female-d', 'chars/character-female-e', 'chars/character-worker',
+  'chars/character-male-a', 'chars/character-male-d', 'chars/character-male-e', 'chars/character-male-f', 'chars/character-female-c', 'chars/character-female-d', 'chars/character-female-e', 'chars/character-worker',
   'nature/tent_detailedOpen', 'nature/campfire_logs', 'nature/crops_wheatStageB', 'nature/lily_large', 'nature/canoe', 'nature/mushroom_redGroup', 'nature/tree_palmTall', 'nature/statue_head',
   'suburban/building-type-c', 'commercial/detail-parasol-a',
   'train/train-diesel-a', 'train/train-carriage-container-red', 'train/train-carriage-lumber', 'train/train-carriage-tank', 'train/train-carriage-container-blue', 'train/train-carriage-coal', 'train/train-carriage-container-green', 'train/train-carriage-box', 'train/train-carriage-flatbed-wood',
@@ -339,7 +339,7 @@ function buildViaduct() {
     const arch = new THREE.Mesh(new THREE.TorusGeometry(8.8, 0.9, 5, 12, Math.PI), stone); arch.position.set(x, -9.5, 0); g.add(arch);
   }
   // skaters on the frozen lake, very small, very far down
-  const skaters = [0, 1, 2, 3].map(i => { const c = char(['chars/character-female-c', 'chars/character-male-d', 'chars/character-female-a', 'chars/character-male-a'][i], 1.6, 'idle'); c.i = i; g.add(c.obj); return c; });
+  const skaters = [0, 1, 2, 3].map(i => { const c = char(['chars/character-female-c', 'chars/character-male-d', 'chars/character-female-e', 'chars/character-male-a'][i], 1.6, 'idle'); c.i = i; g.add(c.obj); return c; });
   const sign = textSprite("HEDDA'S VIADUCT\n(she is very proud)", { size: 0.9 }); sign.position.set(x0 - 2, 3.4, -3.2); sign.rotation.y = -Math.PI / 2; g.add(sign);
   let t = 0;
   g.userData.tick = dt => { t += dt; skaters.forEach(c => { const a = t * 0.5 + c.i * 1.6, rr = 14 + c.i * 5; c.obj.position.set(x0 + L / 2 + Math.cos(a) * rr, -depth + 0.05, 34 + Math.sin(a) * rr * 0.6); c.obj.rotation.y = -a; c.mixer?.update(dt); }); };

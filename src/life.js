@@ -15,7 +15,16 @@ export const LIFE_KEYS = [
   'furniture/cardboardBoxOpen', 'furniture/pottedPlant', 'furniture/stoolBar',
   'pirate/crate', 'commercial/detail-parasol-a', 'food/fries', 'pirate/boat-row-large', 'pirate/bottle',
   'holiday/rocks-small',
+  'chars/wheelchair', 'chars/wheelchair-power', 'chars/wheelchair-deluxe',
 ];
+
+// Put a character in a wheelchair. The chair goes inside the character's scaled model so they share units,
+// and the character uses the pack's own wheelchair animations (never a walk cycle).
+export function seatInChair(c, chairKey = 'chars/wheelchair') {
+  const inner = c.children[0];
+  const chair = spawn(chairKey, { scale: 1, ground: false });
+  inner.add(chair); c.userData.chair = chair; return chair;
+}
 
 const MATS = new Map();
 export const mat = c => { if (!MATS.has(c)) MATS.set(c, new THREE.MeshLambertMaterial({ color: c, flatShading: true })); return MATS.get(c); };
@@ -234,7 +243,8 @@ export function makeCrowd(parent, { y, nodes, edges, people, rand, talk }) {
     const anims = c.userData.animations || [];
     const mixer = new THREE.AnimationMixer(c.children[0]);
     const act = n => mixer.clipAction(THREE.AnimationClip.findByName(anims, n) || anims[0]);
-    const w = { obj: c, mixer, walk: act(p.run ? 'sprint' : 'walk'), idle: act('idle'), from: start, to: start, pause: rand() * 4, speed: p.run ? 2.2 : 0.85 + rand() * 0.3, v: 0, cur: null, name: p.name, look: null };
+    if (p.chair) seatInChair(c, p.chair);
+    const w = { obj: c, mixer, walk: act(p.chair ? 'wheelchair-move-forward' : p.run ? 'sprint' : 'walk'), idle: act(p.chair ? 'wheelchair-sit' : 'idle'), from: start, to: start, pause: rand() * 4, speed: p.run ? 2.2 : 0.85 + rand() * 0.3, v: 0, cur: null, name: p.name, look: null };
     w.walk.timeScale = w.speed / 1.25;
     mixer.update(rand() * 2);
     walkers.push(w);
