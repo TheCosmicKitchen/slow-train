@@ -162,7 +162,13 @@ export function createWorld(root, hooks = NO_HOOKS) {
     const want = new Set();
     for (const [a, b] of centers) for (let i = Math.floor(a / CH); i <= Math.floor(b / CH); i++) want.add(i);
     for (const i of want) if (!chunks.has(i)) chunks.set(i, buildChunk(i));
-    for (const [i, g] of chunks) if (!want.has(i)) { root.remove(g); chunks.delete(i); }
+    for (const [i, g] of chunks) if (!want.has(i)) { root.remove(g); chunks.delete(i); free(g); }
+  }
+  function free(g) {
+    g.traverse(o => {
+      if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose();
+      if (o.material?.map?.isCanvasTexture) { o.material.map.dispose(); o.material.dispose(); } // text signs own theirs
+    });
   }
   return { update };
 }

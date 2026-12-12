@@ -28,7 +28,7 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 const hemi = new THREE.HemisphereLight(0xfff4e0, 0x8a7a60, 1.6); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffefd2, 2.2);
 sun.castShadow = true; sun.shadow.mapSize.set(PS1 ? 1024 : 2048, PS1 ? 1024 : 2048);
-Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 160 });
+Object.assign(sun.shadow.camera, { left: -28, right: 28, top: 28, bottom: -28, near: 1, far: 140 }); // PS1 fog hides shadows past ~30 m anyway
 sun.shadow.bias = -0.0005;
 scene.add(sun, sun.target);
 
@@ -79,6 +79,32 @@ const api = {
   },
 };
 const station = buildStation(worldRoot, api);
+// Lamp pool. Three.js rebuilds every shader in the scene whenever the number of lights changes, which froze the game for
+// half a second each time the town came into view. So the town's point lights are taken out and replaced by a fixed
+// pool that always exists: each frame the pool moves to the few lamps nearest you and copies their colour and strength.
+const LAMPS = [], POOL = [];
+{
+  station.group.updateMatrixWorld(true);
+  const found = []; station.group.traverse(o => { if (o.isPointLight) found.push(o); });
+  for (const l of found) { const parent = l.parent; parent.remove(l); LAMPS.push({ l, parent, at: l.position.clone() }); }
+  for (let i = 0; i < 4; i++) { const p = new THREE.PointLight(0xffffff, 0, 1, 1.5); scene.add(p); POOL.push(p); }
+}
+const lampTmp = new THREE.Vector3();
+function updateLamps(cam) {
+  const shown = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+  const near = [];
+  if (station.group.visible) for (const L of LAMPS) {
+    if (!shown(L.parent) || L.l.intensity <= 0) continue;
+    L.parent.localToWorld(lampTmp.copy(L.at));
+    const d = lampTmp.distanceTo(cam) - L.l.distance;
+    if (d < 25) near.push({ L, d, x: lampTmp.x, y: lampTmp.y, z: lampTmp.z });
+  }
+  near.sort((a, b) => a.d - b.d);
+  POOL.forEach((p, i) => { const n = near[i];
+    if (!n) { p.intensity = 0; return; }
+    p.position.set(n.x, n.y, n.z); p.color.copy(n.L.l.color); p.distance = n.L.l.distance; p.decay = n.L.l.decay;
+    p.intensity = n.L.l.intensity * THREE.MathUtils.clamp(1 - n.d / 25, 0, 1); }); // fades out with distance, so a swap doesn't pop
+}
 const windowScript = createWindow(worldRoot, api);
 // warm lamps in the carriage, noticeable in the tunnel
 const carLamp = new THREE.PointLight(0xffc27a, 0, 14, 1.5); carLamp.position.set(0, CAR.floor + 2.3, 0); train.car.add(carLamp);
@@ -418,22 +444,31 @@ let clockT = 0, bob = 0, moving = false, lastClockDraw = -1;
 const skyCol = new THREE.Color(BIOMES.forest.sky), want = new THREE.Color(), tunnelCol = new THREE.Color(0x14110f);
 let fogFar = 300, underT = 0;
 
-function frame() {
-  const dt = Math.min(timer.getDelta(), 0.05);
+// frame profiler: window.__prof holds per-section ms totals, frame count and the slowest frames (always on, it's cheap)
+const PROF = window.__prof = { n: 0, sec: {}, long: [], reset() { this.n = 0; this.sec = {}; this.long = []; } };
+let profT = 0, profF = 0, profCur = null;
+const prof = name => { const t = performance.now(); if (profCur) PROF.sec[profCur] = (PROF.sec[profCur] || 0) + t - profT; if (profCur) profF[profCur] = t - profT; profCur = name; profT = t; };
+function frame() { tick(); requestAnimationFrame(frame); }
+window.__tick = (dtFixed) => tick(dtFixed); // profiling: step one frame by hand
+function tick(dtFixed) {
+  const frameStart = performance.now(); profF = {}; profCur = null; prof('move');
+  const dt = dtFixed ?? Math.min(timer.getDelta(), 0.05);
   clockT += dt;
   stepTrain(dt);
   movePlayer(dt);
   moving = !player.ride && (keys.has('KeyW') || keys.has('KeyS') || keys.has('KeyA') || keys.has('KeyD'));
   if (moving) bob += dt * 9;
 
-  worldRoot.position.x = -dist;
+  prof('world'); worldRoot.position.x = -dist;
   const tx = cameraTrackX();
-  world.update(player.onTrain ? [[dist - 160, dist + 300]] : [[dist - 160, dist + 300], [player.pos.x - 160, player.pos.x + 200]]);
-  windowScript.update(dt, dist, tx, skyCol);
+  // only as far as the fog lets you see (PS1 fog ends at 190 m): every chunk is ~100 objects to update and cull each frame
+  const AHEAD = PS1 ? 210 : 300, BEHIND = PS1 ? 110 : 160;
+  world.update(player.onTrain ? [[dist - BEHIND, dist + AHEAD]] : [[dist - BEHIND, dist + AHEAD], [player.pos.x - BEHIND, player.pos.x + AHEAD * 0.7]]);
+  prof('window'); windowScript.update(dt, dist, tx, skyCol);
   const dark = windowScript.darkness(tx);
   // the town only exists (drawn, animated) when the train or you are near it
   station.group.visible = Math.abs(tx - STATION_X) < 400 || Math.abs(dist - STATION_X) < 400;
-  if (station.group.visible) station.tick(clockT, dt, camera.position);
+  prof('station'); if (station.group.visible) station.tick(clockT, dt, camera.position); prof('misc');
   placeCamera();
   // photo mode for screenshots: window.__cam = { p: [x,y,z], t: [x,y,z] } (scene coords, train at origin)
   if (window.__cam) { camera.position.set(...window.__cam.p); camera.lookAt(...window.__cam.t); }
@@ -474,8 +509,8 @@ function frame() {
   sun.target.position.set(sx, 0, sz);
   if ((shadowTick++ & 1) === 0) renderer.shadowMap.needsUpdate = true;
 
-  // NPCs
-  const camW = camera.position;
+  updateLamps(camera.position);
+  prof('npcs'); const camW = camera.position;
   for (const n of npcs) {
     if (!n.hiddenUntilRescue) {
       n.obj.getWorldPosition(tmp);
@@ -494,13 +529,13 @@ function frame() {
     }
   }
 
-  target = bookOpen || player.ride ? null : scanTargets();
+  prof('interact'); target = bookOpen || player.ride ? null : scanTargets();
   if (subTimer > 0 && (subTimer -= dt) <= 0) $('subtitle').classList.remove('show');
   updateHUD();
 
-  ps1.render(scene, camera);
+  prof('render'); ps1.render(scene, camera); prof(null);
+  { const ft = performance.now() - frameStart; PROF.n++; if (ft > 25) { PROF.long.push({ ms: +ft.toFixed(1), t: +clockT.toFixed(1), ...Object.fromEntries(Object.entries(profF).map(([k, v]) => [k, +v.toFixed(1)])) }); if (PROF.long.length > 60) PROF.long.shift(); } }
   if (photoPending) { photoPending = false; takePhoto(); }
-  requestAnimationFrame(frame);
 }
 
 // ---------------------------------------------------------------- start
@@ -512,8 +547,21 @@ $('start').addEventListener('click', () => {
   say(PORTER, null, '🔔 Welcome aboard the Slow Train! Sights on this stretch: ' + SIGHTS.map(b => b.sight).join(', ') + '. I will tell you which side. Next stop: Cactus Bay.');
 });
 window.__trip = { station, renderer, get dist() { return dist; }, set dist(v) { dist = v; }, player, get phase() { return phase; }, set stopTimer(v) { stopTimer = v; }, camera, scene, STATION_X };
+// compile every shader now, behind the loading screen, with the town showing, instead of mid-ride
+// Warm-up render, behind the loading screen: everything in the town drawn once (culling off, hidden things shown), into
+// a tiny target. That compiles every shader and uploads every mesh and sign texture now, not in the first second you see the town.
+crunch(scene); // sharp texels first: changing a texture's filters re-uploads it, so do it before the warm-up uploads everything
+{
+  const t0 = performance.now(), culled = [], hidden = [];
+  station.group.traverse(o => { if (!o.visible) { hidden.push(o); o.visible = true; } if (o.isMesh && o.frustumCulled) { culled.push(o); o.frustumCulled = false; } });
+  const rt = new THREE.WebGLRenderTarget(64, 64);
+  renderer.setRenderTarget(rt); renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); renderer.setRenderTarget(null);
+  rt.dispose();
+  for (const o of hidden) o.visible = false; for (const o of culled) o.frustumCulled = true;
+  console.log('warm-up:', renderer.info.programs.length, 'shaders,', renderer.info.memory.textures, 'textures,', Math.round(performance.now() - t0) + ' ms');
+}
 requestAnimationFrame(frame);
-crunch(scene); setInterval(() => crunch(scene), 4000); // new chunks along the line get sharp texels too
+setInterval(() => crunch(scene), 4000); // new chunks along the line get sharp texels too
 
 // Hero-shot helper (needs `node serve.mjs`): __shoot('name', dist, [x,y,z], [x,y,z]) with camera and target in TRACK space.
 // Parks the train at `dist`, waits for the world to load, renders at 1920 wide and saves shots/name.png.

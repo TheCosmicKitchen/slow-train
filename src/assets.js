@@ -46,6 +46,7 @@ export async function loadAll(keys, onProgress) {
       for (const m of mats) if ('metalness' in m) { m.metalness = 0; m.roughness = 1; }
       for (const m of mats) if (m.map) { m.map.magFilter = THREE.NearestFilter; m.map.minFilter = THREE.NearestFilter; m.map.generateMipmaps = false; }
     });
+    scene.traverse(o => { if (o.geometry) o.geometry.userData.shared = true; });
     templates.set(key, { scene, animations, box: new THREE.Box3().setFromObject(scene) });
     onProgress?.(++done, keys.length);
   }));

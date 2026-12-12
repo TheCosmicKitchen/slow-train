@@ -13,7 +13,14 @@ const PLAIN = new Set(['MeshLambertMaterial', 'MeshBasicMaterial', 'MeshStandard
 const look = m => [m.type, m.color?.getHex(), m.emissive?.getHex(), m.map?.uuid, m.side, m.flatShading, m.vertexColors, m.opacity, m.alphaTest, m.depthWrite, m.depthTest, m.fog, m.toneMapped, m.wireframe, m.roughness, m.metalness].join(',');
 const state = m => [m.color?.getHex(), m.emissive?.getHex(), m.opacity, m.visible].join(',');
 
-export function bakeStatic(root, { keep = [], simulate, steps = 48, cell = 16, smallShadow = 0.22 } = {}) {
+// Plain colour, no texture: the colour can live in the vertices instead, so every such mesh in a cell shares one batch
+// whatever its colour (that's most of the town: boxes, cylinders and cones in a hundred shades).
+const VC_TYPES = new Set(['MeshLambertMaterial', 'MeshBasicMaterial']);
+const isBlack = c => !c || (c.r === 0 && c.g === 0 && c.b === 0);
+const paintable = m => VC_TYPES.has(m.type) && !m.map && !m.emissiveMap && isBlack(m.emissive) && !m.alphaTest && m.depthWrite && m.depthTest && !m.wireframe;
+const vcMats = new Map();
+const vcMat = m => { const k = [m.type, m.side, m.flatShading, m.fog].join(','); if (!vcMats.has(k)) vcMats.set(k, new THREE[m.type]({ vertexColors: true, side: m.side, flatShading: m.flatShading, fog: m.fog })); return vcMats.get(k); };
+export function bakeStatic(root, { keep = [], simulate, steps = 48, cell = 24, smallShadow = 0.22 } = {}) {
   const t0 = performance.now();
   root.updateMatrixWorld(true);
   const shown = o => { for (let p = o; p && p !== root.parent; p = p.parent) if (!p.visible) return false; return true; };
@@ -47,9 +54,10 @@ export function bakeStatic(root, { keep = [], simulate, steps = 48, cell = 16, s
     const cast = o.castShadow && sphere.radius >= smallShadow; // tiny props don't need to cast
     local.multiplyMatrices(inv, o.matrixWorld);
     const c = sphere.center.clone(); root.worldToLocal(c);
-    const attrs = ['position', 'normal', 'uv', 'color'].filter(a => geo.attributes[a]).join('+');
-    const key = `${look(m)}|${Math.floor(c.x / cell)},${Math.floor(c.z / cell)},${Math.floor(c.y / cell)}|${cast}|${o.receiveShadow}|${attrs}|${!!geo.index}`;
-    if (!groups.has(key)) groups.set(key, { mat: m, cast, recv: o.receiveShadow, items: [] });
+    const vc = paintable(m) && (!m.vertexColors || geo.attributes.color);
+    const attrs = vc ? 'vc' : ['position', 'normal', 'uv', 'color'].filter(a => geo.attributes[a]).join('+');
+    const key = `${vc ? 'VC,' + [m.type, m.side, m.flatShading, m.fog].join(',') : look(m)}|${Math.floor(c.x / cell)},${Math.floor(c.z / cell)},${Math.floor(c.y / cell)}|${cast}|${o.receiveShadow}|${attrs}|${!!geo.index}`;
+    if (!groups.has(key)) groups.set(key, { mat: vc ? vcMat(m) : m, vc, cast, recv: o.receiveShadow, items: [] });
     groups.get(key).items.push({ o, mat4: local.clone(), neg: local.determinant() < 0 });
   }
 
@@ -60,7 +68,12 @@ export function bakeStatic(root, { keep = [], simulate, steps = 48, cell = 16, s
     const geos = [];
     for (const it of gr.items) {
       const src = it.o.geometry, g2 = new THREE.BufferGeometry();
-      for (const a of ['position', 'normal', 'uv', 'color']) if (src.attributes[a]) g2.setAttribute(a, src.attributes[a].clone());
+      for (const a of gr.vc ? ['position', 'normal'] : ['position', 'normal', 'uv', 'color']) if (src.attributes[a]) g2.setAttribute(a, src.attributes[a].clone());
+      if (gr.vc) { // the material's colour, times any vertex colours the mesh already had
+        const n = src.attributes.position.count, col = new Float32Array(n * 3), mc = it.o.material.color, sc = it.o.material.vertexColors ? src.attributes.color : null;
+        for (let k = 0; k < n; k++) { col[k * 3] = mc.r * (sc ? sc.getX(k) : 1); col[k * 3 + 1] = mc.g * (sc ? sc.getY(k) : 1); col[k * 3 + 2] = mc.b * (sc ? sc.getZ(k) : 1); }
+        g2.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      }
       if (src.index) g2.setIndex(src.index.clone());
       if (!g2.attributes.normal) g2.computeVertexNormals();
       g2.applyMatrix4(it.mat4);
@@ -75,6 +88,9 @@ export function bakeStatic(root, { keep = [], simulate, steps = 48, cell = 16, s
     for (const it of gr.items) it.o.parent?.remove(it.o);
     merged += gr.items.length; made++;
   }
+  // 4b. what's left live but never moved keeps its matrix as it is (no recomposing it from position/rotation/scale every frame)
+  let frozen = 0;
+  for (const [o, s] of snap) if (!s.moved && o.parent && !pinned.has(o)) { o.updateMatrix(); o.matrixAutoUpdate = false; frozen++; }
   // 5. empty groups left behind stop updating their matrices every frame
   const empties = [];
   root.traverse(o => { if (o !== root && !o.isMesh && !o.isLight && o.children.length === 0 && !pinned.has(o) && o.type === 'Group') empties.push(o); });
@@ -84,7 +100,7 @@ export function bakeStatic(root, { keep = [], simulate, steps = 48, cell = 16, s
   for (const [o, s] of snap) if (s.moved && s.v) { let top = o; while (top.parent && top.parent !== root) top = top.parent; if (top.parent === root && !pinned.has(top) && top.visible) movers.set(top, true); }
   const box = new THREE.Box3(), sph = new THREE.Sphere();
   const far = [...movers.keys()].map(o => { box.setFromObject(o); box.getBoundingSphere(sph); const c = sph.center.clone(); root.worldToLocal(c); return { o, off: c.sub(o.position), r: sph.radius }; }).filter(m => m.r < 8);
-  const stats = { merged, into: made, live: snap.size - merged, skipped, movers: far.length, ms: Math.round(performance.now() - t0) };
+  const stats = { merged, into: made, live: snap.size - merged, frozen, skipped, movers: far.length, ms: Math.round(performance.now() - t0) };
   console.info('bakeStatic', stats);
   // call every frame with the camera in root space
   const tmp = new THREE.Vector3();

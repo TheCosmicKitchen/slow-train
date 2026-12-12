@@ -9,7 +9,7 @@ import * as THREE from 'three';
 const Q = new URLSearchParams(location.search);
 export const PS1 = !Q.has('hd');
 export const LINES = Math.max(120, +(Q.get('px') || 270));
-const AFFINE = 0.55; // 0 = perspective-correct, 1 = full PS1 swim (too much on our big ground quads)
+const AFFINE = 0; // affine "swim" off: on big floor quads it made the ground swirl as you moved (nauseating). Snapping and dither stay.
 
 // Patch the shared shader chunks once, before anything compiles.
 export function installPS1Chunks(aspect) {

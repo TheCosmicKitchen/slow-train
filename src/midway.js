@@ -56,7 +56,7 @@ export function buildMidway({ g, Y, solids, floors, interact, local, api, life }
   put(box(1.8, 1.24, 0.06, 0x2b2420), TX, Y + 0.67, Z1 - 0.48);
   const cans = [];
   [[-0.24, 0], [0, 0], [0.24, 0], [-0.12, 1], [0.12, 1], [0, 2]].forEach(([dx, row], i) => {
-    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.22, 8), mat([0xc9ccd1, 0xe0b040, 0x3d9ea8][i % 3])); c.castShadow = true;
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.22, 8), mat([0xc9ccd1, 0xe0b040, 0x3d9ea8][i % 3])); c.castShadow = true; c.userData.noBake = true; // they only move when you throw
     const base = new THREE.Vector3(TX + dx, Y + 1.44 + row * 0.22, Z1 - 0.3); c.position.copy(base); g.add(c); cans.push([c, base, i]);
   });
   let canT = -1, throws = 0;
