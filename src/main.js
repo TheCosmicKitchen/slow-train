@@ -66,6 +66,9 @@ const api = {
   eat(name, where) { if (state.eaten.has(name)) return say('You', null, `Already had the ${name}. Still thinking about it.`); state.eaten.add(name); book.push({ kind: 'food', tag: 'Ate', text: `<b>${name}</b> — ${where}` }); toast(`Scrapbook: ate <b>${name}</b>`); },
   fun(title, text) { book.push({ kind: 'food', tag: 'Did', text: `<b>${title}</b> — ${text}` }); toast(`Scrapbook: <b>${title}</b>`); },
   rescue,
+  // ride something: r.eye() gives the station-local eye position each frame, or null when it is over; then you step off at r.exit [x, fy, z]
+  ride(r) { if (player.onTrain || player.ride) return false; player.ride = r; if (r.yaw != null) { player.yaw = r.yaw; player.pitch = 0; } return true; },
+  get riding() { return !!player.ride; },
   // the museum lift: same spot, another floor
   lift(fy, label, x, z) { player.fy = fy; if (x != null && !player.onTrain) { player.pos.x = STATION_X + x; player.pos.z = z; } toast(`The lift creaks gently up to <b>${label}</b>.`); },
   // the porter points: which window to look out of
@@ -233,6 +236,11 @@ function pushOut(p, boxes, fy = CAR.floor) {
 const doorCorridor = () => ({ x0: dist + DOOR.x0 + 0.25, x1: dist + DOOR.x1 - 0.25, z0: CAR.W / 2 - 0.4, z1: 2.2 });
 
 function movePlayer(dt) {
+  if (player.ride) {
+    const e = player.ride.eye(dt);
+    if (e) { player.pos.x = STATION_X + e.x; player.pos.z = e.z; player.fy = e.y - EYE; if (player.ride.face) player.yaw = player.ride.face(); return; }
+    const [x, fy, z] = player.ride.exit; player.pos.x = STATION_X + x; player.pos.z = z; player.fy = fy; player.ride = null;
+  }
   let f = 0, s = 0;
   if (!bookOpen) {
     if (keys.has('KeyW') || keys.has('ArrowUp')) f += 1;
@@ -300,7 +308,7 @@ function scanTargets(maxRange, needAct = true) {
   }
   return best;
 }
-function doInteract() { if (target) target.act(); }
+function doInteract() { if (target && !player.ride) target.act(); }
 
 // ---------------------------------------------------------------- UI helpers
 let subTimer = 0;
@@ -415,7 +423,7 @@ function frame() {
   clockT += dt;
   stepTrain(dt);
   movePlayer(dt);
-  moving = keys.has('KeyW') || keys.has('KeyS') || keys.has('KeyA') || keys.has('KeyD');
+  moving = !player.ride && (keys.has('KeyW') || keys.has('KeyS') || keys.has('KeyA') || keys.has('KeyD'));
   if (moving) bob += dt * 9;
 
   worldRoot.position.x = -dist;
@@ -486,7 +494,7 @@ function frame() {
     }
   }
 
-  target = bookOpen ? null : scanTargets();
+  target = bookOpen || player.ride ? null : scanTargets();
   if (subTimer > 0 && (subTimer -= dt) <= 0) $('subtitle').classList.remove('show');
   updateHUD();
 

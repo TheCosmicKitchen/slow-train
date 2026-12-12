@@ -10,6 +10,7 @@ import { LIFE_KEYS, makeShop, lineUp, rng, box, mat, beachBall, bucket, flamingo
 import { buildMuseum } from './museum.js';
 import { buildShops, SHOP_KEYS } from './shops.js';
 import { buildTents, TENT_KEYS } from './tents.js';
+import { buildMidway } from './midway.js';
 import { buildBacklot, BACKLOT_KEYS } from './backlot.js';
 import { buildShore, SHORE_KEYS, BEACH_STEPS } from './shore.js';
 import { bakeStatic } from './bake.js';
@@ -107,29 +108,31 @@ export function buildStation(root, api) {
   const wheel = new THREE.Group();
   const R = 8, hubY = Y + R + 2.1;
   const red = flat(0xc8553d), cream = flat(0xf6efe1), teal = flat(0x2f8f8a), gold = flat(0xe0b040);
-  wheel.add(new THREE.Mesh(new THREE.TorusGeometry(R, 0.18, 6, 32), cream));
-  wheel.add(new THREE.Mesh(new THREE.TorusGeometry(R * 0.55, 0.12, 6, 24), red));
+  // two rims with the cabins hung between them on little axles, so a rider has spokes either side, not through the seat
+  const RIM = 0.72;
+  for (const z of [-RIM, RIM]) { const t1 = new THREE.Mesh(new THREE.TorusGeometry(R, 0.16, 6, 32), cream); t1.position.z = z; wheel.add(t1); const t2 = new THREE.Mesh(new THREE.TorusGeometry(R * 0.55, 0.1, 6, 24), red); t2.position.z = z; wheel.add(t2); }
   const gondolas = [];
   for (let i = 0; i < 12; i++) {
     const a = i / 12 * Math.PI * 2;
-    const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.1, R, 0.1), cream); spoke.position.set(Math.cos(a) * R / 2, Math.sin(a) * R / 2, 0); spoke.rotation.z = a - Math.PI / 2; wheel.add(spoke);
+    for (const z of [-RIM, RIM]) { const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.1, R, 0.1), cream); spoke.position.set(Math.cos(a) * R / 2, Math.sin(a) * R / 2, z); spoke.rotation.z = a - Math.PI / 2; wheel.add(spoke); }
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, RIM * 2, 6), flat(0x5a4636)); pin.rotation.x = Math.PI / 2; pin.position.set(Math.cos(a) * R, Math.sin(a) * R, 0); wheel.add(pin);
     const gd = new THREE.Group();
-    const cab = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.0, 1.2), [red, teal, gold][i % 3]); cab.position.y = -0.9; cab.castShadow = true;
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.0, 1.0), [red, teal, gold][i % 3]); cab.position.y = -0.9; cab.castShadow = true;
     const hat = new THREE.Mesh(new THREE.ConeGeometry(0.9, 0.5, 4), cream); hat.position.y = -0.2; hat.rotation.y = Math.PI / 4;
     gd.add(cab, hat); gd.position.set(Math.cos(a) * R, Math.sin(a) * R, 0); wheel.add(gd); gondolas.push(gd);
   }
   wheel.position.set(-21, hubY, 32); g.add(wheel);
   // A-frame legs from the deck to the axle (each leg is a box stretched between its two ends)
   const DECK_T = Y + 0.4;
-  for (const s of [-1, 1]) for (const dz of [-0.75, 0.75]) {
+  for (const s of [-1, 1]) for (const dz of [-1.1, 1.1]) {
     const fx = -21 + s * 3.2, tx = -21 + s * 0.2, dx = tx - fx, dy = hubY - DECK_T, L = Math.hypot(dx, dy);
     const leg = new THREE.Mesh(new THREE.BoxGeometry(0.35, L, 0.35), red); leg.castShadow = true;
     leg.position.set((fx + tx) / 2, (DECK_T + hubY) / 2, 32 + dz); leg.rotation.z = Math.atan2(-dx, dy); g.add(leg);
     add(box(0.7, 0.08, 0.7, 0x5a4636), fx, DECK_T + 0.04, 32 + dz);                         // foot plate
   }
-  for (const s of [-1, 1]) add(box(0.25, 0.25, 1.75, red), -21 + s * 1.7, Y + 4.4, 32);      // cross-ties between the leg pairs
-  { const ax = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.9, 12), flat(0x5a4636)); ax.rotation.x = Math.PI / 2; add(ax, -21, hubY, 32);
-    for (const dz of [-0.95, 0.95]) { const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.12, 12), gold); cap.rotation.x = Math.PI / 2; add(cap, -21, hubY, 32 + dz); } }
+  for (const s of [-1, 1]) add(box(0.25, 0.25, 2.45, red), -21 + s * 1.7, Y + 4.4, 32);      // cross-ties between the leg pairs
+  { const ax = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 2.9, 12), flat(0x5a4636)); ax.rotation.x = Math.PI / 2; add(ax, -21, hubY, 32);
+    for (const dz of [-1.45, 1.45]) { const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.12, 12), gold); cap.rotation.x = Math.PI / 2; add(cap, -21, hubY, 32 + dz); } }
   // the loading deck: a raised wooden platform with a step, a rail and a little operator's booth
   add(box(7.4, 0.4, 3.8, 0xb5865a), -21, Y + 0.2, 32);
   add(box(7.6, 0.08, 4.0, 0x8a6b4e), -21, DECK_T + 0.0, 32);
@@ -139,8 +142,45 @@ export function buildStation(root, api) {
   { const booth = box(1.1, 1.6, 1.1, 0xf6efe1); add(booth, -24.6, DECK_T + 0.8, 33.2); add(box(1.3, 0.12, 1.3, 0xc8553d), -24.6, DECK_T + 1.66, 33.2);
     add(box(0.7, 0.5, 0.04, 0x3c5a73), -24.6, DECK_T + 1.1, 32.63); add(box(0.8, 0.06, 0.16, 0xc8553d), -24.6, DECK_T + 0.83, 32.6); add(box(1.12, 0.12, 1.12, 0xc8553d), -24.6, DECK_T + 0.06, 33.2); }
   solids.push({ box: { x0: -24.8, x1: -17.2, z0: 30.0, z1: 34.0 } });
-  spinners.push((t, dt) => { wheel.rotation.z -= dt * 0.12; for (const gd of gondolas) gd.rotation.z = -wheel.rotation.z; });
-  add(box(4.8, 0.9, 0.08, 0x2b2420), -21, Y + 3.05, 31.2); add(textSprite('THE BIG WHEEL', { size: 0.8 }), -21, Y + 3.05, 31.14, Math.PI); // board spans the front legs
+  const wheelBoard = box(4.8, 0.9, 0.08, 0x2b2420); add(wheelBoard, -21, Y + 3.05, 31.2); add(textSprite('THE BIG WHEEL', { size: 0.8 }), -21, Y + 3.05, 31.14, Math.PI); // board spans the front legs
+
+  // Riding it: you board the cabin at the bottom, go round once, and it stops for a while at the very top.
+  // Your cabin swaps its walls for an open seat with a bar, so you can see out.
+  const TAU = Math.PI * 2, BOTTOM = -Math.PI / 2;
+  const seat = new THREE.Group(); seat.visible = false;
+  { const fl = box(1.2, 0.06, 1.2, 0x5a4636); fl.position.y = -1.37; seat.add(fl);
+    const bench = box(1.0, 0.1, 0.36, 0xc8553d); bench.position.set(0, -1.1, -0.36); seat.add(bench); // behind you: you sit facing the sea
+    for (const [x, z, w, d] of [[0, -0.58, 1.2, 0.05], [0, 0.58, 1.2, 0.05], [-0.58, 0, 0.05, 1.2], [0.58, 0, 0.05, 1.2]]) { const r = box(w, 0.05, d, 0xe0b040); r.position.set(x, -0.82, z); seat.add(r); }
+    for (const x of [-0.58, 0.58]) for (const z of [-0.58, 0.58]) { const post = box(0.05, 1.0, 0.05, 0xf6efe1); post.position.set(x, -0.87, z); seat.add(post); } }
+  const ride = { on: false, i: 0, phase: '', t: 0, travel: 0 };
+  const angOf = i => i / 12 * TAU + wheel.rotation.z;
+  const toBottom = i => ((angOf(i) - BOTTOM) % TAU + TAU) % TAU; // how far it still has to turn (the wheel turns with z falling)
+  spinners.push((t, dt) => {
+    let w = 0.12;
+    if (ride.on) {
+      ride.t += dt;
+      if (ride.phase === 'load') { w = 0.6; const d = toBottom(ride.i); if (d <= dt * w) { w = d / dt; ride.phase = 'up'; ride.t = 0; ride.travel = 0; } }
+      else if (ride.phase === 'up') { w = Math.min(0.3, 0.08 + ride.t * 0.1); ride.travel += dt * w; if (ride.travel >= Math.PI) { w -= (ride.travel - Math.PI) / dt; ride.travel = Math.PI; ride.phase = 'top'; ride.t = 0; api.toast('Right at the top. The wheel stops, and the cabin rocks a little.'); } }
+      else if (ride.phase === 'top') { w = 0; if (ride.t > 10) { ride.phase = 'down'; ride.t = 0; api.fun('Rode the Big Wheel', 'It stopped right at the top. All of Cactus Bay underneath, the train waiting at the platform, and the sea going on forever.'); } }
+      else if (ride.phase === 'down') { w = Math.min(0.3, 0.08 + ride.t * 0.1); ride.travel += dt * w; if (ride.travel >= TAU) { w -= (ride.travel - TAU) / dt; ride.phase = 'off'; ride.t = 0; } }
+      else w = 0;
+    }
+    wheel.rotation.z -= dt * w;
+    for (const gd of gondolas) gd.rotation.z = -wheel.rotation.z;
+    if (ride.on && ride.phase === 'top') gondolas[ride.i].rotation.z += Math.sin(ride.t * 2.2) * 0.05 * Math.max(0, 1 - ride.t / 8);
+  });
+  const rideEye = new THREE.Vector3();
+  const boardWheel = () => {
+    let best = 0; for (let i = 1; i < 12; i++) if (toBottom(i) < toBottom(best)) best = i;
+    Object.assign(ride, { on: true, i: best, phase: 'load', t: 0, travel: 0 });
+    const gd = gondolas[best]; gd.children[0].visible = gd.children[1].visible = false; gd.add(seat); seat.visible = true;
+    return api.ride({ yaw: Math.PI, exit: [-21, Y, 29.2],
+      eye: () => {
+        if (ride.phase === 'off' && ride.t > 0.6) { ride.on = false; gd.children[0].visible = gd.children[1].visible = true; seat.visible = false; return null; }
+        const a = angOf(ride.i); return rideEye.set(-21 + Math.cos(a) * R, hubY + Math.sin(a) * R - 0.72, 32 - 0.3);
+      } });
+  };
+  interact.push({ obj: wheelBoard, label: 'Ride the Big Wheel', range: 3.6, height: -1.5, photo: 'the Big Wheel', act: () => { if (!ride.on) boardWheel(); } });
 
   // Carousel with reindeer instead of horses (they were cheaper)
   const caro = new THREE.Group();
@@ -345,7 +385,11 @@ export function buildStation(root, api) {
   const critter = (o, kind, x, y, z, ry = 0, extra = {}) => { add(o, x, y, z, ry); Object.assign(o.userData, extra); life.push(critterTick(o, kind, rnd() * 10)); return o; };
   // Station Street: ten walk-in shops (src/shops.js)
   const { bakery, bakeSmoke, upperTop } = buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life, critter, rnd });
+  // the Big Wheel's operator today (the ride itself is up by the wheel)
+  local('chars/character-female-c', -23.6, 29.2, Math.PI, [['Pim è in pausa. Oggi giro io.', 'Pim is on their break, so I am running the wheel today. Hold the bar, and wave when you get to the top.'],
+    ['In cima si ferma. Sempre.', 'It always stops at the top for a bit. On purpose. That is the best part.']], 'idle', { name: 'Dolores (Pim\'s mum)' });
   const tents = buildTents({ g, Y, solids, interact, local, api, life });
+  buildMidway({ g, Y, solids, floors, interact, local, api, life }); // the stall row along the lane, and the helter-skelter (src/midway.js)
   buildBacklot({ g, Y, solids, floors, interact, local, api, life }); // the Crew Camp behind the carnival (src/backlot.js)
   buildShore({ g, Y, solids, floors, interact, local, api, life, critter, rnd }); // the beach, the pier steps, the rock pools and the sea cave (src/shore.js)
   const street = buildStreetscape({ g, Y, ST_Z, solids });
@@ -641,7 +685,7 @@ export function buildStation(root, api) {
     s7: [3.2, 7.6], s8: [6.5, 7.6, 0], s9: [12, 7.6, 0], s10: [17.5, 7.6, 0], s11: [23, 7.6, 0], s12: [28.5, 7.6, 0], s13: [33, 7.6],
     e0: [-33, 16], e1: [33, 16], e2: [26, 20],
     b1: [0, 14], b2: [0, 20], b3: [0, 26], b4: [0, 32], b5: [0, 38], b6: [0, 46, 0], q0: [0, 52], q1: [0, 63, 0],
-    c1: [-20, 25, Math.atan2(8, -6)], c2: [-6, 30], c4: [-28, 30], c5: [-24, 38, Math.atan2(3, -6)], c6: [-14, 40, Math.PI],
+    c1: [-19, 26.2, Math.atan2(8, -6)], c2: [-6, 30], c4: [-28, 30], c5: [-24, 38, Math.atan2(3, -6)], c6: [-14, 40, Math.PI],
     m1: [17, 20], m2: [17, 29, Math.atan2(-6, -5)], m3: [17, 38, 0],
     s14: [38, 7.6], s15: [52, 8.4, 0], s16: [61, 7.6, 0], wg: [37.4, 25.5, Math.PI / 2], r8: [40, 46, 0], r9: [52, 46, 0], r10: [62, 46, 0],
     r0: [-33, 46, 0], r1: [-24, 46, 0], r2: [-14, 46, 0], r3: [-4, 46, 0], r4: [4, 46, 0], r5: [14, 46, 0], r6: [22, 46, 0], r7: [30, 46, 0],
