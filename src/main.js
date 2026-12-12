@@ -3,14 +3,17 @@ import { loadAll, spawn } from './assets.js';
 import { buildTrain, CAR, DOOR } from './train.js';
 import { createWorld, PROP_KEYS, BIOMES, ROUTE, STATION_X, segmentAt, biomeAt } from './world.js';
 import { buildStation, STATION_KEYS } from './station.js';
+import { PS1, installPS1Chunks, makePS1, crunch } from './ps1.js';
 import { createWindow, worldHooks, WINDOW_KEYS, LEG, SIGHTS, PORTER } from './window.js';
 
 // ---------------------------------------------------------------- setup
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+installPS1Chunks(innerWidth / innerHeight);
+const renderer = new THREE.WebGLRenderer({ antialias: !PS1 });
+const ps1 = makePS1(renderer);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = PS1 ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap; // PS1: hard, pixelly shadows
 renderer.shadowMap.autoUpdate = false; // redrawn at 30 fps (see frame()), not every frame
 let shadowTick = 0;
 const FAR_PEOPLE = 50; // people further than this from the camera are not drawn or animated
@@ -18,13 +21,13 @@ document.body.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(BIOMES.forest.sky);
-scene.fog = new THREE.Fog(BIOMES.forest.sky, 60, 300);
+scene.fog = new THREE.Fog(BIOMES.forest.sky, PS1 ? 30 : 60, 300);
 const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 1800);
-addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); ps1.resize(); });
 
 const hemi = new THREE.HemisphereLight(0xfff4e0, 0x8a7a60, 1.6); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffefd2, 2.2);
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+sun.castShadow = true; sun.shadow.mapSize.set(PS1 ? 1024 : 2048, PS1 ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 160 });
 sun.shadow.bias = -0.0005;
 scene.add(sun, sun.target);
@@ -438,7 +441,7 @@ function frame() {
   want.set(B.sky); skyCol.lerp(want, Math.min(1, dt * 1.5));
   scene.background.copy(skyCol).lerp(tunnelCol, dark); scene.fog.color.copy(scene.background);
   const isSnow = biomeAt(tx) === 'snow';
-  fogFar = THREE.MathUtils.lerp(fogFar, isSnow ? 170 : 300, dt);
+  fogFar = THREE.MathUtils.lerp(fogFar, PS1 ? (isSnow ? 110 : 190) : (isSnow ? 170 : 300), dt); // PS1: the world fades out early
   scene.fog.far = THREE.MathUtils.lerp(fogFar, 70, dark);
   // underground (the museum archive, the grotto): the daylight fades as you go down
   underT += ((!player.onTrain && player.fy < CAR.floor - 1.5 ? 1 : 0) - underT) * Math.min(1, dt * 1.5);
@@ -487,7 +490,7 @@ function frame() {
   if (subTimer > 0 && (subTimer -= dt) <= 0) $('subtitle').classList.remove('show');
   updateHUD();
 
-  renderer.render(scene, camera);
+  ps1.render(scene, camera);
   if (photoPending) { photoPending = false; takePhoto(); }
   requestAnimationFrame(frame);
 }
@@ -502,6 +505,7 @@ $('start').addEventListener('click', () => {
 });
 window.__trip = { station, renderer, get dist() { return dist; }, set dist(v) { dist = v; }, player, get phase() { return phase; }, set stopTimer(v) { stopTimer = v; }, camera, scene, STATION_X };
 requestAnimationFrame(frame);
+crunch(scene); setInterval(() => crunch(scene), 4000); // new chunks along the line get sharp texels too
 
 // Hero-shot helper (needs `node serve.mjs`): __shoot('name', dist, [x,y,z], [x,y,z]) with camera and target in TRACK space.
 // Parks the train at `dist`, waits for the world to load, renders at 1920 wide and saves shots/name.png.
@@ -513,7 +517,7 @@ window.__shoot = async (name, d, p, t, wait = 2000) => {
   const D = dist, old = renderer.getPixelRatio();
   renderer.setPixelRatio(1920 / innerWidth); renderer.setSize(innerWidth, innerHeight);
   camera.position.set(p[0] - D, p[1], p[2]); camera.lookAt(t[0] - D, t[1], t[2]);
-  renderer.render(scene, camera);
+  ps1.render(scene, camera);
   const url = renderer.domElement.toDataURL('image/png');
   renderer.setPixelRatio(old); renderer.setSize(innerWidth, innerHeight);
   await fetch('/__shot?name=' + name, { method: 'POST', body: url });

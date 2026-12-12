@@ -10,10 +10,11 @@ import { LIFE_KEYS, makeShop, lineUp, rng, box, mat, beachBall, bucket, flamingo
 import { buildMuseum } from './museum.js';
 import { buildShops, SHOP_KEYS } from './shops.js';
 import { buildTents, TENT_KEYS } from './tents.js';
+import { buildBacklot, BACKLOT_KEYS } from './backlot.js';
 import { bakeStatic } from './bake.js';
 import { buildStreetscape } from './streetscape.js';
 
-export const STATION_KEYS = [...LIFE_KEYS, ...SHOP_KEYS, ...TENT_KEYS,
+export const STATION_KEYS = [...LIFE_KEYS, ...SHOP_KEYS, ...TENT_KEYS, ...BACKLOT_KEYS,
   'commercial/building-f', 'suburban/building-type-c', 'suburban/building-type-k',
   'commercial/detail-parasol-b', 'commercial/detail-awning-wide', 'furniture/tableRound', 'food/tajine', 'food/fish', 'food/coconut-half',
   'food/mussel-open', 'food/cocktail', 'food/pie', 'food/bowl-soup', 'food/ice-cream',
@@ -224,7 +225,8 @@ export function buildStation(root, api) {
 
   // ---------- Promenade + palms ----------
   for (const [k, x, z] of [['nature/tree_palmDetailedTall', -6, 48], ['nature/tree_palmShort', 6, 48], ['nature/tree_palmDetailedTall', -18, 49], ['nature/tree_palmDetailedTall', 28, 48], ['nature/cactus_tall', 14, 49], ['nature/tree_palmShort', -30, 30], ['nature/cactus_tall', 34, 27.5], ['nature/tree_palmDetailedTall', 8.6, 16.4], ['nature/cactus_short', -5.0, 18]]) {
-    add(spawn(k, { height: k.includes('palm') ? 7 : 3 }), x, Y, z, x * z, true);
+    add(spawn(k, { height: k.includes('palm') ? 7 : 3 }), x, Y, z, x * z);
+    solids.push({ box: { x0: x - 0.45, x1: x + 0.45, z0: z - 0.45, z1: z + 0.45 } }); // the trunk only: a whole canopy as a wall left invisible 5 m walls round every palm
   }
   for (const x of [-11, 11, 22]) add(spawn('holiday/bench', { width: 1.8 }), x, Y, 50.5, Math.PI, true);
   for (const x of [-3.5, 3.5]) { add(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.4, 6), woodDark), x, Y + 1.7, 47, 0, true); add(spawn('holiday/lantern', { height: 0.6 }), x, Y + 3.4, 47); }
@@ -341,6 +343,7 @@ export function buildStation(root, api) {
   // Station Street: ten walk-in shops (src/shops.js)
   const { bakery, bakeSmoke, upperTop } = buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life, critter, rnd });
   const tents = buildTents({ g, Y, solids, interact, local, api, life });
+  buildBacklot({ g, Y, solids, floors, interact, local, api, life }); // the Crew Camp behind the carnival (src/backlot.js)
   const street = buildStreetscape({ g, Y, ST_Z, solids });
   // crabs queueing at the Shell Exchange, with their savings
   for (let i = 0; i < 5; i++) { const c = critter(crab(), 'crab-wait', -23 - 1.8 + i * 0.55, Y, 8.85, -Math.PI / 2); c.scale.setScalar(0.9 + rnd() * 0.3); }
