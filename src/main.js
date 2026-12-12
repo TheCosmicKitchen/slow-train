@@ -52,7 +52,7 @@ await loadAll(KEYS, (d, n) => { $('loading').textContent = `Loading luggage… $
 
 // ---------------------------------------------------------------- state
 const state = { mystery: 'none', ateShip: false, eaten: new Set() };
-const book = [{ kind: 'ticket', tag: 'Ticket', text: 'ADMIT ONE · Lounge Car · Seat 14B. Pinewhistle Woods → Cactus Bay. Geography not guaranteed.' }];
+const book = [{ kind: 'ticket', tag: 'Ticket', text: 'ADMIT ONE · Lounge Car · Seat 14B. Pinewhistle Woods → Cactus Bay.' }];
 let photos = 0;
 
 const train = buildTrain();
@@ -128,15 +128,15 @@ seat('chars/character-male-c', bay(-4.4, -1), 1, 'Mr. Pemberton', () => {
   const m = state.mystery;
   if (m === 'none') { say('Mr. Pemberton', null, 'My suitcase got off at Cactus Bay last Tuesday. Without me. Brown, spoon sticker. If you see it, I would be ever so grateful.'); state.mystery = 'asked'; toast('Mystery: <b>The Case of the Early Suitcase</b>'); }
   else if (m === 'asked' || m === 'clue') say('Mr. Pemberton', null, segmentAt(dist).station || dist > STATION_X - 50 ? 'Cactus Bay! Someone there must have seen it. Ask a local, and hurry back.' : 'Cactus Bay is the stop after the snow. A brown suitcase. Spoon sticker. You can\'t miss it.');
-  else if (m === 'have') { say('Mr. Pemberton', null, 'My suitcase! In a MUSEUM? Exhibit fourteen?! …I am quite flattered actually. Here, have a spoon.'); state.mystery = 'solved'; book.push({ kind: 'mystery', tag: 'Mystery solved', text: '<b>The Case of the Early Suitcase.</b> It was Exhibit 14 at the Cactus Bay open-air museum. Reward: one (1) spoon.' }); toast('Mystery solved! Scrapbook: <b>a spoon</b>'); }
+  else if (m === 'have') { say('Mr. Pemberton', null, 'My suitcase! In a MUSEUM? Exhibit fourteen?! …I am quite flattered actually. Here, have a spoon.'); state.mystery = 'solved'; book.push({ kind: 'mystery', tag: 'Mystery solved', text: '<b>The Case of the Early Suitcase.</b> It was Exhibit 14 at the Cactus Bay open-air museum. Reward: a spoon.' }); toast('Mystery solved! Scrapbook: <b>a spoon</b>'); }
   else say('Mr. Pemberton', null, 'Exhibit fourteen. Me! Well, my suitcase. Same thing really.');
 });
 seat('chars/character-robot', bay(4.4, 1), -1, 'Unit 7', () => {
-  const facts = ['FUN FACT: THIS TRAIN IS POWERED BY GOSSIP.', 'FUN FACT: SNOW IS JUST COLD SAND. I HAVE CHECKED.', 'FUN FACT: THE SEA AT CACTUS BAY IS 40% PIRATES.', 'FUN FACT: I AM NOT A ROBOT. I AM A TICKET INSPECTOR ON HOLIDAY.'];
+  const facts = ['NEXT STOP: CACTUS BAY. THE SEA IS VERY BLUE TODAY.', 'THERE IS TEA IN THE LOUNGE CAR. PLEASE HAVE SOME.', 'I LIKE THE SNOW PART BEST. IT IS VERY QUIET.', 'I HAVE CLEANED ALL THE WINDOWS. ENJOY THE VIEW.'];
   say('Unit 7', null, facts[robotI++ % facts.length]);
 });
 seat('chars/character-female-b', bay(-2.1, 1), 1, 'Aunt Hedda', () => {
-  const l = ['We just left the desert and went straight into snow. Nobody finds that odd? No? Just me.', 'I am knitting a scarf for the whole train. It is very long. Do not trip.', 'Get off at Cactus Bay and see the carnival. And mind the clock. The clock is not your friend.'];
+  const l = ['Desert, then snow, then the sea. I never get tired of this line.', 'I am knitting a scarf for the whole train. Would you hold this end for me?', 'Get off at Cactus Bay and see the carnival. Just listen out for the whistle.'];
   say('Aunt Hedda', null, l[knitI++ % l.length]);
 });
 { // alien tourist standing at the window
@@ -145,12 +145,12 @@ seat('chars/character-female-b', bay(-2.1, 1), 1, 'Aunt Hedda', () => {
   const n = { obj: c, anim: 'idle', face: true, baseRy: Math.PI, name: 'Zib' };
   npcs.push(n);
   interact.push({ obj: c, label: 'Talk to Zib', range: 2.4, height: 1.2, photo: 'Zib', act: () => {
-    const l = ['Your planet\'s trains are very horizontal. I love it.', 'I have taken 4,000 photos of that cactus. Do you think it likes me?', '(Zib takes a photo of you. You are now in someone else\'s scrapbook.)'];
+    const l = ['Your trains are so slow and so friendly. I love them.', 'I have taken so many photos of that cactus. He is my favourite.', '(Zib takes a photo of you. You are now in someone else\'s scrapbook.)'];
     say('Zib', null, l[alienI++ % l.length]); n.nod = 1;
   } });
 }
 // snacks on the tables
-const SNACKS = { forest: ['Pine Muffin', 'food/muffin'], desert: ['Dust Cake', 'food/cookie-chocolate'], snow: ['Frostmouth Ice Soup (hot)', 'food/cup-tea'], sea: ['Salt Doughnut', 'food/donut-sprinkles'] };
+const SNACKS = { forest: ['Pine Muffin', 'food/muffin'], desert: ['Date Cake', 'food/cookie-chocolate'], snow: ['Frostmouth Hot Chocolate', 'food/cup-tea'], sea: ['Sugar Doughnut', 'food/donut-sprinkles'] };
 const tableFood = [['food/croissant', 'food/cup-coffee'], ['food/sandwich', 'food/soda-can'], ['food/donut-sprinkles', 'food/cup-tea'], ['food/muffin', 'food/cup-coffee']];
 train.bays.forEach((b, i) => {
   const f = tableFood[i % tableFood.length];
@@ -418,7 +418,7 @@ $('sights').innerHTML = '<b>Sights on the line</b>' + SIGHTS.map(b => `<span>${b
 // ---------------------------------------------------------------- missed train → reindeer
 function rescue() {
   const fade = $('fade');
-  fade.textContent = 'The reindeer runs. Through the desert, through the snow, through a field that might be a lake. Somehow you catch the train.';
+  fade.textContent = 'The reindeer runs. Through the desert, through the snow, bells jingling all the way. You catch the train just in time.';
   fade.classList.add('on');
   setTimeout(() => {
     player.onTrain = true; player.pos.set(-0.5, 0, 0.2); player.yaw = Math.PI / 2; player.fy = CAR.floor;
@@ -474,7 +474,7 @@ function tick(dtFixed) {
   if (window.__cam) { camera.position.set(...window.__cam.p); camera.lookAt(...window.__cam.t); }
 
   // missed train
-  if (missed && !player.onTrain && !missedShown && dist - STATION_X > 90) { missedShown = true; station.showRescue(); toast('You missed the train! Someone by the platform has… a reindeer?'); }
+  if (missed && !player.onTrain && !missedShown && dist - STATION_X > 90) { missedShown = true; station.showRescue(); toast('You missed the train! There is someone with a reindeer by the platform.'); }
 
   // station clock
   if (phase === 'stopped' && Math.ceil(stopTimer) !== lastClockDraw) { lastClockDraw = Math.ceil(stopTimer); station.drawClock(stopTimer, 'DEPARTS'); }

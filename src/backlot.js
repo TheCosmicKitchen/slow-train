@@ -126,10 +126,10 @@ export function buildBacklot({ g, Y, solids, floors, interact, local, api, life 
     ['Sali stasera. Dall\'alto si vede tutto.', 'Come up tonight. From the top you can see the whole bay. Even the bits you have not found yet.'],
   ], 'sit', { name: 'Pim (runs the Big Wheel)', y: G + 0.36 }).face = false;
   local('chars/character-female-c', FIRE[0] + 0.2, FIRE[1] + 2.1, Math.PI, [
-    ['Ciao! Vuoi un tè? È sempre pronto.', 'Hello! Tea? The kettle is always on down here. Nobody ever finds us, so we drink it all ourselves.'],
+    ['Ciao! Vuoi un tè? È sempre pronto.', 'Hello! Tea? The kettle is always on down here. Sit with us a while.'],
   ], 'sit', { name: 'Marisol (costumes)', y: G + 0.36 }).face = false;
   const kid = local('chars/character-male-f', -45.6, 21.6, Math.PI / 4, [
-    ['Compiti. Sul mare.', 'Homework. It is about the sea. I live next to it, so I am doing quite well.'],
+    ['Compiti. Sul mare.', 'Homework. It is about the sea. I am drawing the crabs.'],
   ], 'idle', { name: 'Teodor (homework)', y: G, height: 1.1 });
   put(box(0.6, 0.5, 0.45, 0xb5865a), -45.1, 0.25, 22.1); put(box(0.3, 0.02, 0.22, 0xfbf8f1), -45.1, 0.51, 22.1); lot(-45.4, -44.8, 21.85, 22.35);
   // Rosa juggles
@@ -204,7 +204,7 @@ export function buildBacklot({ g, Y, solids, floors, interact, local, api, life 
     const plate = textSprite('GERALDINE', { size: 0.16, bg: '#6b4a33', fg: '#f1e4c8' }); put(plate, bx, 0.38, bz + 0.46);
     const t = tortoise(); t.scale.setScalar(0.55); put(t, bx - 0.2, 0.45, bz - 0.1, 0.4); // Geraldine's understudy, napping
     lot(bx - 0.7, bx + 0.7, bz - 0.5, bz + 0.5);
-    interact.push({ obj: t, label: 'Say hello to the understudy', range: 2.2, height: 0.6, photo: "Geraldine's understudy", act: () => api.fun("Met Geraldine's understudy", 'Crew Camp, Cactus Bay. Asleep on her straw, ready if she is ever needed. She has never been needed.') });
+    interact.push({ obj: t, label: 'Say hello to the understudy', range: 2.2, height: 0.6, photo: "Geraldine's understudy", act: () => api.fun("Met Geraldine's understudy", 'Crew Camp, Cactus Bay. Asleep on her straw, ready if she is ever needed. Geraldine has never needed a day off, but it is nice to be ready.') });
   }
   // a cat on Pim's caravan roof, watching the fire
   { const c = cat(0x2b2420); put(c, -48.6, 2.58, 28.2, Math.PI / 2); }
@@ -216,7 +216,7 @@ export function buildBacklot({ g, Y, solids, floors, interact, local, api, life 
     const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.1, 10), mat(0xe2c26a)); hat.position.set(0.18, 0.45, 0.05); lost.add(hat);
     const lbl = textSprite('DROPPED FROM\nTHE WHEEL', { size: 0.13 }); lbl.position.set(0, 0.22, 0.26); lost.add(lbl);
     interact.push({ obj: lost, label: 'Look in the box', range: 2.0, height: 0.4, photo: 'things dropped from the Big Wheel', act: () => {
-      api.say('You', null, 'Three hats, a sandwich (old), sunglasses, a postcard never sent and one red shoe. The museum has the other one.');
+      api.say('You', null, 'Three hats, sunglasses, a kite string, a postcard never sent and one red shoe. The museum has the other one.');
       api.fun('Found the other shoe', 'In a box under a caravan in the Crew Camp. Things dropped from the Big Wheel. The museum has its partner.'); } });
   }
 

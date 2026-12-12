@@ -76,19 +76,19 @@ export function buildTents({ g, Y, solids, interact, local, api, life }) {
       ['Il gatto sa tutto. Io so quasi tutto.', 'This is Luna. She helps me read the ball.'],
     ], 'sit', { name: 'Madame Ola', y: Y + 0.3, height: 1.6 });
     ola.face = false;
-    const FORTUNES = ['You will see a moon you were not expecting. It will be parked.', 'A tortoise is carrying something for you. Be patient. Be very patient.', 'There is a soup in your future. Say yes to the soup.',
-      'Someone on this train has your other mitten.', 'A new friend is waiting further down the line.', 'Something long and green is thinking about you, fondly, from under the bay.'];
+    const FORTUNES = ['You will watch the moon from a rooftop, and it will feel close enough to touch.', 'Something kind is on its way to you. It is taking the slow road.', 'Someone will offer you something warm. Say yes.',
+      'Someone on this train will become a good friend.', 'A new friend is waiting further down the line.', 'Something under the bay is dreaming about you. It is a happy dream.'];
     let fi = 0;
     const anchor = new THREE.Object3D(); T.put(anchor, 0, -0.5, 1.0);
     interact.push({ obj: anchor, label: 'Have your fortune told', range: 2.2, photo: "Madame Ola's crystal ball", act: () => {
-      api.say('Madame Ola', null, `(She stares into the ball for a long time.) "${FORTUNES[fi++ % FORTUNES.length]}"`);
-      if (fi === 1) api.fun('Had our fortune told', "Madame Ola's tent, Cactus Bay. There is a soup in our future. The cat agreed.");
+      api.say('Madame Ola', null, `(She looks into the ball, and smiles.) "${FORTUNES[fi++ % FORTUNES.length]}"`);
+      if (fi === 1) api.fun('Had our fortune told', "Madame Ola's tent, Cactus Bay. Warm lamplight, a sleepy cat, and a kind fortune.");
     } });
   }
 
   // ------------------------------------------------------------------ The Hall of Mirror (singular)
   {
-    const T = tent(-9, 43, 0xc8553d, [-12, 35], 'THE HALL OF MIRROR');
+    const T = tent(-9, 43, 0xc8553d, [-12, 35], 'THE MIRROR TENT');
     const fr = box(1.5, 2.15, 0.12, 0xc9a03a); T.put(fr, 0, -2.05, 0);
     fr.position.y = 1.12;
     const mirror = new Reflector(new THREE.PlaneGeometry(1.3, 1.95), { textureWidth: 512, textureHeight: 768, color: 0xc8d4d8, clipBias: 0.003 });
@@ -99,7 +99,7 @@ export function buildTents({ g, Y, solids, interact, local, api, life }) {
     mirrorCheck = cam => { const on = cam.distanceTo(mw) < 7; mirror.visible = on; pane.visible = !on; };
     mirrorCheck(new THREE.Vector3(1e4, 0, 0));
     for (const s of [-1, 1]) { const orn = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), mat(0xc9a03a)); T.put(orn, s * 0.75, -2.0, 2.25); }
-    const note = textSprite('THE HALL OF MIRROR\n(just the one)', { size: 0.15 }); T.put(note, 1.25, -1.2, 1.5); note.rotation.y = T.door - 0.6;
+    const note = textSprite('THE MIRROR TENT\ncome and see', { size: 0.15 }); T.put(note, 1.25, -1.2, 1.5); note.rotation.y = T.door - 0.6;
     // a queue rope, and a lizard admiring himself
     for (const s of [-1, 1]) { const p = box(0.06, 0.9, 0.06, 0xc9a03a); T.put(p, s * 0.9, -0.6, 0.45); }
     const rope = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.025, 4, 12, Math.PI), mat(0xc8553d)); T.put(rope, 0, -0.6, 0.85); rope.rotation.x = Math.PI; rope.scale.y = 0.25;
@@ -114,9 +114,9 @@ export function buildTents({ g, Y, solids, interact, local, api, life }) {
       ['Il drago? È una lucertola. Si piace molto.', 'The dragon? That is a lizard. He comes every day. He likes what he sees.'],
     ], 'idle', { name: 'Benito (mirror keeper)' });
     const anchor = new THREE.Object3D(); T.put(anchor, 0, -1.5, 1.2);
-    interact.push({ obj: anchor, label: 'Look in the mirror', range: 2.0, photo: 'the Hall of Mirror', act: () => {
+    interact.push({ obj: anchor, label: 'Look in the mirror', range: 2.0, photo: 'the mirror tent', act: () => {
       api.say('The Mirror', null, '(It is you. You look like someone on holiday. The lizard is in it too, looking pleased.)');
-      api.fun('Looked in the Hall of Mirror', 'One mirror, red tent, Cactus Bay. We looked well. So did the lizard.');
+      api.fun('Looked in the mirror tent', 'One mirror, red tent, Cactus Bay. We looked happy. So did the lizard.');
     } });
   }
 

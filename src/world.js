@@ -151,8 +151,6 @@ export function createWorld(root, hooks = NO_HOOKS) {
       sign.position.set(seg.start, 4.2, -5.2); sign.rotation.y = 0;
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 3.4, 6), flat(0x6b4a33)); post.position.set(seg.start, 1.7, -5.2);
       g.add(sign, post);
-      const joke = textSprite(['(somehow)', '(no, really)', '(sorry)', '(local weather)'][i % 4], { size: 0.8, bg: '#2b2420', fg: '#f6efe1' });
-      joke.position.set(seg.start + 3.2, 3.0, -5.15); g.add(joke);
     }
     root.add(g);
     return g;

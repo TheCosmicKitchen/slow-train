@@ -55,7 +55,7 @@ const V = {};
 const vig = (id, def) => (V[id] = { id, w: 1, tier: 'small', side: 0, z: [12, 24], clear: 12, ...def });
 
 // ---- forest
-vig('kidRace', { biome: 'forest', w: 3, z: [8, 11], rect: b => ({ x0: b.x - 8, x1: b.x + 85, z0: b.z - 5, z1: b.z + 5 }), quip: ['Zib', 'A small human is racing us. I believe he is winning.'],
+vig('kidRace', { biome: 'forest', w: 3, z: [8, 11], rect: b => ({ x0: b.x - 8, x1: b.x + 85, z0: b.z - 5, z1: b.z + 5 }), quip: ['Zib', 'Look, a boy racing the train! Give him a wave!'],
   build(r, b) {
     const g = new THREE.Group(), kid = char('chars/character-male-a', 1.0, 'sprint');
     kid.obj.rotation.y = -Math.PI / 2; g.add(kid.obj); let waved = false;
@@ -81,7 +81,7 @@ vig('campfire', { biome: 'forest', w: 2, z: [16, 26],
     let t = 0;
     return { g, tick(dt) { t += dt; flame.scale.set(1 + Math.sin(t * 13) * 0.12, 1 + Math.sin(t * 9) * 0.2, 1); a.mixer?.update(dt); c.mixer?.update(dt); } };
   } });
-vig('farmer', { biome: 'forest', w: 2, z: [14, 22], clear: 18, quip: ['Aunt Hedda', 'He waves at every train. Every single one. I have checked.'],
+vig('farmer', { biome: 'forest', w: 2, z: [14, 22], clear: 18, quip: ['Aunt Hedda', 'He waves at every train that goes by. Wave back!'],
   build(r, b) {
     const g = new THREE.Group(), s = Math.sign(b.z);
     const house = spawn('suburban/building-type-c', { height: 6 }); house.position.set(b.x + 6, 0, b.z + s * 10); house.rotation.y = s > 0 ? Math.PI : 0; g.add(house);
@@ -100,7 +100,7 @@ vig('canoe', { biome: 'forest', w: 1.5, z: [18, 28], clear: 14,
     let t = 0;
     return { g, tick(dt) { t += dt; boat.position.set(b.x + Math.cos(t * 0.3) * 4, 0.05 + Math.sin(t * 2) * 0.04, b.z + Math.sin(t * 0.3) * 4); boat.rotation.y = -t * 0.3; who.mixer?.update(dt); } };
   } });
-vig('fairyRing', { biome: 'forest', w: 1, z: [12, 20], quip: ['Zib', 'Is that a portal? Can I go? I will be back by dinner.'],
+vig('fairyRing', { biome: 'forest', w: 1, z: [12, 20], quip: ['Zib', 'A ring of mushrooms. On my planet we would make a wish.'],
   build(r, b) {
     const g = new THREE.Group();
     for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, m = spawn('nature/mushroom_redGroup', { height: 0.7 }); m.position.set(b.x + Math.cos(a) * 3, 0, b.z + Math.sin(a) * 3); g.add(m); }
@@ -129,11 +129,11 @@ vig('oasis', { biome: 'desert', w: 2, z: [16, 26], clear: 14,
     const who = char('chars/character-female-e', 1.5, 'sit'); who.obj.position.set(b.x - 2, 0.3, b.z - Math.sign(b.z) * 5); who.obj.rotation.y = Math.sign(b.z) > 0 ? 0 : Math.PI; g.add(who.obj);
     return { g, tick(dt) { who.mixer?.update(dt); } };
   } });
-vig('bigHead', { biome: 'desert', w: 1.5, z: [18, 28], quip: ['Aunt Hedda', 'Somebody lost their head out here. Again.'],
+vig('bigHead', { biome: 'desert', w: 1.5, z: [18, 28], quip: ['Aunt Hedda', 'An old stone head, half in the sand. Nobody remembers who carved it.'],
   build(r, b) {
     const g = new THREE.Group();
     const h = spawn('nature/statue_head', { height: 8 }); h.position.set(b.x, -2.2, b.z); h.rotation.set(0.15, Math.sign(b.z) > 0 ? Math.PI : 0, 0.2); g.add(h);
-    const sign = textSprite('PLEASE DO\nNOT LICK', { size: 0.7 }); sign.position.set(b.x - 5, 1.6, b.z - Math.sign(b.z) * 4); if (b.z < 0) sign.rotation.y = 0; else sign.rotation.y = Math.PI; g.add(sign);
+    const sign = textSprite('PLEASE DO\nNOT CLIMB', { size: 0.7 }); sign.position.set(b.x - 5, 1.6, b.z - Math.sign(b.z) * 4); if (b.z < 0) sign.rotation.y = 0; else sign.rotation.y = Math.PI; g.add(sign);
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.2, 5), flat(0x6b4a33)); post.position.set(b.x - 5, 0.6, b.z - Math.sign(b.z) * 4); g.add(post);
     return { g, tick() {} };
   } });
@@ -154,7 +154,7 @@ vig('freight', { biome: 'desert', tier: 'medium', w: 3, side: -1, z: [15, 15], c
   } });
 
 // ---- snow
-vig('reindeer', { biome: 'snow', tier: 'medium', w: 2, z: [14, 22], clear: 4, quip: ['Zib', 'The deer are coming with us! Are they paying?'],
+vig('reindeer', { biome: 'snow', tier: 'medium', w: 2, z: [14, 22], clear: 4, quip: ['Zib', 'The reindeer are running alongside us!'],
   rect: b => ({ x0: b.x - 40, x1: b.x + 150, z0: Math.min(b.z, b.z + Math.sign(b.z) * 10) - 4, z1: Math.max(b.z, b.z + Math.sign(b.z) * 10) + 4 }),
   build(r, b) {
     const g = new THREE.Group(), herd = [];
@@ -167,7 +167,7 @@ vig('reindeer', { biome: 'snow', tier: 'medium', w: 2, z: [14, 22], clear: 4, qu
       herd.forEach(d => { const x = b.x + d.userData.dx + Math.min(run, 140) * 0.85; d.position.set(x, run > 0 && run < 165 ? Math.abs(Math.sin(t * 9 + d.userData.ph)) * 0.45 : 0, b.z + d.userData.dz); d.rotation.z = run > 0 ? Math.sin(t * 9 + d.userData.ph) * 0.08 : 0; });
     } };
   } });
-vig('snowmen', { biome: 'snow', w: 3, z: [10, 16], clear: 16, quip: ['Aunt Hedda', 'Somebody up here has a lot of free time.'],
+vig('snowmen', { biome: 'snow', w: 3, z: [10, 16], clear: 16, quip: ['Aunt Hedda', 'A whole row of snowmen. Somebody had a lovely afternoon.'],
   build(r, b) {
     const g = new THREE.Group();
     for (let i = 0; i < 8; i++) { const s = spawn(i % 3 === 0 ? 'holiday/snowman-hat' : 'holiday/snowman', { height: 1.6 + r() * 0.4 }); s.position.set(b.x - 12 + i * 3.2, 0, b.z); s.rotation.y = Math.sign(b.z) > 0 ? Math.PI : 0; if (i === 7) { s.rotation.z = Math.PI / 2.2; s.position.y = 0.4; } g.add(s); }
@@ -193,7 +193,7 @@ vig('gingerbread', { biome: 'snow', w: 1.5, z: [14, 22],
   } });
 
 // ---- sea
-vig('pirateShip', { biome: 'authored', tier: 'medium', w: 3, side: 1, z: [95, 95], clear: 0, quip: ['Zib', 'Pirates! Do you think they do photos?'],
+vig('pirateShip', { biome: 'authored', tier: 'medium', w: 3, side: 1, z: [95, 95], clear: 0, quip: ['Zib', 'A pirate ship! Look at the sails.'],
   build(r, b) {
     const g = new THREE.Group(), ship = spawn('pirate/ship-pirate-medium', { length: 18 });
     ship.rotation.y = Math.PI / 2; g.add(ship); let t = 0;
@@ -205,7 +205,7 @@ vig('rowboat', { biome: 'sea', w: 2, side: 1, z: [62, 70], clear: 0,
     who.obj.position.y = 0.2; boat.add(who.obj); g.add(boat); let t = 0;
     return { g, tick(dt) { t += dt; boat.position.set(b.x + Math.sin(t * 0.2) * 6, 0.35 + Math.sin(t * 1.7) * 0.1, b.z); boat.rotation.z = Math.sin(t * 1.4) * 0.06; who.mixer?.update(dt); } };
   } });
-vig('wreck', { biome: 'sea', w: 1.5, side: -1, z: [22, 30], clear: 14, quip: ['Aunt Hedda', 'A shipwreck. On land. On the wrong side of the train. Of course.'],
+vig('wreck', { biome: 'sea', w: 1.5, side: -1, z: [22, 30], clear: 14, quip: ['Aunt Hedda', 'An old shipwreck, resting in the sand. The sea must have come this far once.'],
   build(r, b) {
     const g = new THREE.Group(), w = spawn('pirate/ship-wreck', { length: 16 }); w.position.set(b.x, -0.5, b.z); w.rotation.set(0, 0.4, 0.15); g.add(w);
     return { g, tick() {} };
@@ -225,13 +225,13 @@ export function planLeg(seed = 7) {
   const r = rng(seed);
   const beats = [
     { tier: 'big', id: 'tunnel', label: 'Tunnel', sight: 'Pinewhistle Tunnel', x: TUNNEL.x0, x1: TUNNEL.x1, side: 0,
-      say: { at: TUNNEL.x0 - S(7), side: 0, who: PORTER, text: 'Tunnel ahead! Hold on to your hats. Hold on to Zib.' } },
+      say: { at: TUNNEL.x0 - S(7), side: 0, who: PORTER, text: 'Tunnel ahead! The lamps will come on in a moment.' } },
     { tier: 'big', id: 'reveal', label: 'Old Prickly', sight: 'Old Prickly', x: TUNNEL.x1 + 10, side: -1,
-      say: { at: TUNNEL.x1 + S(1.5), side: -1, who: PORTER, text: 'On the left, ladies and gentlemen: Old Prickly. Largest cactus in the world. Probably.' } },
+      say: { at: TUNNEL.x1 + S(1.5), side: -1, who: PORTER, text: 'On the left: Old Prickly, the biggest cactus on the line. Give him a wave.' } },
     { tier: 'big', id: 'viaduct', label: "Hedda's Viaduct", sight: "Hedda's Viaduct", x: VIADUCT.x0, x1: VIADUCT.x1, side: 1,
-      say: { at: VIADUCT.x0 - S(8), side: 1, who: PORTER, text: "Hedda's Viaduct coming up. Look down on the right. Or don't." } },
+      say: { at: VIADUCT.x0 - S(8), side: 1, who: PORTER, text: "Hedda's Viaduct coming up. Have a look down on the right; it is a lovely view." } },
     { tier: 'big', id: 'sea', label: 'The sea', sight: 'The sea', x: SEA_AT, side: 1,
-      say: { at: SEA_AT + S(1), side: 1, who: PORTER, text: 'And there it is, on the right: the sea. Cactus Bay in two minutes. Ish.' } },
+      say: { at: SEA_AT + S(1), side: 1, who: PORTER, text: 'And there it is, on the right: the sea. Cactus Bay in about two minutes.' } },
   ];
   const bigs = beats.slice();
   // the sea reveal comes with a pirate ship sailing alongside (authored, but built like a vignette)
@@ -320,7 +320,7 @@ function buildTunnel() {
     for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(1.2, hh + 1, 1.6), stone); p.position.set(px, (hh + 1) / 2, s * (hw + 0.8)); g.add(p); }
     const top = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.6, hw * 2 + 3.2), stone); top.position.set(px, hh + 0.6, 0); g.add(top);
   }
-  const sign = textSprite('PINEWHISTLE TUNNEL\n(it goes through)', { size: 0.9 }); sign.position.set(TUNNEL.x0 - 0.8, hh + 2.6, 0); sign.rotation.y = -Math.PI / 2; g.add(sign);
+  const sign = textSprite('PINEWHISTLE TUNNEL', { size: 0.9 }); sign.position.set(TUNNEL.x0 - 0.8, hh + 2.6, 0); sign.rotation.y = -Math.PI / 2; g.add(sign);
   return g;
 }
 function buildViaduct() {
@@ -340,7 +340,7 @@ function buildViaduct() {
   }
   // skaters on the frozen lake, very small, very far down
   const skaters = [0, 1, 2, 3].map(i => { const c = char(['chars/character-female-c', 'chars/character-male-d', 'chars/character-female-e', 'chars/character-male-a'][i], 1.6, 'idle'); c.i = i; g.add(c.obj); return c; });
-  const sign = textSprite("HEDDA'S VIADUCT\n(she is very proud)", { size: 0.9 }); sign.position.set(x0 - 2, 3.4, -3.2); sign.rotation.y = -Math.PI / 2; g.add(sign);
+  const sign = textSprite("HEDDA'S VIADUCT", { size: 0.9 }); sign.position.set(x0 - 2, 3.4, -3.2); sign.rotation.y = -Math.PI / 2; g.add(sign);
   let t = 0;
   g.userData.tick = dt => { t += dt; skaters.forEach(c => { const a = t * 0.5 + c.i * 1.6, rr = 14 + c.i * 5; c.obj.position.set(x0 + L / 2 + Math.cos(a) * rr, -depth + 0.05, 34 + Math.sin(a) * rr * 0.6); c.obj.rotation.y = -a; c.mixer?.update(dt); }); };
   return g;

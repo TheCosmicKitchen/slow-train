@@ -162,7 +162,7 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
   const snork = shopAt(-12, { name: 'SNORKEL & SUNSCREEN', wall: 0x5fb0b7, trim: 0x2f6f78, upstairs: true, hang: 'SNORKELS' },
     { key: 'chars/character-male-a', name: 'Teo', lines: [
       ['Hmf. Snorkla. Kitto. Hmf.', 'Snorkels, kites, buckets. Have a look round.'],
-      ['…Kitto? Vento bueno oggi! Vieni, ti mostro!', '…You want a kite? The wind is really good today. Come, I will show you! (He is suddenly very excited.)'],
+      ['…Kitto? Vento bueno oggi! Vieni, ti mostro!', '…You want a kite? The wind is really good today. Come, I will show you!'],
       ['Il mostro? No. Ho nuotato lì. Niente. …Forse un po\'.', 'Best snorkelling is off the end of the pier. The water is so clear.'],
     ] });
   lineUp(snork, [() => bucket(0x3d9ea8), () => beachBall(0.16), () => bucket(0xf2c94c), () => beachBall(0.16)], snork.shelfY[0], snork.shelfZ);
@@ -205,7 +205,7 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
     at(barber, pole, barber.w / 2 - 0.25, 1.7, -0.3); life.push((t, dt) => { pole.rotation.y += dt * 1.5; }); }
   { const duck = topiaryDuck(); at(barber, duck, -2.0, 0, -0.55, -0.3); at(barber, sp('nature/cactus_tall', 1.4), 2.0, 0, -0.6); }
   aFrame(barber, ['TODAY:', 'HORSES', '& DUCKS'], 1.3, -1.2);
-  balconyFolk(barber, 'chars/character-male-d', 0, [['Sto imparando. Ho fatto un cubo.', 'I am learning. I made a cube. It was meant to be a cat.']], 'Lucho (apprentice)', 'interact-right');
+  balconyFolk(barber, 'chars/character-male-d', 0, [['Sto imparando. Ho fatto un cubo.', 'I am learning. I made a cube today. Tomorrow, a cat.']], 'Lucho (apprentice)', 'interact-right');
   for (const [x, k] of [[-1.2, 'horse'], [1.2, 'teapot']]) { const t = topi(k); t.scale.setScalar(2); at(barber, t, x, barber.balconyY, -0.15); }
 
   // ---- The Shell Exchange
@@ -223,7 +223,7 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
   for (const sd of [-1, 1]) { const cs = new THREE.Group(); const base = box(0.5, 0.8, 1.5, 0x8a6b4e); base.position.y = 0.4; cs.add(base); const gl = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.35, 1.48), glassM); gl.position.y = 0.98; cs.add(gl);
     for (let k = 0; k < 6; k++) { const m = sp(k % 2 ? 'food/mussel-open' : 'food/mussel', 0.1); m.position.set(-0.1 + (k % 2) * 0.2, 0.82, -0.55 + k * 0.22); m.rotation.y = k; cs.add(m); }
     at(shells, cs, sd * (shells.wallX - 0.28), 0, 1.25); solidIn(shells, sd > 0 ? 1.6 : -2.2, sd > 0 ? 2.2 : -1.6, 0.45, 2.05); }
-  posterOn(shells, -1, 1.25, 1.85, 1.0, 0.5, (c, W, H) => { c.fillStyle = '#fbf3e4'; c.fillRect(0, 0, W, H); c.fillStyle = '#b5532f'; c.font = 'bold 20px Trebuchet MS'; c.fillText("TODAY'S RATES", 12, 26); c.fillStyle = '#2b2420'; c.font = '15px Trebuchet MS'; ['1 conch = 3 postcards', '2 cockles = 1 conch', '1 crab = not for sale'].forEach((l, i) => c.fillText(l, 12, 50 + i * 20)); });
+  posterOn(shells, -1, 1.25, 1.85, 1.0, 0.5, (c, W, H) => { c.fillStyle = '#fbf3e4'; c.fillRect(0, 0, W, H); c.fillStyle = '#b5532f'; c.font = 'bold 20px Trebuchet MS'; c.fillText("TODAY'S RATES", 12, 26); c.fillStyle = '#2b2420'; c.font = '15px Trebuchet MS'; ['1 conch = 3 postcards', '2 cockles = 1 conch', '1 shell = 3 postcards'].forEach((l, i) => c.fillText(l, 12, 50 + i * 20)); });
   { const ab = new THREE.Group(); ab.add(box(0.4, 0.02, 0.25, 0x6b4a33)); for (let r = 0; r < 4; r++) for (let k = 0; k < 5; k++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.02, 6, 4), mat([0xe0503f, 0xf2c94c, 0x3d9ea8, 0xfbf8f1][r])); b.position.set(-0.15 + k * 0.05 + (r % 2) * 0.04, 0.03, -0.09 + r * 0.06); ab.add(b); } at(shells, ab, -1.1, shells.counterY + 0.02, shells.counterZ, 0.2); }
   { const net = new THREE.Group(); for (let k = 0; k < 7; k++) { const l = box(1.6, 0.01, 0.01, 0x8a6b4e); l.position.z = -0.6 + k * 0.2; net.add(l); const l2 = box(0.01, 0.01, 1.3, 0x8a6b4e); l2.position.x = -0.75 + k * 0.25; net.add(l2); }
     for (let k = 0; k < 5; k++) { const star = new THREE.Group(); for (let a = 0; a < 5; a++) { const arm = box(0.03, 0.02, 0.12, 0xf28c38); arm.position.set(Math.sin(a * 1.256) * 0.05, 0, Math.cos(a * 1.256) * 0.05); arm.rotation.y = a * 1.256; star.add(arm); } star.position.set(-0.6 + k * 0.3, -0.03, -0.4 + (k % 3) * 0.3); net.add(star); }
@@ -237,8 +237,8 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
   // ---- The Slow Post
   const post = shopAt(-28.5, { name: 'THE SLOW POST', wall: 0xe8c48f, trim: 0x2f6fb0, upstairs: true, hang: 'POST' },
     { key: 'chars/character-female-b', name: 'Mrs Ortiz', lines: [
-      ['Gerardo! Piano, piano.', 'Gerald is on his round. Slowly. Slowly.'],
-      ['Cartolina? Arriva… ultima notte. Certo.', 'A postcard? It will arrive. On the last night. Gerald promises.'],
+      ['Gerardo! Piano, piano.', 'Gerald is out on his round. He knows every door in town.'],
+      ['Cartolina? Arriva… ultima notte. Certo.', 'A postcard? Gerald will carry it. It will get there in its own time.'],
       ['Quella lettera del 1998? Quasi. Quasi!', 'The stamps are on the counter. Pick whichever one you like.'],
     ] });
   for (const y of post.shelfY) for (let i = 0; i < 7; i++) at(post, box(0.32, 0.04 + (i % 3) * 0.03, 0.22, i % 2 ? 0xfbf8f1 : 0xf3e2c0), -1.8 + i * 0.6, y + 0.05, post.shelfZ, (i * 0.37) % 0.4);
@@ -252,7 +252,7 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
   { const box2 = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 1.1, 14), mat(0xc8553d)); b.position.y = 0.55; box2.add(b); const top = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 8, 0, 7, 0, Math.PI / 2), mat(0xc8553d)); top.position.y = 1.1; box2.add(top); const slot = box(0.22, 0.03, 0.05, 0x2b2420); slot.position.set(0, 0.92, -0.29); box2.add(slot);
     at(post, box2, -2.0, 0, -0.95); solidIn(post, -2.3, -1.7, -1.25, -0.65);
     post.anchor = anchor(post, -2.0, 0.9, -0.95);
-    interact.push({ obj: post.anchor, label: 'Post a card home', range: 2.6, photo: 'the Slow Post', act: () => api.fun('Posted a card with Gerald', 'The Slow Post. Gerald the tortoise has it now. It will arrive on the last night, apparently.') }); }
+    interact.push({ obj: post.anchor, label: 'Post a card home', range: 2.6, photo: 'the Slow Post', act: () => api.fun('Posted a card with Gerald', 'The Slow Post. Gerald the tortoise has it now, tucked safe in his satchel.') }); }
   { const ps = textSprite('TORTOISE PARKING', { size: 0.22, bg: '#2f6fb0', fg: '#fbf8f1' }); at(post, box(0.04, 1.2, 0.04, 0x2b2420), 1.9, 0.6, -1.0); at(post, ps, 1.9, 1.3, -1.02, Math.PI);
     const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.07, 10), mat(0xfbf3e4)); at(post, bowl, 1.5, 0.04, -0.8); const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 4), mat(0x7fa36b)); leaf.scale.y = 0.35; at(post, leaf, 1.5, 0.09, -0.8); }
   { const coop = new THREE.Group(); const b = box(1.0, 0.6, 0.5, 0xfbf3e4); b.position.y = 0.3; coop.add(b); for (let k = 0; k < 3; k++) { const h = new THREE.Mesh(new THREE.CircleGeometry(0.07, 8), mat(0x2b2420)); h.position.set(-0.3 + k * 0.3, 0.35, -0.26); h.rotation.y = Math.PI; coop.add(h); } const rf = new THREE.Mesh(new THREE.ConeGeometry(0.75, 0.3, 4), mat(0x2f6fb0)); rf.position.y = 0.75; rf.rotation.y = Math.PI / 4; coop.add(rf); at(post, coop, -1.0, post.balconyY, -0.05);
@@ -280,7 +280,7 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
       for (const y of [0.55, 1.05]) { const cc = card.clone(); cc.position.set(Math.sin(k * Math.PI / 2) * 0.12, y, Math.cos(k * Math.PI / 2) * 0.12); cc.rotation.y = k * Math.PI / 2; spin.add(cc); } });
     at(gift, spin, 1.3, 0.06, 1.0); solidIn(gift, 1.05, 1.55, 0.75, 1.25); life.push((t, dt) => { spin.rotation.y += dt * 0.4; }); }
   { const rail = box(0.04, 0.04, 1.4, 0x2b2420); sideThing(gift, -1, rail, 1.9, 1.2); [0x6b3f7b, 0xf2c94c, 0x2f8f8a].forEach((c, k) => { const tee = new THREE.Group(); const b = box(0.36, 0.42, 0.02, c); b.position.y = -0.25; tee.add(b); const sl = box(0.6, 0.12, 0.02, c); sl.position.y = -0.1; tee.add(sl); at(gift, tee, -gift.wallX + 0.12, 1.88, 0.75 + k * 0.45, Math.PI / 2); });
-    at(gift, textSprite('I SAW THE BAY MONSTER\n(BONES)', { size: 0.15 }), -gift.wallX + 0.15, 1.6, 1.2, Math.PI / 2); }
+    at(gift, textSprite('I VISITED\nTHE BAY MONSTER', { size: 0.15 }), -gift.wallX + 0.15, 1.6, 1.2, Math.PI / 2); }
   { const mob = new THREE.Group(); for (let k = 0; k < 5; k++) { const b = box(0.12, 0.04, 0.04, 0xf1e6cc); b.position.set(-0.3 + k * 0.15, -0.3 - (k % 2) * 0.1, 0); mob.add(b); const st = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.3, 3), mat(0x555555)); st.position.set(-0.3 + k * 0.15, -0.15, 0); mob.add(st); }
     at(gift, mob, 0, gift.h - 0.95, 2.0); life.push(t => { mob.rotation.y = Math.sin(t * 0.4) * 0.6; }); }
   rug(gift, 0x6b3f7b);
@@ -288,7 +288,7 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
   // ---- Sol & Spoon
   const ice = shopAt(12, { name: 'SOL & SPOON ICE CREAM', wall: 0xf4a6b7, trim: 0xc25b6e, floor: 0xfbf3e4, hang: 'GELATO' },
     { key: 'chars/character-male-b', name: 'Gio', lines: [
-      ['Gelato kakto! Non punge. Quasi.', 'Prickly pear ice cream! It does not prickle. Almost.'],
+      ['Gelato kakto! Non punge. Quasi.', 'Prickly pear ice cream! Pink and cold and sweet.'],
       ['Nuvola? Si chiede. Si aspetta. Arriva.', 'Cloud flavour is today\'s special. Light as anything.'],
     ] });
   { const fz = new THREE.Group(); for (let k = 0; k < 6; k++) { const tub = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.1, 10), mat([0xf4a6b7, 0x9fd8c8, 0xfbf3e4, 0x6b4a33, 0xf2c94c, 0x9bbf4a][k])); tub.position.set(-1.05 + k * 0.42, 0.05, 0); fz.add(tub); const sc = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), tub.material); sc.scale.y = 0.6; sc.position.set(-1.05 + k * 0.42, 0.1, 0); fz.add(sc); }
@@ -303,7 +303,7 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
   { const tiles = box(ice.w - 0.7, 0.015, ice.d - 0.7, 0xf4a6b7); at(ice, tiles, 0, 0.065, ice.d / 2); }
   aFrame(ice, ['TODAY:', 'CLOUD', 'FLAVOUR'], -1.4, -1.2);
   ice.anchor = anchor(ice, 0, 1.2, ice.counterZ);
-  interact.push({ obj: ice.anchor, label: 'Buy an ice cream', range: 3, photo: 'Sol & Spoon', act: () => api.eat('Prickly pear ice cream', 'Sol & Spoon, Cactus Bay. It prickled a little.') });
+  interact.push({ obj: ice.anchor, label: 'Buy an ice cream', range: 3, photo: 'Sol & Spoon', act: () => api.eat('Prickly pear ice cream', 'Sol & Spoon, Cactus Bay. Pink, cold, and melting faster than we could eat it.') });
 
   // ---- Pan del Sol
   const bakery = shopAt(17.5, { name: 'PAN DEL SOL', wall: 0xf2c94c, trim: 0xb5703f, hang: 'BREAD' },
@@ -336,7 +336,7 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
   // ---- Fruta Fresca
   const fruit = shopAt(23, { name: 'FRUTA FRESCA', wall: 0xf3ead8, trim: 0x5e7f4a, stripe: 0xe0503f, hang: 'FRUIT' },
     { key: 'chars/character-male-c', name: 'Mr Lim', lines: [
-      ['Rosso, arancio, giallo, verde…', 'Red, orange, yellow, green… I sort the fruit by colour. Nobody can find anything. It is beautiful.'],
+      ['Rosso, arancio, giallo, verde…', 'Red, orange, yellow, green… I sort the fruit by colour. It makes the morning feel bright.'],
       ['Succo? Arcobaleno. Tutti i colori. Marrone.', 'Juice? Pick your fruit and I will blend it for you.'],
     ] });
   lineUp(fruit, [['food/watermelon', 0.32], ['food/pineapple', 0.45], ['food/coconut', 0.2], ['furniture/kitchenBlender', 0.4], ['food/banana', 0.12]], fruit.counterY, fruit.counterZ);
@@ -348,7 +348,7 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
   for (let k = 0; k < 3; k++) { const hook = box(0.02, 0.3, 0.02, 0x2b2420); sideThing(fruit, 1, hook, 2.2, 0.7 + k * 0.6); const bn = sp('food/banana', 0.3); at(fruit, bn, fruit.wallX - 0.12, 1.85, 0.7 + k * 0.6, Math.PI / 2); }
   for (const [x, z] of [[1.6, 1.5], [1.85, 1.75], [1.65, 1.95]]) at(fruit, sp('food/watermelon', 0.3), x, 0.06, z, x);
   solidIn(fruit, 1.3, 2.2, 1.2, 2.2);
-  posterOn(fruit, 1, 1.0, 1.25, 0.8, 0.55, (c, W, H) => { c.fillStyle = '#2f3b33'; c.fillRect(0, 0, W, H); c.fillStyle = '#f6efe1'; c.font = 'bold 15px Trebuchet MS'; ['SORTED BY COLOUR.', 'ASK FOR HELP!'].forEach((l, i) => c.fillText(l, 10, 32 + i * 24)); });
+  posterOn(fruit, 1, 1.0, 1.25, 0.8, 0.55, (c, W, H) => { c.fillStyle = '#2f3b33'; c.fillRect(0, 0, W, H); c.fillStyle = '#f6efe1'; c.font = 'bold 15px Trebuchet MS'; ['SORTED BY COLOUR.', 'ASK FOR A TASTE'].forEach((l, i) => c.fillText(l, 10, 32 + i * 24)); });
   for (const [x, fr] of [[-1.9, 'food/lemon'], [1.9, 'food/orange']]) { at(fruit, spawn('pirate/crate', { height: 0.6 }), x, 0, -0.7); for (let i = 0; i < 5; i++) at(fruit, spawn(fr, { height: 0.14 }), x - 0.3 + (i % 3) * 0.3, 0.6, -0.85 + Math.floor(i / 3) * 0.3); }
   rug(fruit, 0x5e7f4a);
 
@@ -356,7 +356,7 @@ export function buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life
   const ham = shopAt(28.5, { name: 'SIESTA HAMMOCKS', wall: 0xe9a0a0, trim: 0x3d9ea8, hang: 'ZZZ' }, null);
   for (const sd of [-1, 1]) { const hm = hammock(sd < 0 ? 0x3d9ea8 : 0xf2c94c); at(ham, hm, sd * 1.5, 0.9, 1.35, Math.PI / 2); for (const z of [0.3, 2.4]) at(ham, box(0.05, 1.5, 0.05, 0x8a6b4e), sd * 1.5, 0.75, z); }
   solidIn(ham, -2.2, -1.1, 0.25, 2.45); solidIn(ham, 1.1, 2.2, 0.25, 2.45);
-  const sleeper = local('chars/character-male-g', 28.5 + 1.5, ST_Z + 1.3, 0, [['Zzz… hammocka? …prova. Zzz.', '(Asleep.) …Hammock? …Try one. …(Still asleep.)']], 'sit', { name: 'Hammock Seller', y: Y + 0.7, height: 1.6 });
+  const sleeper = local('chars/character-male-g', 28.5 + 1.5, ST_Z + 1.3, 0, [['Zzz… hammocka? …prova. Zzz.', '(Dozing.) …Mm? Try one. Take your time. There is no hurry here.']], 'sit', { name: 'Hammock Seller', y: Y + 0.7, height: 1.6 });
   sleeper.face = false;
   for (let k = 0; k < 5; k++) at(ham, box(0.5, 0.12, 0.4, [0x3d9ea8, 0xf2c94c, 0xe0503f, 0x7fa36b, 0x8e7cc3][k]), -1.4 + (k % 3) * 0.6, ham.shelfY[k < 3 ? 0 : 1] + 0.1, ham.shelfZ);
   { const lc = spawn('furniture/loungeChairRelax', { width: 0.9 }); at(ham, lc, 0, 0.06, 1.1, Math.PI); solidIn(ham, -0.45, 0.45, 0.5, 1.7);

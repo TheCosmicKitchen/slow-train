@@ -111,7 +111,7 @@ export function buildShore({ g, Y, solids, floors, interact, local, api, life, c
   local('chars/character-female-f', -18.9, 55.5, Math.PI * 0.9, [['Leggo. Da tre estati. Stesso libro.', 'Reading. Same book for three summers now. I keep falling asleep at the good part.']], 'sit', { name: 'Reader on a Towel', y: by(55.5) + 0.02 }).face = false;
   windbreak(-11.0, 56.8, -7.0, 56.8, [0x3d9ea8, 0xf2c94c]); windbreak(-11.0, 56.8, -11.0, 54.0, [0x3d9ea8, 0xf2c94c]);
   towel(-9.4, 55.0, -0.1, 0xf4a6b7); towel(-8.2, 55.2, 0.1, 0xf2c94c);
-  local('chars/character-male-c', -9.4, 55.0, 0.3, [['Ssst. Il sole lavora.', 'Shh. The sun is working on me. Come back in an hour and I will be a different colour.']], 'sit', { name: 'Sunbather', y: by(55) + 0.02 }).face = false;
+  local('chars/character-male-c', -9.4, 55.0, 0.3, [['Ssst. Il sole lavora.', 'Mm. Lovely and warm. I could stay here all afternoon.']], 'sit', { name: 'Sunbather', y: by(55) + 0.02 }).face = false;
   put(spawn('commercial/detail-parasol-a', { height: 2.4 }), -7.6, by(55.6), 55.6);
   { const b = beachBall(0.25); put(b, -6.6, by(56.4) + 0.25, 56.4); }
   // a sandcastle and its architect

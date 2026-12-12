@@ -98,9 +98,9 @@ export function buildStation(root, api) {
   add(spawn('food/tajine', { width: 0.45 }), 9, Y + 0.8, 4.8);
   add(spawn('food/fish', { width: 0.4 }), 9.4, Y + 0.8, 4.5, 1);
   add(spawn('food/coconut-half', { width: 0.22 }), 8.6, Y + 0.8, 5.1);
-  const stallSign = textSprite('TODAY: HOT COLD FISH', { size: 0.7 }); add(stallSign, 9, Y + 2.95, 4.8, Math.PI);
+  const stallSign = textSprite('TODAY: GRILLED SARDINES', { size: 0.7 }); add(stallSign, 9, Y + 2.95, 4.8, Math.PI);
   add(stallSign.clone(), 9, Y + 2.95, 4.81, 0);
-  interact.push({ obj: stallSign, label: 'Eat the Hot Cold Fish', range: 3, height: -2.1, photo: 'Hot Cold Fish', act: () => api.eat('Hot Cold Fish', 'Cactus Bay platform. Warm outside, cool inside. Strangely lovely.') });
+  interact.push({ obj: stallSign, label: 'Eat the grilled sardines', range: 3, height: -2.1, photo: 'grilled sardines', act: () => api.eat('Grilled sardines', 'On the platform at Cactus Bay, warm off the grill, with the sea right there.') });
   for (const x of [-3, 15]) add(spawn('holiday/bench', { width: 1.8 }), x, Y, 6.6, 0, true);
 
   // ---------- Carnival (left) ----------
@@ -310,7 +310,7 @@ export function buildStation(root, api) {
     return n;
   };
   local('chars/character-male-e', 10.6, 4.8, -Math.PI / 2, [
-    ['Brrah! Fishka kolta, fishka hettó!', 'Hot cold fish! Warm outside, cool in the middle. Try some!'],
+    ['Brrah! Fishka kolta, fishka hettó!', 'Sardines, fresh off the grill! A squeeze of lemon?'],
     ['Nim nim. Tajjo vel? Tajjo vel!', 'Caught this morning, just off the pier.'],
   ], 'idle', { name: 'Fish Vendor' });
   local('chars/character-female-a', 2, 22, -Math.PI / 2, [
@@ -329,11 +329,11 @@ export function buildStation(root, api) {
     ['Broonbox vel arrivo trenno. Pa, trenno!', 'The brown box came in on the train, all by itself. Somebody must miss it.'],
   ], 'idle', { name: 'Museum Guard' });
   local('chars/character-female-f', -3, 6.7, 0, [
-    ['Zzz… trenno? Pa, trenno.', '(She is waiting for a train. She has been waiting a while.)'],
+    ['Zzz… trenno? Pa, trenno.', '(She is waiting for the next train, with a basket of lemons on her knee. She gives you a little wave.)'],
   ], 'sit', { name: 'Sleepy Lady', y: Y + 0.4 });
   local('chars/character-raider', 1.6, 72.5, Math.PI, [
     ['ARRR! Tabla pa tre? Menu: fishka, fishka, o fishka.', 'Arr! A table for you? Mussels and pie today. Sit by the rail, the view is best.'],
-    ['Captaino plata! Mussla, piya, grogga (no grogga).', 'The Captain\'s Plate: mussels, pie and grog. (The grog is orange juice.)'],
+    ['Captaino plata! Mussla, piya, grogga (no grogga).', 'The Captain\'s Plate: mussels, warm pie and a cold glass of orange juice.'],
   ], 'idle', { name: 'Pirate Waiter', onTalk: () => { if (!api.state.ateShip) { api.state.ateShip = true; api.eat('The Captain\'s Plate', 'The Salty Spoon, a pirate ship moored for good. Mussels, pie, and orange juice served as grog.'); } } });
 
   // Reindeer rescue (only if you miss the train)
@@ -358,11 +358,11 @@ export function buildStation(root, api) {
   for (let i = 0; i < 4; i++) add(spawn('food/lemon', { height: 0.14 }), -5.2 + i * 0.16, Y + 0.8, 15.8);
   add(spawn('food/cup', { height: 0.16 }), -4.7, Y + 0.8, 16.2);
   add(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.8, 5), woodDark), -4.4, Y + 0.9, 16.6);
-  const pipSign = textSprite('LEMONADE\n1 spoon\nI BEAT THE TRAIN', { size: 0.36 }); add(pipSign, -4.4, Y + 1.85, 16.6, Math.PI / 2);
+  const pipSign = textSprite('LEMONADE\n1 spoon\nfresh today', { size: 0.36 }); add(pipSign, -4.4, Y + 1.85, 16.6, Math.PI / 2);
   local('chars/character-male-a', -5.9, 16, Math.PI / 2, [
-    ['Ho vinto! Ho battuto il trenno!', 'I won! I beat the train! You saw it! Tell them!'],
+    ['Ho vinto! Ho battuto il trenno!', 'Did you see me racing the train? I waved the whole way!'],
     ['Limonata? Una spoona. Bicchiere… uno.', 'Lemonade? One spoon. I squeezed every lemon myself.'],
-  ], 'idle', { name: 'Pip', height: 1.12, onTalk: () => { if (!api.state.pip) { api.state.pip = true; api.eat("Pip's lemonade", 'From Pip, who raced the train and won. Very sour, very good.'); } } });
+  ], 'idle', { name: 'Pip', height: 1.12, onTalk: () => { if (!api.state.pip) { api.state.pip = true; api.eat("Pip's lemonade", 'From Pip, who races the train every morning. Sour and cold and lovely.'); } } });
 
   // ---------- Gull Watch on the promenade ----------
   const tower = new THREE.Group();
@@ -374,7 +374,7 @@ export function buildStation(root, api) {
   const umb = spawn('commercial/detail-parasol-a', { height: 2.2 }); umb.position.set(0.5, 2.6, 0.4); tower.add(umb);
   add(tower, 18, Y, 49.4); solids.push({ box: { x0: 17, x1: 19, z0: 48.4, z1: 50.4 } });
   const benny = local('chars/character-male-e', 18, 49.5, 0, [
-    ['Fuori! FUORI! Gabbiano!', 'OFF! GET OFF! Not the chips! (The gull takes the chips.)'],
+    ['Fuori! FUORI! Gabbiano!', 'Lovely day for it. Mind the gulls, they like chips as much as we do.'],
     ['Patatine… ero così vicino.', 'Swim between the flags, please. And keep an eye on your chips.'],
   ], 'sit', { name: 'Lifeguard Benny', y: Y + 2.68 });
   benny.face = false;
@@ -417,7 +417,7 @@ export function buildStation(root, api) {
     gerald.children.forEach(c => { if (c.userData.leg) c.position.y = 0.08 + Math.max(0, Math.sin(t * 3 * c.userData.leg)) * 0.04; if (c.userData.head) c.position.z = -0.55 - Math.sin(t * 1.5) * 0.04; });
   });
   interact.push({ obj: gerald, label: 'Say hi to Gerald', range: 2.2, height: 0.4, photo: 'Gerald the post tortoise',
-    act: () => api.say('Gerald', null, '(Gerald is delivering a letter from 1998. He is nearly there. He does not stop.)') });
+    act: () => api.say('Gerald', null, '(Gerald is carrying the morning post, one careful step at a time. He gives you a slow, friendly blink.)') });
 
   // kites over the sea, flown from the promenade
   for (const [px, pz, kx, ky, kz, a, b] of [[-26, 47.5, -29, 15, 63, 0xe0503f, 0xf2c94c], [24.5, 47, 27, 12, 61, 0x3d9ea8, 0xfbf8f1]]) {
@@ -476,7 +476,7 @@ export function buildStation(root, api) {
     solids.push({ box: { x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz } });
     return c;
   };
-  const floss = cart(-21.5, 15.6, 0, 0xf4a6b7, 'CANDY FLOSS\n(cactus flavour)', c => {
+  const floss = cart(-21.5, 15.6, 0, 0xf4a6b7, 'CANDY FLOSS\nprickly pear', c => {
     for (let i = 0; i < 5; i++) { const st = box(0.03, 0.45, 0.03, 0xfbf8f1); st.position.set(-0.6 + i * 0.3, 1.42, -0.1); c.add(st); const fl = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17, 1), mat(i % 2 ? 0xf4a6b7 : 0x9fd8c8)); fl.position.set(-0.6 + i * 0.3, 1.72, -0.1); c.add(fl); }
   });
   local('chars/character-female-d', -21.5, 16.5, Math.PI, [['Nuvola rosa! Sapore… kakto.', 'Candy floss! Prickly pear flavour. Pink and sweet.']], 'idle', { name: 'Floss Seller' });
@@ -498,14 +498,14 @@ export function buildStation(root, api) {
   const puck = box(0.42, 0.18, 0.12, 0xf2c94c); puck.position.set(0, 0.6, -0.22); tester.add(puck);
   const tsign = textSprite('TEST YOUR STRENGTH', { size: 0.4 }); tsign.position.set(0, 2.6, -0.2); tsign.rotation.y = Math.PI; tester.add(tsign);
   add(tester, -6.5, Y, 36.6); solids.push({ box: { x0: -7.2, x1: -5.8, z0: 35.8, z1: 37.3 } });
-  const swinger = local('chars/character-male-d', -6.5, 35.3, 0, [['HNNNG! …Quasi.', 'HNNNG! …Almost! You have a go.']], 'attack-melee-right', { name: 'Strongman (trying)' });
+  const swinger = local('chars/character-male-d', -6.5, 35.3, 0, [['HNNNG! …Quasi.', 'So close! Here, you have a go.']], 'attack-melee-right', { name: 'Strongman (trying)' });
   swinger.face = false;
   let ding = 0;
   life.push((t, dt) => { const k = (t % 1.8) / 1.8; const up = k < 0.45 ? 0 : k < 0.7 ? (k - 0.45) / 0.25 : 1 - (k - 0.7) / 0.3; puck.position.y = 0.6 + Math.max(0, up) * (Math.floor(t / 1.8) % 4 === 3 ? 4.2 : 2.6); if (puck.position.y > 4.7) ding = 0.4; ding -= dt; bell.scale.setScalar(ding > 0 ? 1.25 : 1); });
-  interact.push({ obj: tester, label: 'Test your strength', range: 3, height: 1.5, photo: 'the strength tester', act: () => api.fun('Rang the bell (eventually)', 'Test Your Strength, Cactus Bay. Took four tries. The bell rang and everyone clapped.') });
+  interact.push({ obj: tester, label: 'Test your strength', range: 3, height: 1.5, photo: 'the strength tester', act: () => api.fun('Rang the bell', 'Test Your Strength, Cactus Bay. Took four tries. The bell rang and everyone clapped.') });
 
   // the balloon seller
-  const bseller = local('chars/character-female-b', -6, 41, Math.PI / 2, [['Palloncino? Uno vola via ogni ora.', 'A balloon? One escapes every hour. They all end up at the museum.']], 'holding-right', { name: 'Balloon Seller' });
+  const bseller = local('chars/character-female-b', -6, 41, Math.PI / 2, [['Palloncino? Uno vola via ogni ora.', 'A balloon? Pick a colour. Red is the favourite today.']], 'holding-right', { name: 'Balloon Seller' });
   bseller.face = false;
   const balloons = [];
   [0xe0503f, 0xf2c94c, 0x3d9ea8, 0xf4a6b7, 0x7fa36b, 0x8e7cc3, 0xfbf8f1].forEach((c, i) => {
@@ -538,21 +538,21 @@ export function buildStation(root, api) {
   // ---- the museum garden: more exhibits, cactus beds, a café, visitors, a school tour ----
   const cloud = new THREE.Group();
   for (const [x, y, z, r] of [[0, 0.5, 0, 0.45], [0.4, 0.45, 0.1, 0.35], [-0.4, 0.42, -0.05, 0.33], [0.1, 0.8, 0, 0.32]]) { const p = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), mat(0xffffff)); p.position.set(x, y, z); cloud.add(p); }
-  exhibit(cloud, 7.5, 29.5, 'A REAL CLOUD. Escaped from the sky in 1974. Caught with a butterfly net. Feed it nothing.', 'A Real Cloud');
+  exhibit(cloud, 7.5, 29.5, 'A REAL CLOUD. It drifted down into the garden one still morning in 1974 and decided to stay. Please be gentle with it.', 'A Real Cloud');
   life.push(t => { cloud.position.y = Y + 1.1 + Math.sin(t * 0.8) * 0.12; cloud.rotation.y = t * 0.1; });
   const spoon = new THREE.Group();
   const handle = box(0.22, 0.1, 3.0, 0xc9ccd1); handle.position.z = -0.4; spoon.add(handle);
   const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat(0xc9ccd1)); bowl.scale.set(0.9, 0.35, 1.3); bowl.position.set(0, 0.2, 1.4); bowl.rotation.x = Math.PI; spoon.add(bowl);
   spoon.rotation.x = -0.5; spoon.position.y = 0.9;
   const spoonHolder = new THREE.Group(); spoonHolder.add(spoon);
-  exhibit(spoonHolder, 7.5, 40, 'THE FIRST SPOON. Every spoon in Cactus Bay is descended from this one. Possibly. The Salty Spoon pays it rent.', 'The First Spoon');
-  exhibit(spawn('furniture/chairRounded', { height: 1.1 }), 31, 25, 'A VERY OLD CHAIR. Please do not sit. (Delphine sits in it on Tuesdays.)', 'A Very Old Chair');
+  exhibit(spoonHolder, 7.5, 40, 'THE FIRST SPOON. Carved from driftwood by the first family to settle the bay. Every spoon in the museum came after it.', 'The First Spoon');
+  exhibit(spawn('furniture/chairRounded', { height: 1.1 }), 31, 25, 'A VERY OLD CHAIR. Carved by hand from a ship\'s mast. Delphine polishes it every Tuesday.', 'A Very Old Chair');
   const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.0, 7), mat(0xf6efe1)); tooth.position.y = 1.0; tooth.rotation.z = 0.15; tooth.castShadow = true;
   const toothG = new THREE.Group(); toothG.add(tooth);
-  exhibit(toothG, 30.5, 38, 'TOOTH OF THE BAY MONSTER. Found on the beach in 1990. Has a small sticker that says PLASTIC.', 'Tooth of the Bay Monster');
+  exhibit(toothG, 30.5, 38, 'TOOTH OF THE BAY MONSTER. Found on the beach in 1990. The label says it is a plaster copy. It looks very real.', 'Tooth of the Bay Monster');
   const moon = new THREE.Mesh(new THREE.IcosahedronGeometry(0.6, 2), mat(0xf3e7b5)); moon.position.y = 0.75;
   const moonG = new THREE.Group(); moonG.add(moon);
-  exhibit(moonG, 32.5, 33, 'THE SPARE MOON. In case. Please do not take it outside at night, it gets ideas.', 'The Spare Moon');
+  exhibit(moonG, 32.5, 33, 'THE SPARE MOON. Kept for cloudy nights. On clear evenings it goes up to the roof to keep the real one company.', 'The Spare Moon');
   // cactus beds along the middle path
   for (const bx of [14, 20]) {
     add(box(2.0, 0.3, 3.0, 0xc9b28a), bx, Y + 0.15, 38); add(box(1.8, 0.04, 2.8, 0x8a6b4e), bx, Y + 0.31, 38);
@@ -569,7 +569,7 @@ export function buildStation(root, api) {
   for (const [k, x, z, ry, line] of [
     ['chars/character-male-g', 7.5, 27.6, 0, ['Nuvola… vera?', 'A real cloud, in a garden. It looks so soft.']],
     ['chars/character-female-a', 29.2, 25, Math.PI / 2, ['Sedia vecchissima.', 'Such an old chair. Look at the carving on the arms.']],
-    ['chars/character-male-a', 32.5, 31.2, 0, ['Luna di scorta…', 'A spare moon. Very sensible. You never know.']],
+    ['chars/character-male-a', 32.5, 31.2, 0, ['Luna di scorta…', 'A spare moon. I like that someone thought of it.']],
     ['chars/character-female-e', 9.2, 40, -Math.PI / 2, ['La prima spoona!', 'The first spoon! It is smaller than I imagined.']],
   ]) local(k, x, z, ry, [line], 'idle', { name: 'Museum Visitor' });
 
@@ -588,7 +588,7 @@ export function buildStation(root, api) {
   const guide = member('chars/character-female-c', 1.75);
   for (const [k, h] of [['chars/character-male-a', 1.05], ['chars/character-female-e', 1.0], ['chars/character-male-f', 1.1], ['chars/character-female-d', 1.0], ['chars/character-male-c', 1.08], ['chars/character-female-b', 1.02]]) member(k, h);
   let tourS = 6, tourPause = 0, stopIdx = 1;
-  const TOUR_LINES = [['Bambini! Kesto è… nuvola!', 'Children! This is a real cloud. Gently, gently.'], ['Kesto è la prima spoona.', 'And this is the first spoon. Say thank you to the spoon.'], ['Non toccate la luna!', 'And this is the spare moon. Hands in pockets, please.'], ['Avanti, avanti!', 'Keep up, everyone! Find your partner!']];
+  const TOUR_LINES = [['Bambini! Kesto è… nuvola!', 'Children! This is a real cloud. Gently, gently.'], ['Kesto è la prima spoona.', 'And this is the first spoon. Everyone wave to the spoon.'], ['Non toccate la luna!', 'And this is the spare moon. Hands in pockets, please.'], ['Avanti, avanti!', 'Keep up, everyone! Find your partner!']];
   let tourLine = 0;
   interact.push({ obj: guide.o, label: 'Talk to the Tour Guide', range: 2.6, height: 1.4, photo: 'the school tour', act: () => { const l = TOUR_LINES[tourLine++ % TOUR_LINES.length]; api.say('Tour Guide', l[0], l[1]); } });
   life.push((t, dt) => {
@@ -645,7 +645,7 @@ export function buildStation(root, api) {
   life_roof: {
     const sunny = local('chars/character-female-f', 15.0, 12.6, Math.PI / 2, [
       ['Un\'ora di sole per lato!', 'One hour of sun on each side. Want to turn one?'],
-      ['Mamma dice: mai girare il pane quando guarda il gabbiano.', 'Mum says never turn the bread while the gull is watching.'],
+      ['Mamma dice: mai girare il pane quando guarda il gabbiano.', 'Mum says turn it slowly, so the crust browns all over.'],
     ], 'interact-right', { name: 'Sunny (apprentice)', y: RY, height: 1.15 });
     sunny.face = false;
     interact.push({ obj: trays[1], label: 'Turn a loaf', range: 2.4, height: 0.6, photo: 'the sun oven on the bakery roof', act: () => { trays[1].children.slice(2).forEach(l => l.rotation.y += Math.PI); api.fun('Turned the sun bread', 'On the roof of Pan del Sol, Cactus Bay. We turned a loaf to face the sun.'); } });
@@ -699,11 +699,11 @@ export function buildStation(root, api) {
     'r0-r1', 'r1-r2', 'r2-r3', 'r3-b6', 'b6-r4', 'r4-r5', 'r5-r6', 'r6-r7', 's13-s14', 's14-s15', 's15-s16', 'e1-wg', 'wg-r8', 'r7-r8', 'r8-r9', 'r9-r10'];
   const CHAT = [
     ['Bweh, calda!', 'Hot today! Perfect for the beach.'],
-    ['Gerardo ha mia lettera.', 'Gerald has my letter. It will arrive tomorrow. Or in spring.'],
+    ['Gerardo ha mia lettera.', 'Gerald has my letter. It will get there. Gerald always gets there.'],
     ['Spoona! Tutto su spoona!', 'Have you eaten at the Salty Spoon? The mussels are wonderful.'],
     ['Turista! Fotto! No, l\'altro lato.', 'Visitors! Would you take our photo? Thank you!'],
     ['Mio kakto è anatra. Volevo cavallo.', 'The barber shaped my cactus into a duck. Isn\'t he sweet?'],
-    ['Pip vince sempre.', 'Pip says he beat the train again. Pip always beats the train.'],
+    ['Pip vince sempre.', 'Pip raced the train again this morning. The driver always toots for him.'],
     ['La ruota, stanotte!', 'Ride the big wheel tonight. From the top, Old Prickly looks like he is waving.'],
     ['Krabbi in fila. Più educati di mio cugino.', 'Have you seen the crabs queueing at the Shell Exchange? So polite.'],
     ['Nevo? Nel museo. È nostra.', 'Go up on the museum roof. You can see the whole bay.'],
