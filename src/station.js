@@ -11,10 +11,11 @@ import { buildMuseum } from './museum.js';
 import { buildShops, SHOP_KEYS } from './shops.js';
 import { buildTents, TENT_KEYS } from './tents.js';
 import { buildBacklot, BACKLOT_KEYS } from './backlot.js';
+import { buildShore, SHORE_KEYS, BEACH_STEPS } from './shore.js';
 import { bakeStatic } from './bake.js';
 import { buildStreetscape } from './streetscape.js';
 
-export const STATION_KEYS = [...LIFE_KEYS, ...SHOP_KEYS, ...TENT_KEYS, ...BACKLOT_KEYS,
+export const STATION_KEYS = [...LIFE_KEYS, ...SHOP_KEYS, ...TENT_KEYS, ...BACKLOT_KEYS, ...SHORE_KEYS,
   'commercial/building-f', 'suburban/building-type-c', 'suburban/building-type-k',
   'commercial/detail-parasol-b', 'commercial/detail-awning-wide', 'furniture/tableRound', 'food/tajine', 'food/fish', 'food/coconut-half',
   'food/mussel-open', 'food/cocktail', 'food/pie', 'food/bowl-soup', 'food/ice-cream',
@@ -47,9 +48,11 @@ export function buildStation(root, api) {
   const blvd = new THREE.Mesh(new THREE.BoxGeometry(6, 0.02, SLAB_Z1 - 9), flat(0xd3ad74)); blvd.receiveShadow = true; add(blvd, 0, Y + 0.012, (9 + SLAB_Z1) / 2);
   const prom = new THREE.Mesh(new THREE.BoxGeometry(70, 0.02, 6), flat(0xc9b28a)); prom.receiveShadow = true; add(prom, 0, Y + 0.013, SLAB_Z1 - 3);
   // sea wall railing
-  for (let x = -34; x <= 34; x += 2) if (Math.abs(x) > 2) add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1, 5), flat(0xf6efe1)), x, Y + 0.5, SLAB_Z1 - 0.2);
-  for (const s of [-1, 1]) add(new THREE.Mesh(new THREE.BoxGeometry(32, 0.08, 0.08), flat(0xf6efe1)), s * 18, Y + 1.0, SLAB_Z1 - 0.2);
-  solids.push({ box: { x0: -35, x1: -1.6, z0: SLAB_Z1 - 0.4, z1: SLAB_Z1 + 1 } }, { box: { x0: 1.6, x1: 35, z0: SLAB_Z1 - 0.4, z1: SLAB_Z1 + 1 } });
+  // with two gaps where steps go down to the beach (src/shore.js): BEACH_STEPS
+  const inGap = x => BEACH_STEPS.some(([a, b]) => x > a - 0.2 && x < b + 0.2);
+  for (let x = -34; x <= 34; x += 2) if (Math.abs(x) > 2 && !inGap(x)) add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1, 5), flat(0xf6efe1)), x, Y + 0.5, SLAB_Z1 - 0.2);
+  for (const [a, b] of [[-34, BEACH_STEPS[0][0]], [BEACH_STEPS[0][1], -2], [2, BEACH_STEPS[1][0]], [BEACH_STEPS[1][1], 34]]) add(new THREE.Mesh(new THREE.BoxGeometry(b - a, 0.08, 0.08), flat(0xf6efe1)), (a + b) / 2, Y + 1.0, SLAB_Z1 - 0.2);
+  for (const [a, b] of [[-35, BEACH_STEPS[0][0]], [BEACH_STEPS[0][1], -1.6], [1.6, BEACH_STEPS[1][0]], [BEACH_STEPS[1][1], 35]]) solids.push({ box: { x0: a, x1: b, z0: SLAB_Z1 - 0.4, z1: SLAB_Z1 + 1 } });
 
   const wood = flat(0x9a6b44), woodDark = flat(0x6b4a33);
   const PIER = { x0: -1.6, x1: 1.6, z0: SLAB_Z1 - 1, z1: 71 };
@@ -344,6 +347,7 @@ export function buildStation(root, api) {
   const { bakery, bakeSmoke, upperTop } = buildShops({ g, add, Y, ST_Z, solids, interact, local, api, life, critter, rnd });
   const tents = buildTents({ g, Y, solids, interact, local, api, life });
   buildBacklot({ g, Y, solids, floors, interact, local, api, life }); // the Crew Camp behind the carnival (src/backlot.js)
+  buildShore({ g, Y, solids, floors, interact, local, api, life, critter, rnd }); // the beach, the pier steps, the rock pools and the sea cave (src/shore.js)
   const street = buildStreetscape({ g, Y, ST_Z, solids });
   // crabs queueing at the Shell Exchange, with their savings
   for (let i = 0; i < 5; i++) { const c = critter(crab(), 'crab-wait', -23 - 1.8 + i * 0.55, Y, 8.85, -Math.PI / 2); c.scale.setScalar(0.9 + rnd() * 0.3); }
@@ -562,10 +566,12 @@ export function buildStation(root, api) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, Y, z1 - z0), flat(0xe9cf96)); m.position.set((x0 + x1) / 2, Y / 2, (z0 + z1) / 2); m.receiveShadow = true; g.add(m);
   }
   { const p2 = new THREE.Mesh(new THREE.BoxGeometry(32, 0.02, 6), flat(0xc9b28a)); p2.receiveShadow = true; add(p2, 51, Y + 0.013, SLAB_Z1 - 3); }
-  for (let x = 36; x <= 66; x += 2) add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1, 5), flat(0xf6efe1)), x, Y + 0.5, SLAB_Z1 - 0.2);
-  add(new THREE.Mesh(new THREE.BoxGeometry(32, 0.08, 0.08), flat(0xf6efe1)), 51, Y + 1.0, SLAB_Z1 - 0.2);
-  solids.push({ box: { x0: 35, x1: 67, z0: SLAB_Z1 - 0.4, z1: SLAB_Z1 + 1 } });
-  for (const [k, x, z] of [['nature/tree_palmDetailedTall', 37.2, 43.5], ['nature/tree_palmShort', 65.4, 10], ['nature/cactus_tall', 65.4, 31], ['nature/tree_palmDetailedTall', 65.2, 45]]) add(spawn(k, { height: k.includes('palm') ? 7 : 3 }), x, Y, z, x, true);
+  // the railing stops at x 64.2: past it, steps climb onto the headland (src/shore.js)
+  for (let x = 36; x <= 63; x += 2) add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1, 5), flat(0xf6efe1)), x, Y + 0.5, SLAB_Z1 - 0.2);
+  add(new THREE.Mesh(new THREE.BoxGeometry(29.2, 0.08, 0.08), flat(0xf6efe1)), 49.6, Y + 1.0, SLAB_Z1 - 0.2);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1, 5), flat(0xf6efe1)), 64.15, Y + 0.5, SLAB_Z1 - 0.2);
+  solids.push({ box: { x0: 35, x1: 64.2, z0: SLAB_Z1 - 0.4, z1: SLAB_Z1 + 1 } }, { box: { x0: 66.5, x1: 67, z0: SLAB_Z1 - 0.4, z1: SLAB_Z1 + 1 } });
+  for (const [k, x, z] of [['nature/tree_palmDetailedTall', 37.2, 43.5], ['nature/tree_palmShort', 65.4, 10], ['nature/cactus_tall', 65.4, 31], ['nature/tree_palmDetailedTall', 65.2, 45]]) { add(spawn(k, { height: k.includes('palm') ? 7 : 3 }), x, Y, z, x); solids.push({ box: { x0: x - 0.45, x1: x + 0.45, z0: z - 0.45, z1: z + 0.45 } }); }
   for (const x of [44, 58]) add(spawn('holiday/bench', { width: 1.8 }), x, Y, 50.5, Math.PI, true);
   local('chars/character-female-b', 58, 50.5, Math.PI, [['Il mare canta, di notte.', 'At night the sea hums, right under the museum. A happy sort of hum.']], 'sit', { name: 'Night Swimmer', y: Y + 0.4 });
 
