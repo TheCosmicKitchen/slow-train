@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const MAT = new THREE.MeshLambertMaterial({ vertexColors: true }); // smooth (Gouraud) shading reads round
+const MAT = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }); // faceted, PS1 low poly
 const KENNEY_HIP = 0.176; // Kenney hip height, model units
 const ARM_TILT = 0.55;    // Kenney's clips lower the arms ~45°; ours hang a little further at rest
 const BONES = ['root', 'leg-left', 'leg-right', 'torso', 'arm-left', 'arm-right', 'head', 'ear-left', 'ear-right', 'tail'];
@@ -48,18 +48,19 @@ export function pickSpecies(r = hash(++seq)) {
 // ---------------------------------------------------------------- shapes (all soft and round)
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3();
 const G = {
-  ball: (r, ws = 10, hs = 7) => new THREE.SphereGeometry(r, ws, hs),
-  dome: (r, ws = 12, hs = 6) => new THREE.SphereGeometry(r, ws, hs, 0, Math.PI * 2, 0, Math.PI / 2),
-  caps: (r, len, seg = 8) => new THREE.CapsuleGeometry(r, Math.max(0.001, len), 2, seg),
-  cone: (r, h, seg = 9) => new THREE.ConeGeometry(r, h, seg, 1),
+  // low poly on purpose: few facets, read as shapes not blobs (any segment counts asked for are capped here)
+  ball: (r, ws = 7, hs = 5) => new THREE.SphereGeometry(r, Math.min(ws, 7), Math.min(hs, 5)),
+  dome: (r, ws = 7, hs = 3) => new THREE.SphereGeometry(r, Math.min(ws, 7), Math.min(hs, 3), 0, Math.PI * 2, 0, Math.PI / 2),
+  caps: (r, len, seg = 6) => new THREE.CapsuleGeometry(r, Math.max(0.001, len), 1, Math.min(seg, 6)),
+  cone: (r, h, seg = 6) => new THREE.ConeGeometry(r, h, Math.min(seg, 6), 1),
   // a soft pear: wide round bottom, narrower shoulders (y from 0 up to h)
-  pear: (rb, rt, h, seg = 12) => {
+  pear: (rb, rt, h, seg = 7) => {
     const pts = [];
-    for (let i = 0; i <= 10; i++) { const t = i / 10, y = t * h; const r = t < 0.25 ? rb * Math.sin((0.25 + t * 3) * Math.PI / 2) : rb + (rt - rb) * ((t - 0.25) / 0.75) ** 1.3; pts.push(new THREE.Vector2(Math.max(0.001, i === 10 ? rt * 0.55 : r), y)); }
+    for (let i = 0; i <= 4; i++) { const t = i / 4, y = t * h; const r = t < 0.25 ? rb * Math.sin((0.25 + t * 3) * Math.PI / 2) : rb + (rt - rb) * ((t - 0.25) / 0.75) ** 1.3; pts.push(new THREE.Vector2(Math.max(0.001, i === 4 ? rt * 0.6 : r), y)); }
     pts.unshift(new THREE.Vector2(0.001, 0)); pts.push(new THREE.Vector2(0.001, h * 1.02));
     return new THREE.LatheGeometry(pts, seg);
   },
-  ring: (R, r, seg = 12) => new THREE.TorusGeometry(R, r, 5, seg),
+  ring: (R, r, seg = 7) => new THREE.TorusGeometry(R, r, 3, Math.min(seg, 7)),
 };
 function part(list, bone, geo, color, pos = [0, 0, 0], rot = [0, 0, 0], scl = [1, 1, 1]) { list.push({ bone, geo, color, pos, rot, scl }); }
 
