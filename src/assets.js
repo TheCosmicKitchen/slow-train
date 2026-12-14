@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { anthroize } from './anthro.js';
 
 const PACKS = {
   train: 'assets/train/Models/GLB format/',
@@ -79,6 +80,9 @@ export function spawn(key, opts = {}) {
   outer.add(inner);
   outer.userData.animations = t.animations;
   outer.userData.size = size.clone().multiplyScalar(s);
+  // everyone on the line is animal folk (docs/worlds/LINE.md); Zib the visitor and Unit 7 the robot stay as they are.
+  // character-female-a is the Kenney figure with crutches: the anthro keeps them.
+  if (/^chars\/character-(male|female)-/.test(key) && opts.anthro !== false) anthroize(outer, { species: opts.species, seed: opts.seed, crutches: key.endsWith('female-a') });
   return outer;
 }
 

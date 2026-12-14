@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { loadAll, spawn } from './assets.js';
+import { tickAnthros } from './anthro.js';
 import { buildTrain, CAR, DOOR } from './train.js';
 import { createWorld, PROP_KEYS, BIOMES, ROUTE, STATION_X, segmentAt, biomeAt } from './world.js';
 import { buildStation, STATION_KEYS } from './station.js';
@@ -113,8 +114,9 @@ const carLamp = new THREE.PointLight(0xffc27a, 0, 14, 1.5); carLamp.position.set
 const interact = [...station.interact.map(i => ({ ...i }))];
 const npcs = [...station.npcs];
 const bay = (x, side) => train.bays.find(b => b.x === x && b.side === side);
+const PASSENGER_SPECIES = { 'Mr. Pemberton': 'badger', 'Aunt Hedda': 'arcticfox' };
 function seat(key, b, dir, name, lines) {
-  const c = spawn(key, { height: 1.55 });
+  const c = spawn(key, { height: 1.55, species: PASSENGER_SPECIES[name] });
   c.position.set(b.x + dir * 0.72, CAR.floor + 0.38, b.z - b.side * 0.15); // the sit pose is a floor sit: lift by the cushion height
   c.rotation.y = dir > 0 ? -Math.PI / 2 : Math.PI / 2;
   train.car.add(c);
@@ -176,6 +178,10 @@ for (const n of npcs) {
 
 // ---------------------------------------------------------------- train simulation
 const CRUISE = 24, BRAKE = 2.2, ACCEL = 1.6, STOP_TIME = 120;
+// For now the train waits for you: no departure clock until you've been off and come back aboard,
+// then a short "all aboard". (Timed stops come back once we know how much there is to do.)
+const WAIT_FOR_PLAYER = true, BOARD_TIME = 10;
+let steppedOff = false;
 let dist = 0, speed = CRUISE, phase = 'cruise', stopTimer = 0, doors = 0, departedStation = false, missed = false, missedShown = false;
 const player = { onTrain: true, pos: new THREE.Vector3(-1.2, 0, 0.2), yaw: -Math.PI / 2 - 0.5, pitch: -0.05, fy: CAR.floor }; // fy = height of the floor under your feet
 const EYE = 1.5; // a little above the townsfolk (~1.5 m, see CHAR_SCALE in assets.js)
@@ -192,8 +198,14 @@ function stepTrain(dt) {
   } else if (phase === 'braking') {
     const remain = STATION_X - dist;
     speed = Math.sqrt(Math.max(0, 2 * BRAKE * remain));
-    if (remain < 0.02 || speed < 0.05) { dist = STATION_X; speed = 0; phase = 'stopped'; stopTimer = STOP_TIME; toast('Arrived at <b>Cactus Bay</b>. Doors open. Don\'t miss the train!'); }
+    if (remain < 0.02 || speed < 0.05) { dist = STATION_X; speed = 0; phase = 'stopped'; stopTimer = STOP_TIME; steppedOff = false; toast(WAIT_FOR_PLAYER ? 'Arrived at <b>Cactus Bay</b>. Doors open. The train will wait for you.' : 'Arrived at <b>Cactus Bay</b>. Doors open. Don\'t miss the train!'); }
   } else if (phase === 'stopped') {
+    if (WAIT_FOR_PLAYER) {
+      if (!player.onTrain) steppedOff = true;
+      // waiting: hold the clock until you're back aboard after a look round; step off again and it waits again
+      if (!player.onTrain || !steppedOff) stopTimer = Math.max(stopTimer, BOARD_TIME + 30);
+      else if (stopTimer > BOARD_TIME) { stopTimer = BOARD_TIME; toast('All aboard! The train leaves in a few seconds.'); }
+    }
     stopTimer -= dt;
     if (stopTimer <= 0) { phase = 'cruise'; departedStation = true; speed = 0; if (!player.onTrain) missed = true; }
   }
@@ -232,6 +244,7 @@ function toggleBook() {
 }
 function skipAhead() {
   if (phase === 'cruise' && !departedStation && STATION_X - dist > 260) { dist = STATION_X - 260; toast('Skipped ahead (mockup)'); }
+  else if (phase === 'stopped' && WAIT_FOR_PLAYER) { if (player.onTrain) { steppedOff = true; } else toast('Get back on the train to leave.'); }
   else if (phase === 'stopped' && stopTimer > 15) { stopTimer = 15; toast('Skipped to departure (mockup)'); }
 }
 
@@ -388,7 +401,8 @@ function updateHUD() {
   const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   if (missed && player.onTrain === false) { st.textContent = missedShown ? 'You missed the train! Ask around the platform for a ride.' : 'The train is leaving without you…'; st.classList.add('urgent'); }
   else if (phase === 'stopped') {
-    if (stopTimer < 25) { st.textContent = `ALL ABOARD! Departs in ${mmss(stopTimer)}`; st.classList.add('urgent'); }
+    if (WAIT_FOR_PLAYER && stopTimer > BOARD_TIME) st.textContent = player.onTrain ? 'Cactus Bay · doors open · the train waits while you look round' : 'Cactus Bay · the train waits for you · climb back aboard when you are ready';
+    else if (stopTimer < 25) { st.textContent = `ALL ABOARD! Departs in ${mmss(stopTimer)}`; st.classList.add('urgent'); }
     else st.textContent = `Cactus Bay · doors open · departs in ${mmss(stopTimer)}`;
   } else if (phase === 'braking') st.textContent = 'Now arriving: Cactus Bay';
   else if (!departedStation) st.textContent = `${gameTime()} · ${BIOMES[seg.biome].name} · next stop Cactus Bay in about ${mmss((STATION_X - dist) / CRUISE + 6)}`;
@@ -477,7 +491,7 @@ function tick(dtFixed) {
   if (missed && !player.onTrain && !missedShown && dist - STATION_X > 90) { missedShown = true; station.showRescue(); toast('You missed the train! There is someone with a reindeer by the platform.'); }
 
   // station clock
-  if (phase === 'stopped' && Math.ceil(stopTimer) !== lastClockDraw) { lastClockDraw = Math.ceil(stopTimer); station.drawClock(stopTimer, 'DEPARTS'); }
+  if (phase === 'stopped' && (!WAIT_FOR_PLAYER || stopTimer <= BOARD_TIME) && Math.ceil(stopTimer) !== lastClockDraw) { lastClockDraw = Math.ceil(stopTimer); station.drawClock(stopTimer, 'DEPARTS'); }
 
   // sky & fog by biome (the train window shows the biome you're in)
   const B = BIOMES[biomeAt(tx)];
@@ -510,7 +524,7 @@ function tick(dtFixed) {
   if ((shadowTick++ & 1) === 0) renderer.shadowMap.needsUpdate = true;
 
   updateLamps(camera.position);
-  prof('npcs'); const camW = camera.position;
+  prof('npcs'); tickAnthros(clockT, dt); const camW = camera.position;
   for (const n of npcs) {
     if (!n.hiddenUntilRescue) {
       n.obj.getWorldPosition(tmp);

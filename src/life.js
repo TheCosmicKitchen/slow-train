@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { spawn } from './assets.js';
 import { textSprite } from './world.js';
+import { fitChair } from './anthro.js';
 
 export const LIFE_KEYS = [
   'chars/character-female-b', 'chars/character-female-e', 'chars/character-male-a', 'chars/character-male-b',
@@ -23,7 +24,7 @@ export const LIFE_KEYS = [
 export function seatInChair(c, chairKey = 'chars/wheelchair') {
   const inner = c.children[0];
   const chair = spawn(chairKey, { scale: 1, ground: false });
-  inner.add(chair); c.userData.chair = chair; return chair;
+  inner.add(chair); c.userData.chair = chair; fitChair(c, chair); return chair;
 }
 
 const MATS = new Map();

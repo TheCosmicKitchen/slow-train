@@ -299,8 +299,20 @@ export function buildStation(root, api) {
   }
 
   // ---------- Locals ----------
+  // who is what (docs/worlds/cactus.md, People). Anyone not listed is drawn from the town's mix.
+  const SPECIES_OF = {
+    'Fish Vendor': 'sealion', 'Ottla': 'javelina', 'Barker': 'fennec', 'Sleepy Lady': 'jackrabbit', 'Pip': 'jackrabbit', 'Lifeguard Benny': 'sealion',
+    'Granny Vee': 'javelina', 'Aunt Wilma': 'javelina', 'Teo': 'otter', "Nico (Teo's brother)": 'otter', 'Señor Espina': 'javelina', 'Lucho (apprentice)': 'javelina',
+    'Mr Crane': 'pelican', 'Mrs Ortiz': 'armadillo', 'Mr Ortiz': 'armadillo', 'Hugo (gift shop)': 'fennec', 'Gio': 'jackrabbit', 'Marisol': 'roadrunner',
+    'Mr Lim': 'jackrabbit', 'Hammock Seller': 'sealion', "Dolores (Pim's mum)": 'fennec', 'Madame Ola': 'sandcat', 'Benito (mirror keeper)': 'javelina',
+    'The Ringmaster': 'roadrunner', 'Ines (ducks)': 'fennec', 'Tomás (cans)': 'jackrabbit', 'Nell (lucky dip)': 'fennec', 'Santi (helter-skelter)': 'jackrabbit',
+    'Pim (runs the Big Wheel)': 'fennec', 'Marisol (costumes)': 'fennec', 'Teodor (homework)': 'fennec', 'Rosa (juggling)': 'fennec',
+    'Hut Painter': 'otter', 'Kid Crabbing': 'otter', 'Lookout Lucia': 'pelican', 'Captain Honorario': 'sealion', 'Night Swimmer': 'otter',
+    'Sunny (apprentice)': 'roadrunner', 'The Gull Feeder': 'pelican', 'Delphine': 'fennec', 'The Painter': 'otter', 'Abuela Ines': 'fennec', 'Abuelo Tito': 'fennec',
+    'Oswaldo, Archivist': 'armadillo', 'Ramon (lift attendant)': 'roadrunner', 'Guard Bruno': 'javelina',
+  };
   const local = (key, x, z, ry, lines, anim = 'idle', extra = {}) => {
-    const c = spawn(key, { height: extra.height ?? 1.75 }); add(c, x, extra.y ?? Y, z, ry);
+    const c = spawn(key, { height: extra.height ?? 1.75, species: extra.species ?? SPECIES_OF[extra.name] }); add(c, x, extra.y ?? Y, z, ry);
     if (extra.chair) seatInChair(c, extra.chair);
     const n = { obj: c, anim, face: anim !== 'sit', baseRy: ry, name: extra.name };
     npcs.push(n);
@@ -581,7 +593,7 @@ export function buildStation(root, api) {
   const corners = []; { let acc = 0; for (const sg of segs) { acc += sg.len; corners.push(acc); } }
   const tour = [];
   const member = (key, h) => {
-    const o = spawn(key, { height: h }); g.add(o); const anims = o.userData.animations || []; const mixer = new THREE.AnimationMixer(o.children[0]);
+    const o = spawn(key, { height: h, species: h > 1.4 ? 'pelican' : undefined }); g.add(o); const anims = o.userData.animations || []; const mixer = new THREE.AnimationMixer(o.children[0]); // Maestra Fiorella leads the Hill School kids
     const A = n => mixer.clipAction(THREE.AnimationClip.findByName(anims, n) || anims[0]);
     const m = { o, mixer, walk: A('walk'), idle: A('idle'), cur: null }; m.walk.timeScale = 0.75; tour.push(m); return m;
   };
